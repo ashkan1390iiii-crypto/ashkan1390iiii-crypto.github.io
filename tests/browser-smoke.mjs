@@ -150,9 +150,6 @@ async function testCoreButtons(viewport, label) {
 async function testCustomerFlows(viewport, label) {
   const { context, page, pageErrors } = await openPage(viewport, 'index.html');
   try {
-    await page.locator('#calculatePrice').click();
-    check((await page.locator('#priceEstimate').innerText()).includes('امتیاز پیچیدگی پروژه:'), 'Price calculator did not produce an estimate');
-
     await page.locator('#chatLauncher').click();
     check(await page.locator('#chatLauncher').getAttribute('aria-expanded') === 'true', 'Support chat did not open');
     check(await page.locator('#chatPanel').evaluate(node => node.classList.contains('open')), 'Support chat panel is not visible');
@@ -167,6 +164,15 @@ async function testCustomerFlows(viewport, label) {
     check(pageErrors.length === 0, `Browser errors in home customer flows at ${label}: ${pageErrors.join('; ')}`);
   } finally {
     await context.close();
+  }
+
+  const calculator = await openPage(viewport, 'calculator.html');
+  try {
+    await calculator.page.locator('#calculatePrice').click();
+    check((await calculator.page.locator('#priceEstimate').innerText()).includes('امتیاز پیچیدگی پروژه:'), 'Price calculator did not produce an estimate');
+    check(calculator.pageErrors.length === 0, `Browser errors on calculator page at ${label}: ${calculator.pageErrors.join('; ')}`);
+  } finally {
+    await calculator.context.close();
   }
 
   const order = await openPage(viewport, 'order.html');
