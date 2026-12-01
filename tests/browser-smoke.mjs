@@ -131,10 +131,12 @@ async function testCoreButtons(viewport, label) {
 
     if (viewport.width <= 600) {
       const menuToggle = page.locator('#menuToggle');
+      const megaMenu = page.locator('.market-square-menu-panel');
       await menuToggle.click();
       check(await menuToggle.getAttribute('aria-expanded') === 'true', 'Mobile navigation did not open');
-      await page.locator('#navLinks a').first().click();
-      check(await menuToggle.getAttribute('aria-expanded') === 'false', 'Mobile navigation did not close after selecting a link');
+      check(await megaMenu.isVisible(), 'Mobile navigation panel is not visible');
+      await menuToggle.click();
+      check(await menuToggle.getAttribute('aria-expanded') === 'false', 'Mobile navigation did not close');
     }
 
     const dimensions = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: window.innerWidth }));
