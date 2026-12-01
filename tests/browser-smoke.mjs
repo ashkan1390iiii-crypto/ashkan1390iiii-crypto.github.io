@@ -153,11 +153,12 @@ async function testCustomerFlows(viewport, label) {
     await page.locator('#chatLauncher').click();
     check(await page.locator('#chatLauncher').getAttribute('aria-expanded') === 'true', 'Support chat did not open');
     check(await page.locator('#chatPanel').evaluate(node => node.classList.contains('open')), 'Support chat panel is not visible');
-    await page.locator('#chatLauncher').click();
-    check(await page.locator('#chatLauncher').getAttribute('aria-expanded') === 'false', 'Support chat did not close');
 
     await page.locator('[data-bot-topic="price"]').click();
     check((await page.locator('#supportBotReply').innerText()).includes('هزینه طراحی'), 'Support bot price shortcut did not respond');
+
+    await page.locator('#chatLauncher').click();
+    check(await page.locator('#chatLauncher').getAttribute('aria-expanded') === 'false', 'Support chat did not close');
 
     const dimensions = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: window.innerWidth }));
     check(dimensions.width <= dimensions.viewport, `Horizontal overflow at ${label}: ${JSON.stringify(dimensions)}`);
