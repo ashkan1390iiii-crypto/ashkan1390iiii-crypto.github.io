@@ -234,6 +234,25 @@ h3{font-size:1.08rem}
 }
 .mini-products{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:7px}
 .mini-products i{height:30px;border-radius:6px;background:var(--surface2)}
+
+/* گالری نمونه‌های مفهومی */
+.portfolio-filters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.portfolio-filter{padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);font:inherit;font-size:12px;font-weight:800;cursor:pointer;transition:.2s}
+.portfolio-filter:hover,.portfolio-filter[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--accent)}
+.portfolio-sample-grid>[hidden]{display:none!important}
+.sample-label{display:inline-flex;margin-top:8px;padding:3px 8px;border:1px solid var(--line);border-radius:20px;color:var(--muted);font-size:10px}
+.portfolio-mock{width:82%;min-height:145px;padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--bg);box-shadow:var(--shadow);display:grid;align-content:center;gap:9px}
+.portfolio-mock strong{font-size:12px;color:var(--accent)}
+.mock-bar{height:9px;border-radius:20px;background:var(--surface2)}
+.mock-bar.short{width:55%}.mock-bar.mid{width:76%}
+.mock-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.mock-tiles i{height:35px;border-radius:7px;background:var(--surface2);border:1px solid var(--line)}
+.mock-highlight{padding:10px;border-radius:8px;background:color-mix(in srgb,var(--accent) 15%,var(--surface2));font-size:11px;font-weight:900;text-align:center}
+.mock-list{display:grid;gap:6px}.mock-list i{height:8px;border-radius:20px;background:var(--surface2)}
+.mock-list i:nth-child(2){width:78%}.mock-list i:nth-child(3){width:60%}
+.mock-photo{height:54px;border-radius:9px;background:linear-gradient(120deg,var(--surface2),color-mix(in srgb,var(--accent2) 28%,var(--surface)))}
+@media(max-width:680px){.portfolio-filters{gap:6px}.portfolio-filter{font-size:11px;padding:7px 10px}}
+
 .portfolio-info{padding:20px}
 .portfolio-info p{margin-top:7px;color:var(--muted);font-size:12px}
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
@@ -762,11 +781,24 @@ main>section#portfolio{display:block!important}
  <div class="container">
   <div class="section-head reveal">
    <span class="eyebrow">نمونه‌کارها</span>
-   <h2>ایده‌هایی برای شروع</h2>
-   <p>برای دیدن نمونه طراحی فروشگاهی، پروژه آوید را باز کن.</p>
+   <h2>نمونه‌هایی برای انواع کسب‌وکار</h2>
+   <p>چند سبک متنوع برای آشنایی با مسیر طراحی؛ کارت‌هایی که برچسب «نمونه مفهومی» دارند، طرح نمایشی هستند و پروژه واقعی مشتری محسوب نمی‌شوند.</p>
   </div>
-  <div class="cards">
-   <article class="card portfolio reveal">
+  <div class="portfolio-filters" id="portfolioFilters" role="group" aria-label="فیلتر نمونه‌کارها">
+   <button class="portfolio-filter" type="button" data-filter="all" aria-pressed="true">همه نمونه‌ها</button>
+   <button class="portfolio-filter" type="button" data-filter="store" aria-pressed="false">فروشگاهی</button>
+   <button class="portfolio-filter" type="button" data-filter="business" aria-pressed="false">شرکتی</button>
+   <button class="portfolio-filter" type="button" data-filter="personal" aria-pressed="false">شخصی</button>
+   <button class="portfolio-filter" type="button" data-filter="education" aria-pressed="false">آموزشی</button>
+   <button class="portfolio-filter" type="button" data-filter="food" aria-pressed="false">رستوران و کافه</button>
+   <button class="portfolio-filter" type="button" data-filter="realestate" aria-pressed="false">املاک</button>
+   <button class="portfolio-filter" type="button" data-filter="travel" aria-pressed="false">گردشگری</button>
+   <button class="portfolio-filter" type="button" data-filter="beauty" aria-pressed="false">زیبایی</button>
+   <button class="portfolio-filter" type="button" data-filter="tech" aria-pressed="false">فناوری</button>
+   <button class="portfolio-filter" type="button" data-filter="media" aria-pressed="false">رسانه و محتوا</button>
+  </div>
+  <div class="cards portfolio-sample-grid" id="portfolioSamples">
+   <article class="card portfolio reveal" data-category="store">
     <div class="preview-art">
      <div class="mini-store">
       <strong>AVID STORE</strong>
@@ -780,7 +812,7 @@ main>section#portfolio{display:block!important}
      <a class="card-link" href="avid.html">مشاهده نمونه‌کار آوید ←</a>
     </div>
    </article>
-   <article class="card portfolio reveal">
+   <article class="card portfolio reveal" data-category="business">
     <div class="preview-art">
      <div class="mini-store">
       <strong>BUSINESS</strong>
@@ -794,7 +826,7 @@ main>section#portfolio{display:block!important}
      <a class="card-link" href="order.html">سفارش طرح مشابه ←</a>
     </div>
    </article>
-   <article class="card portfolio reveal">
+   <article class="card portfolio reveal" data-category="personal">
     <div class="preview-art">
      <div class="mini-store">
       <strong>PERSONAL</strong>
@@ -807,6 +839,43 @@ main>section#portfolio{display:block!important}
      <p>طرحی ساده برای معرفی توانایی‌ها، سوابق و راه‌های ارتباطی.</p>
      <a class="card-link" href="order.html">سفارش طرح مشابه ←</a>
     </div>
+   </article>
+
+   <article class="card portfolio reveal" data-category="education">
+    <div class="preview-art"><div class="portfolio-mock"><strong>LEARN HUB</strong><div class="mock-highlight">یادگیری، قدم‌به‌قدم</div><div class="mock-tiles"><i></i><i></i><i></i></div><div class="mock-bar mid"></div></div></div>
+    <div class="portfolio-info"><h3>سامانه آموزشی آنلاین</h3><p>صفحه معرفی دوره‌ها، مسیر یادگیری، مدرس‌ها و ثبت‌نام هنرجویان.</p><span class="sample-label">نمونه مفهومی</span><a class="card-link" href="order.html">درخواست طراحی مشابه ←</a></div>
+   </article>
+   <article class="card portfolio reveal" data-category="food">
+    <div class="preview-art"><div class="portfolio-mock"><strong>CAFE NOON</strong><div class="mock-photo"></div><div class="mock-highlight">منوی امروز کافه</div><div class="mock-bar"></div><div class="mock-bar short"></div></div></div>
+    <div class="portfolio-info"><h3>وب‌سایت رستوران و کافه</h3><p>معرفی منو، گالری فضا، ساعت کاری و راهنمای ثبت سفارش یا رزرو.</p><span class="sample-label">نمونه مفهومی</span><a class="card-link" href="order.html">درخواست طراحی مشابه ←</a></div>
+   </article>
+   <article class="card portfolio reveal" data-category="realestate">
+    <div class="preview-art"><div class="portfolio-mock"><strong>HOME FINDER</strong><div class="mock-photo"></div><div class="mock-tiles"><i></i><i></i><i></i></div><div class="mock-bar mid"></div></div></div>
+    <div class="portfolio-info"><h3>سایت املاک و مستغلات</h3><p>نمایش آگهی‌ها، دسته‌بندی ملک‌ها، جزئیات فایل و فرم درخواست بازدید.</p><span class="sample-label">نمونه مفهومی</span><a class="card-link" href="order.html">درخواست طراحی مشابه ←</a></div>
+   </article>
+   <article class="card portfolio reveal" data-category="travel">
+    <div class="preview-art"><div class="portfolio-mock"><strong>ROUTE TRAVEL</strong><div class="mock-highlight">مقصد بعدی تو کجاست؟</div><div class="mock-photo"></div><div class="mock-bar mid"></div></div></div>
+    <div class="portfolio-info"><h3>سایت گردشگری و سفر</h3><p>معرفی مقصدها، برنامه سفر، تورها و فرم درخواست اطلاعات بیشتر.</p><span class="sample-label">نمونه مفهومی</span><a class="card-link" href="order.html">درخواست طراحی مشابه ←</a></div>
+   </article>
+   <article class="card portfolio reveal" data-category="beauty">
+    <div class="preview-art"><div class="portfolio-mock"><strong>STUDIO LUNA</strong><div class="mock-photo"></div><div class="mock-list"><i></i><i></i><i></i></div><div class="mock-highlight">رزرو نوبت</div></div></div>
+    <div class="portfolio-info"><h3>سایت سالن زیبایی و خدمات</h3><p>معرفی خدمات، نمونه‌کارها، تعرفه‌ها و درخواست زمان مراجعه.</p><span class="sample-label">نمونه مفهومی</span><a class="card-link" href="order.html">درخواست طراحی مشابه ←</a></div>
+   </article>
+   <article class="card portfolio reveal" data-category="tech">
+    <div class="preview-art"><div class="portfolio-mock"><strong>FLOW CLOUD</strong><div class="mock-bar"></div><div class="mock-tiles"><i></i><i></i><i></i></div><div class="mock-highlight">داشبورد مدیریت</div></div></div>
+    <div class="portfolio-info"><h3>وب‌سایت فناوری و نرم‌افزار</h3><p>معرفی محصول دیجیتال، امکانات، پلن‌ها و درخواست نسخه آزمایشی.</p><span class="sample-label">نمونه مفهومی</span><a class="card-link" href="order.html">درخواست طراحی مشابه ←</a></div>
+   </article>
+   <article class="card portfolio reveal" data-category="media">
+    <div class="preview-art"><div class="portfolio-mock"><strong>DAILY JOURNAL</strong><div class="mock-photo"></div><div class="mock-bar"></div><div class="mock-list"><i></i><i></i><i></i></div></div></div>
+    <div class="portfolio-info"><h3>مجله خبری و وبلاگ</h3><p>دسته‌بندی مطالب، صفحه مقاله، جست‌وجو و معرفی نویسندگان.</p><span class="sample-label">نمونه مفهومی</span><a class="card-link" href="order.html">درخواست طراحی مشابه ←</a></div>
+   </article>
+   <article class="card portfolio reveal" data-category="business">
+    <div class="preview-art"><div class="portfolio-mock"><strong>CREATIVE AGENCY</strong><div class="mock-highlight">ایده تا اجرا</div><div class="mock-bar"></div><div class="mock-bar mid"></div><div class="mock-tiles"><i></i><i></i><i></i></div></div></div>
+    <div class="portfolio-info"><h3>سایت آژانس خدمات دیجیتال</h3><p>معرفی سرویس‌ها، تیم، فرایند همکاری و فرم دریافت پیشنهاد.</p><span class="sample-label">نمونه مفهومی</span><a class="card-link" href="order.html">درخواست طراحی مشابه ←</a></div>
+   </article>
+   <article class="card portfolio reveal" data-category="personal">
+    <div class="preview-art"><div class="portfolio-mock"><strong>MY CREATIVE SPACE</strong><div class="mock-photo"></div><div class="mock-highlight">منتخب کارهای من</div><div class="mock-tiles"><i></i><i></i><i></i></div></div></div>
+    <div class="portfolio-info"><h3>پورتفولیوی هنری و عکاسی</h3><p>گالری آثار، معرفی سبک کاری، سوابق و فرم ارتباط با صاحب اثر.</p><span class="sample-label">نمونه مفهومی</span><a class="card-link" href="order.html">درخواست طراحی مشابه ←</a></div>
    </article>
   </div>
  </div>
@@ -1914,5 +1983,24 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
 </script>
  <script src="inner-pages.js?v=20261126d" defer></script>
  <script src="marketplace-upgrade.js?v=20261126h" defer></script>
+<script>
+(()=>{'use strict';
+ const filters=document.getElementById('portfolioFilters');
+ const grid=document.getElementById('portfolioSamples');
+ if(!filters||!grid)return;
+ const buttons=[...filters.querySelectorAll('[data-filter]')];
+ function applyFilter(value){
+  grid.querySelectorAll('[data-category]').forEach(card=>{
+   card.hidden=value!=='all'&&card.dataset.category!==value;
+  });
+  buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.filter===value)));
+ }
+ filters.addEventListener('click',event=>{
+  const button=event.target.closest('button[data-filter]');
+  if(button)applyFilter(button.dataset.filter);
+ });
+ applyFilter('all');
+})();
+</script>
 </body>
 </html>
