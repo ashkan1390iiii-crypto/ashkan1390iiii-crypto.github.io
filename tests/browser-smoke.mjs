@@ -113,9 +113,47 @@ async function testProfileNavigation(viewport, label) {
     await context.close();
   }
 }
+async function testDedicatedPages(viewport, label) {
+  const routes = [
+    ['services.html', '#services'],
+    ['portfolio.html', '#portfolio'],
+    ['pricing.html', '#pricing'],
+    ['calculator.html', '#calculator'],
+    ['order.html', '#order'],
+    ['tracking.html', '#tracking'],
+    ['articles.html', '#blog'],
+    ['consultation.html', '#consultation'],
+    ['extras.html', '#extras'],
+    ['faq.html', '#faq'],
+    ['preview.html', '#preview']
+  ];
+  for (const [path, selector] of routes) {
+    const { context, page } = await openPage(viewport, path);
+    try {
+      const section = page.locator(selector);
+      check(await section.isVisible(), `Dedicated section ${selector} is hidden on ${path} at ${label}`);
+      check(await page.locator('#innerPageTitle').isVisible(), `Page heading is missing on ${path}`);
+      const visibleSections = await page.locator('main > section').evaluateAll(nodes =>
+        nodes.filter(node => getComputedStyle(node).display !== 'none' && !node.hidden).length
+      );
+      check(visibleSections >= 2, `Page content was not restored on ${path}`);
+      if (path === 'order.html') check(await page.locator('#loginRequired').isVisible(), 'Order page must show its sign-in prompt');
+      if (path === 'tracking.html') check(await page.locator('#trackForm').isVisible(), 'Tracking form is hidden');
+      if (path === 'calculator.html') check(await page.locator('#calculatePrice').isVisible(), 'Calculator action is hidden');
+      if (path === 'consultation.html') check(await page.locator('#consultationForm').isVisible(), 'Consultation form is hidden');
+      if (path === 'faq.html') check(await page.locator('.faq-q').first().isVisible(), 'FAQ controls are hidden');
+      if (path === 'preview.html') check(await page.locator('#livePreview').isVisible(), 'Preview tool is hidden');
+    } finally {
+      await context.close();
+    }
+  }
+  console.log(`PASS dedicated page content ${label}`);
+}
 try {
   await testProfileNavigation({ width: 1365, height: 900 }, 'desktop');
+  await testDedicatedPages({ width: 1365, height: 900 }, 'desktop');
   await testProfileNavigation({ width: 390, height: 844 }, 'mobile');
+  await testDedicatedPages({ width: 390, height: 844 }, 'mobile');
   await testAuth({ width: 1365, height: 900 }, 'desktop');
   await testAuth({ width: 390, height: 844 }, 'mobile');
   await testBuilder({ width: 1365, height: 900 }, 'desktop');
