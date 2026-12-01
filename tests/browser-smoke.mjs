@@ -213,7 +213,7 @@ async function testDedicatedPages(viewport, label) {
     ['preview.html', '#preview']
   ];
   for (const [path, selector] of routes) {
-    const { context, page } = await openPage(viewport, path);
+    const { context, page, pageErrors } = await openPage(viewport, path);
     try {
       const section = page.locator(selector);
       check(await section.isVisible(), `Dedicated section ${selector} is hidden on ${path} at ${label}`);
@@ -228,6 +228,9 @@ async function testDedicatedPages(viewport, label) {
       if (path === 'consultation.html') check(await page.locator('#consultationForm').isVisible(), 'Consultation form is hidden');
       if (path === 'faq.html') check(await page.locator('.faq-q').first().isVisible(), 'FAQ controls are hidden');
       if (path === 'preview.html') check(await page.locator('#livePreview').isVisible(), 'Preview tool is hidden');
+      const dimensions = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: window.innerWidth }));
+      check(dimensions.width <= dimensions.viewport, `Horizontal overflow on ${path} at ${label}: ${JSON.stringify(dimensions)}`);
+      check(pageErrors.length === 0, `Browser errors on ${path} at ${label}: ${pageErrors.join('; ')}`);
     } finally {
       await context.close();
     }
