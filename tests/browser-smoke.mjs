@@ -234,6 +234,19 @@ async function testDedicatedPages(viewport, label) {
       if (path === 'calculator.html') check(await page.locator('#calculatePrice').isVisible(), 'Calculator action is hidden');
       if (path === 'consultation.html') check(await page.locator('#consultationForm').isVisible(), 'Consultation form is hidden');
       if (path === 'faq.html') check(await page.locator('.faq-q').first().isVisible(), 'FAQ controls are hidden');
+      if (path === 'portfolio.html') {
+        const filters = page.locator('#portfolioFilters [data-filter]');
+        const cards = page.locator('#portfolioSamples [data-category]');
+        check(await filters.count() === 11, 'Portfolio category filters are missing');
+        check(await cards.count() === 12, 'Portfolio sample cards are missing');
+        await page.locator('#portfolioFilters [data-filter="education"]').click();
+        check(await cards.evaluateAll(nodes => nodes.filter(node => !node.hidden).length) === 1, 'Education filter did not isolate its sample');
+        check(await page.locator('#portfolioSamples [data-category="education"]').isVisible(), 'Education sample is hidden after filtering');
+        await page.locator('#portfolioFilters [data-filter="food"]').click();
+        check(await cards.filter({ visible: true }).count() === 1, 'Food filter did not isolate its sample');
+        await page.locator('#portfolioFilters [data-filter="all"]').click();
+        check(await cards.filter({ visible: true }).count() === 12, 'All filter did not restore portfolio samples');
+      }
       if (path === 'preview.html') check(await page.locator('#livePreview').isVisible(), 'Preview tool is hidden');
       const dimensions = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: window.innerWidth }));
       check(dimensions.width <= dimensions.viewport, `Horizontal overflow on ${path} at ${label}: ${JSON.stringify(dimensions)}`);
