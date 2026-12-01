@@ -15,7 +15,7 @@ async function openPage(viewport, path) {
     route.fulfill({
       status: 200,
       contentType: 'application/javascript',
-      body: `window.supabase={createClient:()=>({auth:{getUser:async()=>({data:{user:null},error:null}),getSession:async()=>({data:{session:null},error:null}),signUp:async()=>({data:{user:{id:'test-user'},session:null},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe:()=>{}}}}),signInWithPassword:async()=>window.__mockAuthFail?({data:{},error:{message:'Failed to fetch'}}):({data:{user:{id:'test-user'},session:{access_token:'test'}} ,error:null})}})};`
+      body: `window.supabase={createClient:()=>({auth:{getUser:async()=>({data:{user:null},error:null}),getSession:async()=>({data:{session:null},error:null}),signUp:async()=>({data:{user:{id:'test-user'},session:null},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe:()=>{}}}}),signInWithPassword:async()=>window.__mockAuthFail?({data:{},error:{message:'Failed to fetch'}}):({data:{user:{id:'test-user'},session:{access_token:'test'}} ,error:null})},from:()=>{const q={select(){return this},eq(){return this},order(){return this},limit(){return this},insert(){return this},update(){return this},delete(){return this},single:async()=>({data:{id:'test-ticket'},error:null}),maybeSingle:async()=>({data:null,error:null}),then(resolve,reject){return Promise.resolve({data:[],error:null}).then(resolve,reject)}};return q},rpc:async(name)=>name==='track_order'?({data:null,error:null}):({data:null,error:null}),storage:{from:()=>({createSignedUrl:async()=>({data:null,error:null}),upload:async()=>({data:{path:'test-file'},error:null})})}})};`
     })
   );
   await page.route('https://fonts.googleapis.com/**', route => route.abort());
@@ -113,6 +113,98 @@ async function testProfileNavigation(viewport, label) {
     await context.close();
   }
 }
+async function testCoreButtons(viewport, label) {
+  const { context, page, pageErrors } = await openPage(viewport, 'index.html');
+  try {
+    const profileMenu = page.locator('.market-account-menu');
+    await profileMenu.locator('summary').click();
+    const themeButton = page.locator('.market-account-theme');
+    check(await themeButton.isVisible(), 'Theme setting is missing from the customer profile menu');
+    await themeButton.click();
+    check((await page.locator('#themeButton').getAttribute('title')).startsWith('تم فعلی:'), `Theme button did not update its state at ${label}`);
+
+    const firstFaq = page.locator('.faq-q').first();
+    const faq = firstFaq.locator('xpath=..');
+    const before = await faq.getAttribute('class');
+    await firstFaq.click();
+    check((await faq.getAttribute('class')).includes('active') !== (before || '').includes('active'), `FAQ button did not toggle at ${label}`);
+
+    if (viewport.width <= 600) {
+      const menuToggle = page.locator('#menuToggle');
+      const megaMenu = page.locator('.market-square-menu-panel');
+      await menuToggle.click();
+      check(await menuToggle.getAttribute('aria-expanded') === 'true', 'Mobile navigation did not open');
+      check(await megaMenu.isVisible(), 'Mobile navigation panel is not visible');
+      await menuToggle.click();
+      check(await menuToggle.getAttribute('aria-expanded') === 'false', 'Mobile navigation did not close');
+    }
+
+    const dimensions = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: window.innerWidth }));
+    check(dimensions.width <= dimensions.viewport, `Horizontal overflow at ${label}: ${JSON.stringify(dimensions)}`);
+    check(pageErrors.length === 0, `Browser errors in core buttons at ${label}: ${pageErrors.join('; ')}`);
+    console.log(`PASS core buttons ${label}`);
+  } finally {
+    await context.close();
+  }
+}
+async function testCustomerFlows(viewport, label) {
+  const { context, page, pageErrors } = await openPage(viewport, 'index.html');
+  try {
+    await page.locator('#chatLauncher').click();
+    check(await page.locator('#chatLauncher').getAttribute('aria-expanded') === 'true', 'Support chat did not open');
+    check(await page.locator('#chatPanel').evaluate(node => node.classList.contains('open')), 'Support chat panel is not visible');
+
+    await page.locator('[data-bot-topic="price"]').click();
+    check((await page.locator('#supportBotReply').innerText()).includes('هزینه طراحی'), 'Support bot price shortcut did not respond');
+
+    await page.locator('#chatLauncher').click();
+    check(await page.locator('#chatLauncher').getAttribute('aria-expanded') === 'false', 'Support chat did not close');
+
+    const dimensions = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: window.innerWidth }));
+    check(dimensions.width <= dimensions.viewport, `Horizontal overflow at ${label}: ${JSON.stringify(dimensions)}`);
+    check(pageErrors.length === 0, `Browser errors in home customer flows at ${label}: ${pageErrors.join('; ')}`);
+  } finally {
+    await context.close();
+  }
+
+  const calculator = await openPage(viewport, 'calculator.html');
+  try {
+    await calculator.page.locator('#calculatePrice').click();
+    check((await calculator.page.locator('#priceEstimate').innerText()).includes('امتیاز پیچیدگی پروژه:'), 'Price calculator did not produce an estimate');
+    check(calculator.pageErrors.length === 0, `Browser errors on calculator page at ${label}: ${calculator.pageErrors.join('; ')}`);
+  } finally {
+    await calculator.context.close();
+  }
+
+  const order = await openPage(viewport, 'order.html');
+  try {
+    check(await order.page.locator('#loginRequired').isVisible(), 'Signed-out order page must show the login prompt');
+    check(await order.page.locator('#orderForm').isHidden(), 'Order form must stay hidden while signed out');
+    check(order.pageErrors.length === 0, `Browser errors on order page at ${label}: ${order.pageErrors.join('; ')}`);
+  } finally {
+    await order.context.close();
+  }
+
+  const tracking = await openPage(viewport, 'tracking.html');
+  try {
+    await tracking.page.locator('#trackingCode').fill('TEST-NOT-FOUND');
+    await tracking.page.locator('#trackBtn').click();
+    check((await tracking.page.locator('#trackMessage').innerText()).includes('پیدا نشد'), 'Tracking page did not show a not-found result for an unknown test code');
+    check(tracking.pageErrors.length === 0, `Browser errors on tracking page at ${label}: ${tracking.pageErrors.join('; ')}`);
+  } finally {
+    await tracking.context.close();
+  }
+
+  const tickets = await openPage(viewport, 'tickets.html');
+  try {
+    check(await tickets.page.locator('#loginNotice').isVisible(), 'Tickets page must explain that sign-in is required');
+    check(await tickets.page.locator('#ticketForm').isHidden(), 'Ticket form must stay hidden while signed out');
+    check(tickets.pageErrors.length === 0, `Browser errors on tickets page at ${label}: ${tickets.pageErrors.join('; ')}`);
+  } finally {
+    await tickets.context.close();
+  }
+  console.log(`PASS customer flows ${label}`);
+}
 async function testDedicatedPages(viewport, label) {
   const routes = [
     ['services.html', '#services'],
@@ -128,7 +220,7 @@ async function testDedicatedPages(viewport, label) {
     ['preview.html', '#preview']
   ];
   for (const [path, selector] of routes) {
-    const { context, page } = await openPage(viewport, path);
+    const { context, page, pageErrors } = await openPage(viewport, path);
     try {
       const section = page.locator(selector);
       check(await section.isVisible(), `Dedicated section ${selector} is hidden on ${path} at ${label}`);
@@ -143,6 +235,9 @@ async function testDedicatedPages(viewport, label) {
       if (path === 'consultation.html') check(await page.locator('#consultationForm').isVisible(), 'Consultation form is hidden');
       if (path === 'faq.html') check(await page.locator('.faq-q').first().isVisible(), 'FAQ controls are hidden');
       if (path === 'preview.html') check(await page.locator('#livePreview').isVisible(), 'Preview tool is hidden');
+      const dimensions = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: window.innerWidth }));
+      check(dimensions.width <= dimensions.viewport, `Horizontal overflow on ${path} at ${label}: ${JSON.stringify(dimensions)}`);
+      check(pageErrors.length === 0, `Browser errors on ${path} at ${label}: ${pageErrors.join('; ')}`);
     } finally {
       await context.close();
     }
@@ -150,6 +245,10 @@ async function testDedicatedPages(viewport, label) {
   console.log(`PASS dedicated page content ${label}`);
 }
 try {
+  await testCoreButtons({ width: 1365, height: 900 }, 'desktop');
+  await testCoreButtons({ width: 390, height: 844 }, 'mobile');
+  await testCustomerFlows({ width: 1365, height: 900 }, 'desktop');
+  await testCustomerFlows({ width: 390, height: 844 }, 'mobile');
   await testProfileNavigation({ width: 1365, height: 900 }, 'desktop');
   await testDedicatedPages({ width: 1365, height: 900 }, 'desktop');
   await testProfileNavigation({ width: 390, height: 844 }, 'mobile');
