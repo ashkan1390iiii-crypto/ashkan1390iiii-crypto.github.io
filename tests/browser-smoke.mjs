@@ -116,9 +116,12 @@ async function testProfileNavigation(viewport, label) {
 async function testCoreButtons(viewport, label) {
   const { context, page, pageErrors } = await openPage(viewport, 'index.html');
   try {
-    const themeButton = page.locator('#themeButton');
+    const profileMenu = page.locator('.market-account-menu');
+    await profileMenu.locator('summary').click();
+    const themeButton = page.locator('.market-account-theme');
+    check(await themeButton.isVisible(), 'Theme setting is missing from the customer profile menu');
     await themeButton.click();
-    check((await themeButton.getAttribute('title')).startsWith('تم فعلی:'), `Theme button did not update its state at ${label}`);
+    check((await page.locator('#themeButton').getAttribute('title')).startsWith('تم فعلی:'), `Theme button did not update its state at ${label}`);
 
     const firstFaq = page.locator('.faq-q').first();
     const faq = firstFaq.locator('xpath=..');
