@@ -113,6 +113,35 @@ async function testProfileNavigation(viewport, label) {
     await context.close();
   }
 }
+async function testCoreButtons(viewport, label) {
+  const { context, page, pageErrors } = await openPage(viewport, 'index.html');
+  try {
+    const themeButton = page.locator('#themeButton');
+    await themeButton.click();
+    check((await themeButton.getAttribute('title')).startsWith('تم فعلی:'), `Theme button did not update its state at ${label}`);
+
+    const firstFaq = page.locator('.faq-q').first();
+    const faq = firstFaq.locator('xpath=..');
+    const before = await faq.getAttribute('class');
+    await firstFaq.click();
+    check((await faq.getAttribute('class')).includes('active') !== (before || '').includes('active'), `FAQ button did not toggle at ${label}`);
+
+    if (viewport.width <= 600) {
+      const menuToggle = page.locator('#menuToggle');
+      await menuToggle.click();
+      check(await menuToggle.getAttribute('aria-expanded') === 'true', 'Mobile navigation did not open');
+      await page.locator('#navLinks a').first().click();
+      check(await menuToggle.getAttribute('aria-expanded') === 'false', 'Mobile navigation did not close after selecting a link');
+    }
+
+    const dimensions = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: window.innerWidth }));
+    check(dimensions.width <= dimensions.viewport, `Horizontal overflow at ${label}: ${JSON.stringify(dimensions)}`);
+    check(pageErrors.length === 0, `Browser errors in core buttons at ${label}: ${pageErrors.join('; ')}`);
+    console.log(`PASS core buttons ${label}`);
+  } finally {
+    await context.close();
+  }
+}
 async function testDedicatedPages(viewport, label) {
   const routes = [
     ['services.html', '#services'],
@@ -150,6 +179,8 @@ async function testDedicatedPages(viewport, label) {
   console.log(`PASS dedicated page content ${label}`);
 }
 try {
+  await testCoreButtons({ width: 1365, height: 900 }, 'desktop');
+  await testCoreButtons({ width: 390, height: 844 }, 'mobile');
   await testProfileNavigation({ width: 1365, height: 900 }, 'desktop');
   await testDedicatedPages({ width: 1365, height: 900 }, 'desktop');
   await testProfileNavigation({ width: 390, height: 844 }, 'mobile');
