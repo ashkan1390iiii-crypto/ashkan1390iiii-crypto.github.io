@@ -238,14 +238,14 @@ async function testDedicatedPages(viewport, label) {
         const filters = page.locator('#portfolioFilters [data-filter]');
         const cards = page.locator('#portfolioSamples [data-category]');
         check(await filters.count() === 11, 'Portfolio category filters are missing');
-        check(await cards.count() === 12, 'Portfolio sample cards are missing');
+        check(await cards.count() === 24, 'Portfolio should contain 24 sample cards');
         await page.locator('#portfolioFilters [data-filter="education"]').click();
-        check(await cards.evaluateAll(nodes => nodes.filter(node => !node.hidden).length) === 1, 'Education filter did not isolate its sample');
-        check(await page.locator('#portfolioSamples [data-category="education"]').isVisible(), 'Education sample is hidden after filtering');
+        check(await cards.evaluateAll(nodes => nodes.filter(node => !node.hidden).length) === 2, 'Education filter did not isolate its samples');
+        check(await page.locator('#portfolioSamples [data-category="education"]').first().isVisible(), 'Education samples are hidden after filtering');
         await page.locator('#portfolioFilters [data-filter="food"]').click();
-        check(await cards.filter({ visible: true }).count() === 1, 'Food filter did not isolate its sample');
+        check(await cards.evaluateAll(nodes => nodes.filter(node => !node.hidden).length) === 3, 'Food filter did not isolate its samples');
         await page.locator('#portfolioFilters [data-filter="all"]').click();
-        check(await cards.filter({ visible: true }).count() === 12, 'All filter did not restore portfolio samples');
+        check(await cards.evaluateAll(nodes => nodes.filter(node => !node.hidden).length) === 24, 'All filter did not restore portfolio samples');
       }
       if (path === 'preview.html') check(await page.locator('#livePreview').isVisible(), 'Preview tool is hidden');
       const dimensions = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: window.innerWidth }));
