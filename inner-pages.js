@@ -32,17 +32,12 @@ Array.from(main.children).forEach(node=>{
 pageRoot.hidden=false;
 pageRoot.removeAttribute('aria-hidden');
 pageRoot.style.removeProperty('display');
-const header=el('section','section');
-const container=el('div','container');
-const head=el('div','section-head');
+const introBlock=el('div','container section-head inner-page-intro');
 const title=el('h1','',cfg.title);
 title.id='innerPageTitle';
 const intro=el('p','',cfg.intro);
-head.append(title,intro);
-container.append(head);
-header.append(container);
-header.setAttribute('aria-labelledby','innerPageTitle');
-main.prepend(header);
+introBlock.append(title,intro);
+pageRoot.prepend(introBlock);
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render,{once:true});else render();
 })();
