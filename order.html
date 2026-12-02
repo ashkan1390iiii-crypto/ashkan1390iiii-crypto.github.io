@@ -999,6 +999,26 @@ main>section#order{display:block!important}
       </div>
      </div>
      <div class="field">
+      <label for="sampleReference">نمونه‌کار الهام‌بخش (اختیاری)</label>
+      <select id="sampleReference">
+       <option value="">هنوز انتخاب نکرده‌ام</option>
+       <option value="فروشگاه پوشاک آوید">فروشگاه پوشاک آوید</option>
+       <option value="کافینو | کافه و قهوه">کافینو | کافه و قهوه</option>
+       <option value="مزه‌دار | رستوران و غذای خانگی">مزه‌دار | رستوران و غذای خانگی</option>
+       <option value="ملکاوا | املاک">ملکاوا | املاک</option>
+       <option value="سفرینو | گردشگری">سفرینو | گردشگری</option>
+       <option value="دانشیار | آموزش آنلاین">دانشیار | آموزش آنلاین</option>
+       <option value="تک‌لند | فروشگاه فناوری">تک‌لند | فروشگاه فناوری</option>
+       <option value="خانه‌پلاس | دکوراسیون">خانه‌پلاس | دکوراسیون</option>
+       <option value="اتو نوین | نمایشگاه خودرو">اتو نوین | نمایشگاه خودرو</option>
+       <option value="درسا بیوتی | مراقبت پوست">درسا بیوتی | مراقبت پوست</option>
+       <option value="استودیو فریم | عکاسی">استودیو فریم | عکاسی</option>
+       <option value="سبزینه | فروشگاه گیاهان">سبزینه | فروشگاه گیاهان</option>
+       <option value="وب‌نووا | آژانس دیجیتال">وب‌نووا | آژانس دیجیتال</option>
+      </select>
+      <small style="color:var(--muted)">می‌توانی نمونه را در صفحه نمونه‌کارها ببینی و نام آن را اینجا انتخاب کنی.</small>
+     </div>
+     <div class="field">
       <label for="type">نوع سایت موردنظر</label>
       <select id="type" required>
        <option value="">یک گزینه انتخاب کن</option>
@@ -1914,6 +1934,18 @@ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();ins
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(err=>console.warn('PWA registration failed',err)));
 </script>
  <script src="inner-pages.js?v=20261126d" defer></script>
- <script src="marketplace-upgrade.js?v=20261126h" defer></script>
+ <script>
+document.addEventListener("DOMContentLoaded",()=>{
+ const sample=document.getElementById("sampleReference");
+ const description=document.getElementById("description");
+ if(!sample||!description)return;
+ sample.addEventListener("change",()=>{
+  const note=sample.value ? "نمونه‌کار موردنظر برای الهام: "+sample.value : "";
+  const previous=description.value.replace(/^نمونه‌کار موردنظر برای الهام: .*\n?/m,"");
+  description.value=note ? note+(previous?"\n"+previous:"") : previous;
+ });
+});
+</script>
+<script src="marketplace-upgrade.js?v=20261126h" defer></script>
 </body>
 </html>
