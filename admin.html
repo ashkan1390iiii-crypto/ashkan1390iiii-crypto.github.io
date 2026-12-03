@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>پنل مدیریت | وب‌ساز مرادی</title>
-  <meta name="description" content="پنل مدیریت سفارش‌ها و پشتیبانی وب‌ساز مرادی">
+  <title>پنل مدیریت | Veblixa (وبلیکسا)</title>
+  <meta name="description" content="پنل مدیریت سفارش‌ها و پشتیبانی Veblixa (وبلیکسا)">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
@@ -174,7 +174,7 @@
 
   <header>
     <div>
-      <h1>پنل مدیریت وب‌ساز مرادی</h1>
+      <h1>پنل مدیریت Veblixa (وبلیکسا)</h1>
       <div class="muted">مدیریت سفارش‌ها و پشتیبانی مشتریان</div>
     </div>
     <div class="actions hidden" id="topActions">
@@ -185,7 +185,7 @@
   </header>
 
   <nav class="site-admin-nav hidden" id="siteAdminNav" aria-label="منوی مدیریت">
-    <div class="admin-brand"><span class="admin-brand-mark">WM</span><span class="admin-brand-copy">وب‌ساز مرادی<small>مرکز مدیریت</small></span></div>
+    <div class="admin-brand"><span class="admin-brand-mark">WM</span><span class="admin-brand-copy">Veblixa (وبلیکسا)<small>مرکز مدیریت</small></span></div>
     <div class="admin-nav-caption">مدیریت اصلی</div>
     <a href="admin.html?page=home" data-page="home">داشبورد</a>
     <a href="admin.html?page=orders" data-page="orders">سفارش‌ها</a>
@@ -1368,7 +1368,7 @@
     Object.values(adminRoutes).forEach(id => $(id).classList.add('hidden'));
     $(adminRoutes[page]).classList.remove('hidden');
     document.querySelectorAll('#siteAdminNav a').forEach(a => a.classList.toggle('active', a.dataset.page === page));
-    document.title = adminRouteTitles[page] + ' | پنل مدیریت وب‌ساز مرادی';
+    document.title = adminRouteTitles[page] + ' | پنل مدیریت Veblixa (وبلیکسا)';
     if(updateUrl) history.pushState({page}, '', 'admin.html?page=' + encodeURIComponent(page));
     if(page==='customers') renderCustomers();
     if(page==='portfolio') loadPortfolio();
