@@ -1,14 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Veblixa">
 <defs>
- <linearGradient id="m" x1="70" y1="90" x2="430" y2="430" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset=".48" stop-color="#8deaff"/><stop offset="1" stop-color="#a855f7"/></linearGradient>
- <linearGradient id="orbit" x1="65" y1="390" x2="440" y2="130" gradientUnits="userSpaceOnUse"><stop stop-color="#d946ef"/><stop offset=".52" stop-color="#2563eb"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
- <radialGradient id="glow"><stop stop-color="#2563eb" stop-opacity=".55"/><stop offset="1" stop-color="#07111f" stop-opacity="0"/></radialGradient>
+ <linearGradient id="bg" x1="30" y1="20" x2="480" y2="500" gradientUnits="userSpaceOnUse"><stop stop-color="#0b1b38"/><stop offset="1" stop-color="#030817"/></linearGradient>
+ <linearGradient id="ribbon" x1="105" y1="110" x2="392" y2="405" gradientUnits="userSpaceOnUse"><stop stop-color="#75fff4"/><stop offset=".32" stop-color="#20cfff"/><stop offset=".68" stop-color="#087bff"/><stop offset="1" stop-color="#0750c8"/></linearGradient>
+ <linearGradient id="edge" x1="110" y1="150" x2="370" y2="380" gradientUnits="userSpaceOnUse"><stop stop-color="#e0ffff"/><stop offset=".55" stop-color="#51eaff"/><stop offset="1" stop-color="#1675ff"/></linearGradient>
+ <linearGradient id="orbit" x1="42" y1="360" x2="470" y2="170" gradientUnits="userSpaceOnUse"><stop stop-color="#00e8ed"/><stop offset=".48" stop-color="#167bff"/><stop offset="1" stop-color="#62f7ff"/></linearGradient>
+ <filter id="shadow" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="10" result="blur"/><feOffset dy="7" result="offset"/><feComponentTransfer><feFuncA type="linear" slope=".28"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<rect width="512" height="512" rx="116" fill="#07111f"/>
-<circle cx="258" cy="208" r="184" fill="url(#glow)"/>
-<path d="M125 182c20-65 78-108 140-108 74 0 135 50 151 119" fill="none" stroke="#168bff" stroke-width="8" stroke-linecap="round" opacity=".9"/>
-<path d="M116 318 182 142h55l43 111 43-111h55l-67 230h-55l-48-128-48 128h-55l-9-54z" fill="url(#m)" stroke="#dffaff" stroke-opacity=".55" stroke-width="5" stroke-linejoin="round"/>
-<ellipse cx="257" cy="270" rx="211" ry="75" transform="rotate(-17 257 270)" fill="none" stroke="url(#orbit)" stroke-width="17"/>
-<circle cx="445" cy="208" r="13" fill="#67e8f9"/>
-<circle cx="74" cy="330" r="10" fill="#d946ef"/>
+<rect width="512" height="512" rx="116" fill="url(#bg)"/>
+<circle cx="250" cy="248" r="185" fill="#087bff" opacity=".10"/>
+<g fill="none" stroke="url(#orbit)" stroke-linecap="round">
+ <path d="M43 300C112 170 249 104 398 142" stroke-width="12" opacity=".95"/>
+ <path d="M52 337C158 426 321 394 455 239" stroke-width="17"/>
+</g>
+<g filter="url(#shadow)">
+ <path d="M100 143h66c18 0 32 8 42 25l74 124 69-124c10-17 24-25 43-25h42L330 392c-13 22-27 33-47 33s-35-11-48-33L100 143z" fill="url(#ribbon)"/>
+ <path d="M100 143h66c18 0 32 8 42 25l74 124-42 70c-8 13-27 13-35-1L100 143z" fill="url(#edge)" opacity=".55"/>
+ <path d="M101 143h65c18 0 32 8 42 25l74 124 69-124c10-17 24-25 43-25" fill="none" stroke="#d8ffff" stroke-width="5" stroke-linecap="round" opacity=".9"/>
+</g>
+<g fill="#55f4f4">
+ <rect x="355" y="58" width="21" height="21" rx="4"/><rect x="394" y="86" width="15" height="15" rx="3"/><rect x="375" y="112" width="26" height="26" rx="4"/>
+ <rect x="418" y="132" width="12" height="12" rx="2"/>
+</g>
+<circle cx="448" cy="239" r="9" fill="#a5ffff"/>
 </svg>
