@@ -101,6 +101,67 @@
     .site-admin-nav a.active{background:#2457d6;color:#fff}
     .page-heading{font-size:20px;margin:0 0 14px}
 
+  
+    /* Professional admin workspace */
+    body{background:#f4f6fb;color:#17243b}
+    .wrap{width:100%;max-width:none;margin:0;padding:28px 292px 48px 34px}
+    header{position:sticky;top:0;z-index:15;padding:13px 0 17px;margin:0 0 20px;background:rgba(244,246,251,.94);backdrop-filter:blur(14px);border-bottom:1px solid #e6ebf3}
+    header h1{font-size:24px;font-weight:800;letter-spacing:-.5px;color:#14213a}
+    header .muted{margin-top:6px}
+    .site-admin-nav{position:fixed;z-index:30;top:18px;right:18px;bottom:18px;width:248px;margin:0;padding:18px 13px;display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:6px;overflow-y:auto;overflow-x:hidden;background:#111d35;border:1px solid #263653;border-radius:20px;box-shadow:0 18px 48px rgba(15,29,54,.18)}
+    .admin-brand{display:flex;align-items:center;gap:11px;padding:7px 8px 20px;margin-bottom:8px;border-bottom:1px solid rgba(255,255,255,.12);color:#fff}
+    .admin-brand-mark{width:43px;height:43px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,#4d7cff,#3155d8);color:#fff;font-size:14px;font-weight:900;letter-spacing:.5px;box-shadow:0 7px 18px rgba(63,105,230,.32)}
+    .admin-brand-copy{font-size:14px;font-weight:800;line-height:1.5}
+    .admin-brand-copy small{display:block;font-size:10px;font-weight:500;color:#aebbd2}
+    .admin-nav-caption{padding:5px 10px 7px;color:#8494b2;font-size:10px;font-weight:700;letter-spacing:.6px}
+    .site-admin-nav a{position:relative;display:flex;flex:0 0 auto;align-items:center;justify-content:flex-start;gap:11px;width:100%;min-height:43px;padding:10px 12px;border-radius:11px;background:transparent;color:#c5d0e2;text-decoration:none;font-size:12px;font-weight:600;transition:background .18s,color .18s,transform .18s}
+    .site-admin-nav a::before{content:"";width:7px;height:7px;flex:0 0 7px;border:1.5px solid #8293b2;border-radius:3px;transform:rotate(45deg);transition:all .18s}
+    .site-admin-nav a:hover{background:rgba(255,255,255,.08);color:#fff;transform:translateX(-2px)}
+    .site-admin-nav a.active{background:linear-gradient(100deg,#315fe0,#4778f4);color:#fff;box-shadow:0 7px 18px rgba(44,91,219,.24)}
+    .site-admin-nav a.active::before{background:#fff;border-color:#fff;transform:rotate(45deg) scale(.9)}
+    .panel{padding:24px;border:1px solid #e5eaf2;border-radius:18px;box-shadow:0 8px 30px rgba(23,42,77,.045);margin-bottom:18px}
+    .panel h2{font-size:19px;font-weight:800;letter-spacing:-.25px;color:#17243b}
+    .stat-card{border:1px solid #e6ebf3;border-radius:16px;padding:19px;background:#fff;box-shadow:0 5px 18px rgba(20,39,72,.035);transition:transform .18s,box-shadow .18s}
+    .stat-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(20,39,72,.07)}
+    .stat-card .stat-value{font-size:29px;letter-spacing:-.7px;color:#172b50}
+    .mini-panel{border:1px solid #e6ebf3;border-radius:16px;padding:19px;background:#fff}
+    input,select,textarea{border-color:#d9e1ed;border-radius:11px;transition:border-color .15s,box-shadow .15s}
+    input:focus,select:focus,textarea:focus{outline:none;border-color:#5a7fe8;box-shadow:0 0 0 3px rgba(72,111,224,.12)}
+    button{border-radius:11px;font-weight:700;transition:filter .15s,transform .15s,box-shadow .15s}
+    button:hover:not(:disabled){filter:brightness(1.04);transform:translateY(-1px);box-shadow:0 5px 14px rgba(30,64,140,.12)}
+    button.secondary{background:#edf1f8;color:#34445f}
+    .table-wrap{border:1px solid #e8edf4;border-radius:13px;background:#fff}
+    table{border-collapse:separate;border-spacing:0;min-width:720px}
+    th{position:sticky;top:0;background:#f5f7fb;color:#50617e;font-weight:800}
+    th:first-child{border-top-right-radius:12px}
+    th:last-child{border-top-left-radius:12px}
+    td,th{padding:14px 12px;border-bottom:1px solid #edf1f6;line-height:1.7}
+    tbody tr:last-child td{border-bottom:0}
+    tbody tr:hover{background:#fafbfe}
+    .embedded-admin{border:1px solid #e4eaf3;border-radius:14px}
+    .page-heading{font-weight:800}
+    :focus-visible{outline:3px solid rgba(75,119,235,.4);outline-offset:2px}
+    @media(max-width:900px){
+      .wrap{padding:18px 18px 38px}
+      .site-admin-nav{position:sticky;top:8px;right:auto;bottom:auto;width:100%;height:auto;max-height:none;margin:0 0 16px;padding:10px;flex-direction:row;flex-wrap:nowrap;gap:6px;border-radius:15px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin}
+      .admin-brand{display:none}
+      .admin-nav-caption{display:none}
+      .site-admin-nav a{width:auto;min-width:max-content;min-height:40px;padding:9px 12px}
+      .site-admin-nav a:hover{transform:none}
+      header{position:relative;top:auto;padding:8px 0 14px}
+    }
+    @media(max-width:600px){
+      .wrap{padding:12px 12px 28px}
+      header{gap:12px}
+      header h1{font-size:20px}
+      .panel{padding:16px;border-radius:15px}
+      .dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .stat-card{padding:13px}
+      .stat-card .stat-value{font-size:23px}
+      .site-admin-nav{margin-right:-2px;margin-left:-2px}
+      .table-wrap{margin-top:14px}
+    }
+
   </style>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -124,6 +185,8 @@
   </header>
 
   <nav class="site-admin-nav hidden" id="siteAdminNav" aria-label="منوی مدیریت">
+    <div class="admin-brand"><span class="admin-brand-mark">WM</span><span class="admin-brand-copy">وب‌ساز مرادی<small>مرکز مدیریت</small></span></div>
+    <div class="admin-nav-caption">مدیریت اصلی</div>
     <a href="admin.html?page=home" data-page="home">داشبورد</a>
     <a href="admin.html?page=orders" data-page="orders">سفارش‌ها</a>
     <a href="admin.html?page=tickets" data-page="tickets">تیکت‌ها</a>
