@@ -1,4 +1,4 @@
-const CACHE='veblixa-icon-v29';
+const CACHE='veblixa-icon-v30';
 const CORE=[
  '/', '/index.html','/manifest.webmanifest','/icon.jpg','/icon-192.png','/logo.svg','/404.html','/offline.html',
  '/site-builder.html','/ai-assistant.html','/services.html','/portfolio.html','/pricing.html','/compare.html','/order.html','/preview.html','/marketplace-upgrade.css','/marketplace-upgrade.js','/inner-pages.js','/profile-menu.js','/seo.js',
@@ -31,8 +31,8 @@ self.addEventListener('fetch',event=>{
   return;
  }
  event.respondWith((async()=>{
-  const cache=await caches.open(CACHE),cached=await cache.match(url.pathname);
-  const network=fetch(req).then(response=>{if(response.ok)cache.put(url.pathname,response.clone());return response}).catch(()=>cached);
+  const cache=await caches.open(CACHE),cached=await cache.match(req);
+  const network=fetch(req).then(response=>{if(response.ok)cache.put(req,response.clone());return response}).catch(()=>cached);
   return cached||network;
  })());
 });
