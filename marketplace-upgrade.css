@@ -236,12 +236,15 @@
 
 /* Empty floating bottom navigation base; intentionally no items yet. */
 .market-empty-bottom-bar{
- position:fixed;left:50%;bottom:16px;transform:translateX(-50%);
- width:min(560px,calc(100vw - 32px));height:76px;
- background:#fff;border:1px solid rgba(15,35,65,.06);
- border-radius:999px;box-shadow:0 8px 28px rgba(10,25,45,.16);
+ position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
+ width:min(460px,calc(100vw - 48px));height:60px;
+ background:#fff;border:1px solid rgba(15,35,65,.055);
+ border-radius:999px;box-shadow:0 5px 20px rgba(10,25,45,.13);
  z-index:1040;pointer-events:none;
 }
 @media(max-width:680px){
- .market-empty-bottom-bar{bottom:max(12px,env(safe-area-inset-bottom,0px));width:calc(100vw - 28px);height:66px}
+ .market-empty-bottom-bar{
+  bottom:max(12px,env(safe-area-inset-bottom,0px));
+  width:calc(100vw - 52px);height:56px;
+ }
 }
