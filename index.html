@@ -616,7 +616,7 @@ main>section#home,main>section.stats,main>section.home-extra,main>section#faq{di
 @media(max-width:460px){.pro-feature-grid{grid-template-columns:1fr}.pro-dash-grid{flex-direction:column;align-items:stretch}}
 </style>
 <script src="seo.js" defer></script>
- <link rel="stylesheet" href="marketplace-upgrade.css?v=20261204i">
+ <link rel="stylesheet" href="marketplace-upgrade.css?v=20261204j">
 </head>
 
 <body>
@@ -1845,5 +1845,6 @@ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();ins
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(err=>console.warn('PWA registration failed',err)));
 </script>
  <script src="marketplace-upgrade.js?v=20261204i" defer></script>
+ <div class="market-empty-bottom-bar" aria-hidden="true"></div>
 </body>
 </html>
