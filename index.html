@@ -1303,8 +1303,8 @@ async function refreshAuth(){
 
  currentUser=(!error && data && data.user)?data.user:null;
 
- $("orderForm").hidden=!currentUser;
- $("loginRequired").style.display=currentUser?"none":"block";
+ if($("orderForm"))$("orderForm").hidden=!currentUser;
+ if($("loginRequired"))$("loginRequired").style.display=currentUser?"none":"block";
 
  $("authLink").textContent=currentUser?"حساب کاربری":"ورود / ثبت‌نام";
  $("authLink").href=currentUser?"account.html":"auth.html";
