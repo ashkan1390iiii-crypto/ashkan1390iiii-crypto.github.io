@@ -120,7 +120,7 @@ function addGlobalNotificationsBell(){
  if(host===document.body)document.documentElement.classList.add('market-has-floating-bell');
  const wrap=document.createElement('details');wrap.className='market-notifications';
  const trigger=document.createElement('summary');trigger.setAttribute('aria-label','باز کردن اعلان‌ها');trigger.title='اعلان‌ها';
- trigger.innerHTML='<span class="market-bell-icon" aria-hidden="true">♧</span><span class="market-bell-label">اعلان‌ها</span><span class="market-bell-count" hidden>0</span>';
+ trigger.innerHTML='<span class="market-bell-icon" aria-hidden="true">🔔</span><span class="market-bell-label">اعلان‌ها</span><span class="market-bell-count" hidden>0</span>';
  const panel=document.createElement('section');panel.className='market-notifications-panel';panel.setAttribute('aria-label','مرکز اعلان‌ها');
  const heading=document.createElement('div');heading.className='market-notifications-heading';heading.textContent='اعلان‌های شما';
  const list=document.createElement('div');list.className='market-notifications-list';list.textContent='برای دریافت اعلان‌ها در حال اتصال…';
