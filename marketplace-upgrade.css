@@ -257,9 +257,9 @@
 /* Veblixa bottom navigation — isolated styles */
 .market-empty-bottom-bar{
  position:fixed!important;
- left:calc(50% + 35px)!important;right:auto!important;
+ left:50%!important;right:auto!important;transform:translateX(-50%)!important;
  bottom:max(44px,calc(env(safe-area-inset-bottom,0px) + 30px))!important;
- width:min(300px,calc(100vw - 100px))!important;height:59px!important;
+ width:min(300px,calc(100vw - 24px))!important;height:59px!important;
  display:flex!important;align-items:center!important;justify-content:space-around!important;
  gap:0!important;padding:0 5px!important;margin:0!important;box-sizing:border-box!important;
  background:#fff!important;border:0!important;border-radius:50px!important;
@@ -294,7 +294,7 @@
 }
 @media(max-width:680px){
  .market-empty-bottom-bar{
-  left:calc(50% + 35px)!important;width:min(300px,calc(100vw - 100px))!important;
+  left:50%!important;transform:translateX(-50%)!important;width:min(300px,calc(100vw - 24px))!important;
   height:59px!important;bottom:max(44px,calc(env(safe-area-inset-bottom,0px) + 30px))!important;
  }
  .market-bottom-item svg{width:27px!important;height:27px!important}
