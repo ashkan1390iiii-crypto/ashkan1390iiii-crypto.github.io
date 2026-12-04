@@ -47,6 +47,13 @@ button.secondary{background:#263b52;color:white}
 <button id="signupButton" type="button" onclick="signup()">ثبت‌نام</button>
 <button class="secondary" id="loginButton" type="button" onclick="login()">ورود به حساب</button>
 
+<button class="secondary" id="forgotButton" type="button">فراموشی رمز عبور</button>
+<div id="recoveryPanel" hidden>
+ <p>برای تنظیم رمز جدید، لینک بازیابی را از ایمیلت باز کرده باش.</p>
+ <input id="newPassword" type="password" autocomplete="new-password" minlength="10" placeholder="رمز جدید (حداقل ۱۰ کاراکتر)">
+ <input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="10" placeholder="تکرار رمز جدید">
+ <button id="saveNewPassword" type="button">ثبت رمز جدید</button>
+</div>
 <div id="message" role="status" aria-live="polite"></div>
 </div>
 
@@ -65,7 +72,11 @@ const db = window.supabase.createClient(
 const message = document.getElementById('message');
 const signupButton = document.getElementById('signupButton');
 const loginButton = document.getElementById('loginButton');
+const forgotButton = document.getElementById('forgotButton');
+const recoveryPanel = document.getElementById('recoveryPanel');
+const saveNewPasswordButton = document.getElementById('saveNewPassword');
 let authBusy = false;
+let recoveryMode = new URLSearchParams(location.search).get('mode') === 'recovery';
 
 function showAuthError(error){
  const raw=String(error?.message||error||'');
@@ -79,6 +90,8 @@ function setAuthBusy(busy,activeButton){
  authBusy=busy;
  signupButton.disabled=busy;
  loginButton.disabled=busy;
+ forgotButton.disabled=busy;
+ if(saveNewPasswordButton)saveNewPasswordButton.disabled=busy;
  signupButton.textContent=busy&&activeButton===signupButton?'لطفاً صبر کن...':'ثبت‌نام';
  loginButton.textContent=busy&&activeButton===loginButton?'لطفاً صبر کن...':'ورود به حساب';
 }
@@ -98,6 +111,41 @@ function safeNextPath(raw){
  }catch(_){return 'account.html';}
 }
 const nextDestination=safeNextPath(new URLSearchParams(location.search).get('next'));
+
+function showRecoveryForm(){
+ recoveryMode=true;signupButton.hidden=true;loginButton.hidden=true;forgotButton.hidden=true;
+ recoveryPanel.hidden=false;message.textContent='لینک بازیابی معتبر است. رمز جدیدت را وارد کن.';
+}
+db.auth.onAuthStateChange((event)=>{if(event==='PASSWORD_RECOVERY')showRecoveryForm();});
+if(recoveryMode)showRecoveryForm();
+forgotButton.addEventListener('click',async()=>{
+ if(authBusy)return;
+ const email=document.getElementById('email').value.trim();
+ if(!email||!document.getElementById('email').checkValidity()){message.textContent='ابتدا ایمیل حساب کاربری را وارد کن.';return}
+ setAuthBusy(true,forgotButton);message.textContent='در حال ارسال لینک بازیابی...';
+ try{
+  const {error}=await withAuthTimeout(db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/auth.html?mode=recovery'}));
+  if(error)throw error;
+  message.textContent='اگر این ایمیل در Veblixa ثبت شده باشد، لینک بازیابی برای آن ارسال می‌شود. صندوق ورودی و هرزنامه را بررسی کن.';
+ }catch(error){showAuthError(error)}finally{setAuthBusy(false,null)}
+});
+saveNewPasswordButton.addEventListener('click',async()=>{
+ if(authBusy)return;
+ const password=document.getElementById('newPassword').value;
+ const confirm=document.getElementById('confirmNewPassword').value;
+ if(password.length<10){message.textContent='رمز جدید باید حداقل ۱۰ کاراکتر باشد.';return}
+ if(password!==confirm){message.textContent='تکرار رمز با رمز جدید یکسان نیست.';return}
+ setAuthBusy(true,saveNewPasswordButton);message.textContent='در حال ثبت رمز جدید...';
+ try{
+  const {data,error}=await withAuthTimeout(db.auth.updateUser({password}));
+  if(error)throw error;if(!data?.user)throw new Error('نشست بازیابی معتبر نیست؛ لینک ایمیل را دوباره باز کن.');
+  await db.auth.signOut({scope:'local'});
+  message.textContent='رمز عبور با موفقیت تغییر کرد. اکنون می‌توانی با رمز جدید وارد شوی.';
+  recoveryPanel.hidden=true;signupButton.hidden=false;loginButton.hidden=false;forgotButton.hidden=false;
+  recoveryMode=false;history.replaceState({},document.title,'auth.html');
+ }catch(error){showAuthError(error)}finally{setAuthBusy(false,null)}
+});
+
 
 withAuthTimeout(db.auth.getSession()).then(({data,error})=>{
  if(error)throw error;
