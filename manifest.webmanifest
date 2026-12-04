@@ -11,16 +11,40 @@
   "theme_color": "#07111f",
   "icons": [
     {
+      "src": "/icon-192.png?v=veblixa-android-1",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png?v=veblixa-android-1",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
       "src": "/icon.svg?v=veblixa-icon-5",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
     }
   ],
-  "categories": ["business", "productivity"],
+  "categories": [
+    "business",
+    "productivity"
+  ],
   "shortcuts": [
-    {"name": "ثبت سفارش", "url": "/order.html"},
-    {"name": "پیگیری سفارش", "url": "/tracking.html"},
-    {"name": "پشتیبانی", "url": "/tickets.html"}
+    {
+      "name": "ثبت سفارش",
+      "url": "/order.html"
+    },
+    {
+      "name": "پیگیری سفارش",
+      "url": "/tracking.html"
+    },
+    {
+      "name": "پشتیبانی",
+      "url": "/tickets.html"
+    }
   ]
 }
