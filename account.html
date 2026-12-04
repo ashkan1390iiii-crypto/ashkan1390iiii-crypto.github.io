@@ -35,6 +35,8 @@ input[type=file]{padding:9px}textarea{min-height:85px;resize:vertical}
 .settings-note{padding:12px;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:12px;line-height:1.9;background:#0b1c2e}
 .danger-btn{background:#532634;color:#ffe8ed;border-color:#7e3a4a}
 .section-kicker{font-size:11px;color:var(--accent);font-weight:800;margin-bottom:5px}
+.orders-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.orders-tabs button{padding:11px 8px;border:1px solid var(--line);border-radius:11px;background:#0b1c2e;color:var(--text);font:inherit;font-weight:800;cursor:pointer}.orders-tabs button[aria-selected=true]{background:#173d50;border-color:var(--accent);color:var(--accent)}.order-row{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;padding:14px;margin:9px 0;border:1px solid var(--line);border-radius:13px;background:#0b1c2e;color:var(--text);font:inherit;text-align:right;text-decoration:none}.order-row:hover{border-color:var(--accent)}.order-row-main{display:grid;gap:4px;min-width:0}.order-row-title{font-weight:800}.order-row-meta{color:var(--muted);font-size:12px}.order-row-side{display:grid;justify-items:end;gap:5px;flex:0 0 auto}.order-row-amount{font-size:13px;font-weight:800;color:var(--accent)}.order-row-arrow{color:var(--muted)}
+@media(max-width:420px){.orders-tabs{gap:5px}.orders-tabs button{font-size:12px;padding:9px 4px}.order-row{padding:11px}.order-row-side{font-size:11px}}
 @media(max-width:620px){.settings-grid{grid-template-columns:1fr}}
 .profile-menu{position:relative;margin-inline-start:auto}
 .profile-menu>summary{list-style:none;width:50px;height:50px;display:grid;place-items:center;border:1px solid var(--line);border-radius:11px;background:var(--panel2);cursor:pointer}
@@ -128,9 +130,12 @@ input[type=file]{padding:9px}textarea{min-height:85px;resize:vertical}
   </form>
  </section>
 
- <section class="card">
-  <h2>سفارش‌های من</h2>
-  <div id="ordersList"><div class="empty">در حال دریافت سفارش‌ها...</div></div>
+ <section class="card" id="ordersList">
+  <div class="section-kicker">مدیریت سفارش‌ها</div><h2>سفارش‌های من</h2>
+  <div class="orders-tabs" role="tablist" aria-label="دسته‌بندی سفارش‌ها"><button type="button" role="tab" data-order-tab="current" aria-selected="true">جاری</button><button type="button" role="tab" data-order-tab="completed" aria-selected="false">تکمیل‌شده</button><button type="button" role="tab" data-order-tab="cancelled" aria-selected="false">لغوشده</button></div>
+  <div id="ordersCurrent" role="tabpanel"><div class="empty">در حال دریافت سفارش‌ها...</div></div>
+  <div id="ordersCompleted" role="tabpanel" hidden></div>
+  <div id="ordersCancelled" role="tabpanel" hidden></div>
  </section>
 
  <section class="card">
@@ -247,35 +252,46 @@ $('profileForm').addEventListener('submit',async e=>{
  finally{button.disabled=false}
 });
 async function loadOrders(){
- const box=$('ordersList');box.replaceChildren();
+ const panels={current:$('ordersCurrent'),completed:$('ordersCompleted'),cancelled:$('ordersCancelled')};
+ Object.values(panels).forEach(box=>box.replaceChildren());
  try{
   const {data,error}=await db.from('orders')
-   .select('id,customer_name,phone,site_type,description,status,created_at,tracking_code,amount,payment_status,discount_code,discount_percent')
-   .eq('user_id',user.id).order('created_at',{ascending:false}).limit(50);
+   .select('id,customer_name,phone,site_type,description,status,created_at,updated_at,tracking_code,amount,base_amount,payment_status,discount_code,discount_percent,service_items')
+   .eq('user_id',user.id).order('created_at',{ascending:false}).limit(100);
   if(error)throw error;
-  if(!data?.length){box.append(el('div','empty','هنوز سفارشی برای این حساب ثبت نشده است.'));return}
-  const paymentLabels={pending:'در انتظار پرداخت',paid:'پرداخت تأیید شده',refunded:'بازپرداخت شده'};
-  const money=value=>new Intl.NumberFormat('fa-IR',{maximumFractionDigits:2}).format(Number(value||0));
-  data.forEach(o=>{
-   const card=el('article','item');
-   card.append(el('h3','',o.site_type||'سفارش سایت'));
-   card.append(el('span','pill','وضعیت اجرا: '+statusLabel(o.status)));
-   const lines=[
-    'کد پیگیری: '+(o.tracking_code||'—'),
-    'وضعیت پرداخت: '+(paymentLabels[o.payment_status]||'در انتظار پرداخت'),
-    'نام: '+(o.customer_name||'—'),
-    'شماره تماس: '+(o.phone||'—'),
-    'توضیحات: '+(o.description||'—'),
-    'تاریخ ثبت: '+date(o.created_at)
-   ];
-   if(Number(o.amount||0)>0)lines.splice(2,0,'مبلغ نهایی: '+money(o.amount)+(Number(o.discount_percent||0)>0?' · تخفیف '+o.discount_percent+'٪':''));
-   const details=el('p','',lines.join('\n'));
-   details.style.whiteSpace='pre-line';
-   card.append(details);
-   box.append(card);
-  });
- }catch(error){box.append(el('div','empty','دریافت سفارش‌ها ممکن نشد: '+(error.message||'خطای نامشخص')))}
+  const rows=data||[];
+  const groups={
+   current:rows.filter(o=>!['completed','cancelled'].includes(o.status)),
+   completed:rows.filter(o=>o.status==='completed'),
+   cancelled:rows.filter(o=>o.status==='cancelled')
+  };
+  const paymentLabels={pending:'پرداخت‌نشده',paid:'پرداخت‌شده',refunded:'بازپرداخت‌شده'};
+  const money=value=>new Intl.NumberFormat('fa-IR',{maximumFractionDigits:0}).format(Number(value||0))+' تومان';
+  for(const [key,box] of Object.entries(panels)){
+   if(!groups[key].length){box.append(el('div','empty',key==='current'?'سفارش جاری نداری.':key==='completed'?'هنوز سفارشی تکمیل نشده است.':'سفارش لغوشده‌ای وجود ندارد.'));continue}
+   groups[key].forEach(o=>{
+    const link=el('a','order-row');link.href='order-details.html?id='+encodeURIComponent(o.id);
+    const main=el('span','order-row-main');
+    main.append(el('span','order-row-title',o.site_type||'سفارش خدمات'));
+    main.append(el('span','order-row-meta','کد پیگیری: '+(o.tracking_code||'—')+' · '+date(o.created_at)));
+    const side=el('span','order-row-side');
+    side.append(el('span','pill',paymentLabels[o.payment_status]||'نامشخص'));
+    side.append(el('span','order-row-amount',money(o.amount)));
+    side.append(el('span','order-row-arrow','مشاهده جزئیات ←'));
+    link.append(main,side);box.append(link);
+   });
+  }
+ }catch(error){
+  Object.values(panels).forEach(box=>box.replaceChildren(el('div','empty','دریافت سفارش‌ها ممکن نشد: '+(error.message||'خطای نامشخص'))));
+ }
 }
+document.querySelectorAll('[data-order-tab]').forEach(button=>{
+ button.addEventListener('click',()=>{
+  const key=button.dataset.orderTab;
+  document.querySelectorAll('[data-order-tab]').forEach(tab=>tab.setAttribute('aria-selected',String(tab===button)));
+  $('ordersCurrent').hidden=key!=='current';$('ordersCompleted').hidden=key!=='completed';$('ordersCancelled').hidden=key!=='cancelled';
+ });
+});
 async function loadNotifications(){
  const box=$('notificationsList');box.replaceChildren();
  try{
