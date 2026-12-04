@@ -1,4 +1,4 @@
-const CACHE='veblixa-icon-v17';
+const CACHE='veblixa-icon-v18';
 const CORE=[
  '/', '/index.html','/manifest.webmanifest','/icon.jpg','/logo.svg','/404.html','/offline.html',
  '/site-builder.html','/ai-assistant.html','/services.html','/portfolio.html','/pricing.html','/compare.html','/order.html','/preview.html','/marketplace-upgrade.css','/marketplace-upgrade.js','/inner-pages.js','/profile-menu.js','/seo.js',
