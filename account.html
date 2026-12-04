@@ -52,7 +52,7 @@ input[type=file]{padding:9px}textarea{min-height:85px;resize:vertical}
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
 <meta name="robots" content="noindex, nofollow">
- <link rel="stylesheet" href="marketplace-upgrade.css?v=20261204a">
+ <link rel="stylesheet" href="marketplace-upgrade.css?v=20261204b">
 </head>
 <body>
 <main class="wrap">
@@ -63,7 +63,7 @@ input[type=file]{padding:9px}textarea{min-height:85px;resize:vertical}
    <details class="profile-menu">
     <summary aria-label="باز کردن پروفایل مشتری" title="پروفایل مشتری"><span class="profile-menu-avatar"><img id="profileMenuAvatar" alt="" hidden><span id="profileMenuInitial">ح</span></span></summary>
     <div class="profile-menu-list">
-     <a href="#profileDiscount">ثبت سفارش و کد تخفیف</a><a href="#profileSettings">اطلاعات شخصی</a><a href="#securitySettings">امنیت حساب</a><a href="#emailSettings">تغییر ایمیل</a><a href="#ordersList">سفارش‌های من</a><a href="#ticketsList">تیکت‌ها</a><a href="#notificationsList">اعلان‌ها</a><a href="#myBookings">رزروهای مشاوره</a><a href="#accountActions">خروج از حساب</a>
+     <a href="#profileDiscount">ثبت سفارش و کد تخفیف</a><a href="#profileSettings">اطلاعات شخصی</a><a href="#securitySettings">امنیت حساب</a><a href="#emailSettings">تغییر ایمیل</a><a href="#ordersList">سفارش‌های من</a><a href="#ticketsList">تیکت‌ها</a><a href="#myBookings">رزروهای مشاوره</a><a href="#accountActions">خروج از حساب</a>
     </div>
    </details>
   </div>
@@ -74,7 +74,7 @@ input[type=file]{padding:9px}textarea{min-height:85px;resize:vertical}
   <div><h1 id="welcome">پروفایل شما</h1><div class="muted" id="email">در حال بررسی حساب...</div><div class="muted" id="loginStatus">لطفاً صبر کنید.</div></div>
  </section>
  <nav class="account-nav" aria-label="بخش‌های پروفایل مشتری">
-  <a href="#profileDiscount">سفارش و کد تخفیف</a><a href="#profileSettings">اطلاعات شخصی</a><a href="#securitySettings">امنیت</a><a href="#emailSettings">ایمیل</a><a href="#ordersList">سفارش‌ها</a><a href="#ticketsList">پشتیبانی</a><a href="#notificationsList">اعلان‌ها</a><a href="#accountActions">مدیریت حساب</a>
+  <a href="#profileDiscount">سفارش و کد تخفیف</a><a href="#profileSettings">اطلاعات شخصی</a><a href="#securitySettings">امنیت</a><a href="#emailSettings">ایمیل</a><a href="#ordersList">سفارش‌ها</a><a href="#ticketsList">پشتیبانی</a><a href="#accountActions">مدیریت حساب</a>
  </nav>
 
  <section class="card profile-actions-card" id="profileDiscount">
@@ -153,13 +153,7 @@ input[type=file]{padding:9px}textarea{min-height:85px;resize:vertical}
   <h2>رزروهای مشاوره من</h2>
   <div id="myBookings"><div class="empty">در حال دریافت رزروها...</div></div>
  </section>
-
- <section class="card">
-  <h2>اعلان‌های من</h2>
-  <div id="notificationsList"><div class="empty">در حال دریافت اعلان‌ها...</div></div>
- </section>
-
- <section class="card" id="accountActions">
+<section class="card" id="accountActions">
   <div class="section-kicker">مدیریت حساب</div>
   <h2>خروج و مدیریت نشست‌ها</h2>
   <p class="muted">ایمیل حساب: <span id="accountEmail">—</span></p>
@@ -292,28 +286,7 @@ document.querySelectorAll('[data-order-tab]').forEach(button=>{
   $('ordersCurrent').hidden=key!=='current';$('ordersCompleted').hidden=key!=='completed';$('ordersCancelled').hidden=key!=='cancelled';
  });
 });
-async function loadNotifications(){
- const box=$('notificationsList');box.replaceChildren();
- try{
-  const {data,error}=await db.from('notifications').select('id,title,message,is_read,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(40);
-  if(error)throw error;
-  if(!data?.length){box.append(el('div','empty','هنوز اعلانی دریافت نکرده‌ای.'));return}
-  const unread=data.filter(n=>!n.is_read).map(n=>n.id);
-  if(unread.length){
-   const {error:readError}=await db.from('notifications').update({is_read:true}).in('id',unread);
-   if(readError)console.warn('علامت‌گذاری اعلان‌ها ناموفق بود:',readError.message);
-   else data.forEach(n=>{n.is_read=true});
-  }
-  for(const n of data){
-   const card=el('article','item');
-   card.append(el('h3','',n.title||'اعلان جدید'));
-   card.append(el('span','pill',n.is_read?'خوانده‌شده':'جدید'));
-   card.append(el('p','',String(n.message||'')));
-   card.append(el('small','muted',date(n.created_at)));
-   box.append(card);
-  }
- }catch(error){box.append(el('div','empty','دریافت اعلان‌ها ممکن نشد: '+(error.message||'خطای نامشخص')))}
-}
+
 async function loadTickets(){
  const box=$('ticketsList');box.replaceChildren();
  try{
@@ -384,11 +357,11 @@ async function init(){
  $('loginStatus').textContent='حساب شما با موفقیت وارد شده است.';
  await loadProfile();
  try{const savedCode=sessionStorage.getItem("mwb-selected-discount-code");if(savedCode){$("profileCouponInput").value=savedCode;msg("profileCouponMessage","کد "+savedCode+" برای سفارش بعدی ذخیره شده است.");}}catch(_){}
- await Promise.all([loadOrders(),loadTickets(),loadNotifications(),loadLoyalty(),loadMyBookings()]);
+ await Promise.all([loadOrders(),loadTickets(),loadLoyalty(),loadMyBookings()]);
 }
 init();
 })();
 </script>
- <script src="marketplace-upgrade.js?v=20261204a" defer></script>
+ <script src="marketplace-upgrade.js?v=20261204b" defer></script>
 </body>
 </html>
