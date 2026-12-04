@@ -279,3 +279,30 @@
 .market-bottom-dot{position:absolute;top:8px;left:calc(50% - 17px);width:9px;height:9px;border-radius:50%;background:#e91e4d;border:2px solid #fff}
 .market-bottom-badge{position:absolute;top:5px;left:calc(50% + 3px);width:10px;height:10px;border-radius:50%;background:#e91e4d;border:2px solid #fff}
 @media(max-width:680px){.market-empty-bottom-bar{left:calc(50% + 36px)!important;width:calc(100vw - 112px)!important;height:72px!important;bottom:max(14px,env(safe-area-inset-bottom,0px))!important}.market-bottom-item svg{width:28px!important;height:28px!important}}
+
+
+/* Empty floating pill only: proportions taken from the supplied Digikala screenshot. */
+.market-empty-bottom-bar{
+ position:fixed!important;
+ left:calc(50% + 35px)!important;right:auto!important;
+ bottom:max(44px,calc(env(safe-area-inset-bottom,0px) + 30px))!important;
+ transform:translateX(-50%)!important;
+ width:min(300px,calc(100vw - 100px))!important;
+ height:59px!important;min-height:59px!important;
+ display:block!important;padding:0!important;margin:0!important;
+ box-sizing:border-box!important;
+ background:#fff!important;border:1px solid #e8e8e8!important;
+ border-radius:999px!important;
+ box-shadow:0 5px 18px rgba(20,25,35,.18)!important;
+ z-index:1040!important;pointer-events:none!important;
+ direction:ltr!important;
+}
+.market-empty-bottom-bar>*{display:none!important}
+@media(max-width:680px){
+ .market-empty-bottom-bar{
+  left:calc(50% + 35px)!important;
+  width:min(300px,calc(100vw - 100px))!important;
+  height:59px!important;min-height:59px!important;
+  bottom:max(44px,calc(env(safe-area-inset-bottom,0px) + 30px))!important;
+ }
+}
