@@ -866,7 +866,7 @@ main>section#home,main>section.stats,main>section.home-extra,main>section#faq{di
      <li>راه ارتباطی</li>
      <li>نمایش واکنش‌گرا</li>
     </ul>
-    <a class="btn ghost" href="order.html">درخواست مشاوره</a>
+    <a class="btn ghost" href="consultation.html">درخواست مشاوره</a>
    </article>
    <article class="card price-card featured reveal">
     <span class="price-badge">پیشنهاد محبوب</span>
@@ -893,7 +893,7 @@ main>section#home,main>section.stats,main>section.home-extra,main>section#faq{di
      <li>طراحی هماهنگ با برند</li>
      <li>امکان توسعه امکانات فروش</li>
     </ul>
-    <a class="btn ghost" href="order.html">درخواست مشاوره</a>
+    <a class="btn ghost" href="consultation.html">درخواست مشاوره</a>
    </article>
   </div>
   <div class="price-note reveal">توجه: دامنه، هاست، درگاه پرداخت، امکانات اختصاصی و خدمات جانبی در صورت نیاز جداگانه بررسی و اعلام می‌شوند.</div>
@@ -941,7 +941,7 @@ main>section#home,main>section.stats,main>section.home-extra,main>section#faq{di
       <option value="blue">آبی</option>
      </select>
     </div>
-    <a class="btn" href="order.html">ثبت سفارش این ایده ←</a>
+    <a class="btn" href="cart.html">افزودن به سبد خرید ←</a>
    </div>
    <div class="live-preview" id="livePreview">
     <span class="eyebrow">پیش‌نمایش سایت</span>
@@ -975,87 +975,11 @@ main>section#home,main>section.stats,main>section.home-extra,main>section#faq{di
    <h2>ایده‌ات رو به یک سایت تبدیل کن</h2>
    <p>برای ثبت درخواست، ابتدا وارد حساب کاربری‌ات شو.</p>
   </div>
-  <a class="btn" href="order.html">ثبت سفارش جدید ←</a>
+  <a class="btn" href="cart.html">مشاهده سبد خرید ←</a>
  </div>
 </section>
 
-<section class="section" id="order">
- <div class="container">
-  <div class="section-head reveal">
-   <span class="eyebrow">شروع یک پروژه تازه</span>
-   <h2>فرم ثبت سفارش طراحی سایت</h2>
-   <p>ثبت سفارش فقط برای کاربران واردشده امکان‌پذیر است.</p>
-  </div>
-  <div class="order-layout">
-   <aside class="panel reveal">
-    <div class="service-icon">✉</div>
-    <h3>درخواستت رو ثبت کن</h3>
-    <p>پس از ورود، درخواستت به حساب کاربری خودت متصل می‌شود.</p>
-    <p style="margin-top:15px;color:var(--accent)">
-     ✓ ثبت درخواست<br>
-     ✓ کد پیگیری اختصاصی<br>
-     ✓ مشاهده سوابق از پنل مشتری
-    </p>
-    <a class="btn ghost" style="margin-top:18px" href="account.html">رفتن به پنل مشتری</a>
-   </aside>
-   <div class="form-card reveal">
-    <div id="loginRequired" class="notice show">
-     برای ثبت سفارش ابتدا وارد حساب کاربری شو.
-     <a href="auth.html" style="text-decoration:underline;font-weight:900">ورود یا ثبت‌نام</a>
-    </div>
-    <form id="orderForm" hidden>
-     <div class="form-grid">
-      <div class="field">
-       <label for="customer">نام و نام خانوادگی</label>
-       <input id="customer" maxlength="100" required autocomplete="name" placeholder="نام شما">
-      </div>
-      <div class="field">
-       <label for="phone">شماره تماس</label>
-       <input id="phone" maxlength="30" required inputmode="tel" autocomplete="tel" placeholder="شماره تماس">
-      </div>
-     </div>
-     <div class="field">
-      <label for="type">نوع سایت موردنظر</label>
-      <select id="type" required>
-       <option value="">یک گزینه انتخاب کن</option>
-       <option value="فروشگاهی">فروشگاهی</option>
-       <option value="شرکتی">شرکتی</option>
-       <option value="شخصی">شخصی</option>
-       <option value="سایر">سایر</option>
-      </select>
-     </div>
-     <div class="field">
-      <label for="description">توضیحات پروژه</label>
-      <textarea id="description" maxlength="2000" placeholder="چه امکاناتی برای سایتت می‌خواهی؟"></textarea>
-     </div>
-     <button class="btn" id="submitBtn" type="submit">ثبت سفارش ←</button>
-     <div class="notice" id="orderMessage" role="status" aria-live="polite"></div>
-    </form>
-   </div>
-  </div>
- </div>
-</section>
-
-<section class="section" id="tracking">
- <div class="container">
-  <div class="section-head reveal">
-   <span class="eyebrow">پیگیری آنلاین</span>
-   <h2>وضعیت سفارشت رو بررسی کن</h2>
-   <p>کد پیگیری را وارد کن. برای جزئیات کامل سفارش از پنل مشتری استفاده کن.</p>
-  </div>
-  <div class="form-card reveal" style="max-width:720px">
-   <form id="trackForm">
-    <div class="field">
-     <label for="trackingCode">کد پیگیری سفارش</label>
-     <input id="trackingCode" required maxlength="64" autocomplete="off" placeholder="کد پیگیری را وارد کن">
-    </div>
-    <button class="btn" id="trackBtn" type="submit">بررسی وضعیت سفارش ←</button>
-    <div class="notice" id="trackMessage" role="status" aria-live="polite"></div>
-<div id="trackTimeline" style="display:none;margin-top:14px;padding:15px;border:1px solid var(--line);border-radius:14px;background:var(--surface)"></div>
-   </form>
-  </div>
- </div>
-</section>
+<section class="section"><div class="container"><div class="cta reveal"><div><span class="eyebrow">مسیر سفارش ساده‌تر شد</span><h2>خدماتت را انتخاب کن و به سبد خرید اضافه کن</h2><p>بعد از بررسی سبد، اطلاعات تکمیلی سفارش را وارد می‌کنی.</p></div><a class="btn" href="cart.html">رفتن به سبد خرید ←</a></div></div></section>
 
 
 <section class="section" id="calculator">
@@ -1161,7 +1085,7 @@ main>section#home,main>section.stats,main>section.home-extra,main>section#faq{di
      <a href="services.html">خدمات</a>
      <a href="portfolio.html">نمونه‌کارها</a>
      <a href="pricing.html">تعرفه‌ها</a>
-     <a href="order.html">ثبت سفارش</a>
+     <a href="cart.html">سبد خرید</a>
     </div>
    </div>
    <div>
