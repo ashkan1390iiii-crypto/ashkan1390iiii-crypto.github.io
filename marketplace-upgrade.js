@@ -1,6 +1,6 @@
 (()=>{'use strict';
 const $=(s,r=document)=>r.querySelector(s);
-const pageLinks=[['صفحه اصلی','index.html'],['خانه','index.html'],['سایت‌ساز آنلاین','site-builder.html'],['دستیار هوشمند','ai-assistant.html'],['خدمات','services.html'],['طراحی سایت','services.html'],['نمونه‌کارها','portfolio.html'],['تعرفه‌ها','pricing.html'],['قیمت','calculator.html'],['محاسبه قیمت','calculator.html'],['ثبت سفارش','order.html'],['سفارش','order.html'],['پیگیری سفارش','tracking.html'],['پیگیری','tracking.html'],['پروفایل','account.html'],['حساب کاربری','account.html'],['ورود','auth.html'],['ابزارها','tools.html'],['مقالات','articles.html'],['وبلاگ','blog.html'],['پرسش‌های متداول','faq.html'],['سوالات','faq.html'],['مقایسه','compare.html'],['مشاوره','consultation.html'],['تماس','contact.html'],['پشتیبانی','tickets.html'],['تیکت','tickets.html']];
+const pageLinks=[['صفحه اصلی','index.html'],['خانه','index.html'],['سایت‌ساز آنلاین','site-builder.html'],['دستیار هوشمند','ai-assistant.html'],['خدمات','services.html'],['طراحی سایت','services.html'],['نمونه‌کارها','portfolio.html'],['تعرفه‌ها','pricing.html'],['قیمت','calculator.html'],['محاسبه قیمت','calculator.html'],['ثبت سفارش','cart.html'],['سفارش','cart.html'],['پیگیری سفارش','tracking.html'],['پیگیری','tracking.html'],['پروفایل','account.html'],['حساب کاربری','account.html'],['ورود','auth.html'],['ابزارها','tools.html'],['مقالات','articles.html'],['وبلاگ','blog.html'],['پرسش‌های متداول','faq.html'],['سوالات','faq.html'],['مقایسه','compare.html'],['مشاوره','consultation.html'],['تماس','contact.html'],['پشتیبانی','tickets.html'],['تیکت','tickets.html']];
 function addSearch(){
  const nav=$('.nav'),actions=nav&&$('.actions',nav);if(!nav||!actions||$('.market-search',nav))return;
  const wrap=document.createElement('form');wrap.className='market-search';wrap.setAttribute('role','search');
@@ -26,7 +26,7 @@ function addHeaderAccountMenu(){
  if(authLink){authLink.classList.remove('btn','small','ghost');authLink.classList.add('market-account-login');authLink.textContent='ورود / ثبت‌نام';list.append(authLink);}
  else{const login=document.createElement('a');login.href='auth.html';login.className='market-account-login';login.textContent='ورود / ثبت‌نام';list.append(login);}
  const links=[
-  ['نمای کلی پروفایل','account.html','♙'],['ثبت سفارش جدید','order.html#order','＋'],
+  ['نمای کلی پروفایل','account.html','♙'],['ثبت سفارش جدید','cart.html','＋'],
   ['کد تخفیف مشتریان','account.html#profileDiscount','٪'],['سفارش‌های من','account.html#ordersList','▤'],
   ['پیگیری سفارش','tracking.html','⌕'],['تیکت‌ها و پشتیبانی','account.html#ticketsList','؟'],
   ['اطلاعات شخصی','account.html#profileSettings','♧'],['تنظیمات امنیتی','account.html#securitySettings','◈'],
