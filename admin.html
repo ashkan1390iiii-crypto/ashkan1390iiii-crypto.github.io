@@ -1513,7 +1513,13 @@
     const code=$('discountCode').value.trim().toUpperCase();
     const percent=Number($('discountPercent').value),maxUses=Number($('discountMaxUses').value);
     if(!/^[A-Z0-9_-]{3,30}$/.test(code)||percent<1||percent>100||maxUses<1){showError('discountError','اطلاعات کد تخفیف معتبر نیست.');return;}
-    const expiry=$('discountExpiry').value?new Date($('discountExpiry').value).toISOString():null;
+    const expiryValue=$('discountExpiry').value;
+    const expiryDate=expiryValue?new Date(expiryValue):null;
+    if(expiryDate && (!Number.isFinite(expiryDate.getTime()) || expiryDate.getTime()<=Date.now())){
+      showError('discountError','تاریخ انقضا باید در آینده باشد.');
+      return;
+    }
+    const expiry=expiryDate?expiryDate.toISOString():null;
     const {error}=await db.from('discount_codes').insert({code,discount_percent:percent,max_uses:maxUses,expires_at:expiry,is_active:true});
     if(error){showError('discountError',error.message);return;}
     $('discountForm').reset();$('discountPercent').value=10;$('discountMaxUses').value=100;
