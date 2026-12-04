@@ -258,14 +258,14 @@
 #chatLauncher .market-headset-center svg{display:block!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;}
 @media(max-width:680px){#chatLauncher .market-headset-center{width:34px!important;height:34px!important;}}
 
-/* Final support launcher placement: lower-left on every screen. */
+/* Final support launcher placement: physical lower-left on every screen, including RTL. */
 #chatLauncher{
  position:fixed!important;
  left:14px!important;
  right:auto!important;
  top:auto!important;
  bottom:max(14px,env(safe-area-inset-bottom,0px))!important;
- inset-inline-start:14px!important;
+ inset-inline-start:auto!important;
  inset-inline-end:auto!important;
  transform:none!important;
  z-index:1100!important;
