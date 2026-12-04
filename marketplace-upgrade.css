@@ -192,3 +192,6 @@
 .market-notification-empty{margin:8px 2px;color:var(--muted);font-size:12px;line-height:1.9}
 .market-notifications-panel>a{display:inline-block;margin:0 2px 8px;color:var(--accent);font-size:12px}
 @media(max-width:620px){.market-bell-label{display:none}.market-notifications>summary{width:42px;height:42px;padding:0}.market-notifications-panel{position:fixed;top:76px;right:12px;left:12px;width:auto;max-height:65vh}}
+
+.market-has-floating-bell .market-notifications{position:fixed;top:12px;right:12px;z-index:1500}
+.market-has-floating-bell .market-notifications-panel{position:fixed;top:62px;right:12px}
