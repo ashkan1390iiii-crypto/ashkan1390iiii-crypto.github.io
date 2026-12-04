@@ -25,7 +25,7 @@ main{padding:42px 0}.eyebrow{color:var(--accent);font-size:12px;font-weight:800}
 <script>
 (()=>{'use strict';
 const KEY='veblixa-cart-v1',COUPON='mwb-selected-discount-code';
-const plans={personal:{id:'personal',name:'طراحی سایت شخصی',description:'وب‌سایت معرفی فرد، مهارت‌ها و نمونه‌کارها.'},company:{id:'company',name:'طراحی سایت شرکتی',description:'وب‌سایت معرفی کسب‌وکار، خدمات و راه‌های ارتباطی.'},shop:{id:'shop',name:'طراحی فروشگاه اینترنتی',description:'فروشگاه آنلاین با معرفی محصولات و دسته‌بندی‌ها.'}};
+const plans={personal:{id:'personal',name:'طراحی سایت شخصی',description:'وب‌سایت معرفی فرد، مهارت‌ها و نمونه‌کارها.'},company:{id:'company',name:'طراحی سایت شرکتی',description:'وب‌سایت معرفی کسب‌وکار، خدمات و راه‌های ارتباطی.'},shop:{id:'shop',name:'طراحی فروشگاه اینترنتی',description:'فروشگاه آنلاین با معرفی محصولات و دسته‌بندی‌ها.'},responsive:{id:'responsive',name:'طراحی واکنش‌گرا',description:'بهینه‌سازی چیدمان برای موبایل، تبلت و دسکتاپ.'},optimization:{id:'optimization',name:'بهینه‌سازی تجربه کاربری',description:'مرتب‌سازی ساختار و مسیرهای استفاده از سایت.'},ui:{id:'ui',name:'طراحی رابط کاربری',description:'طراحی اختصاصی رنگ، فونت و اجزای بصری.'}};
 const $=id=>document.getElementById(id);
 function read(){try{const v=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(v)?v.filter(x=>plans[x.id]):[]}catch(_){return[]}}
 function save(items){localStorage.setItem(KEY,JSON.stringify(items));render()}
