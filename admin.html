@@ -375,7 +375,7 @@
             <th>نوع سایت</th>
             <th>توضیحات</th>
             <th>تاریخ ثبت</th>
-            <th>وضعیت</th><th>کد تخفیف</th><th>مبلغ</th><th>پرداخت</th><th>مسئول انجام</th><th>موعد تحویل</th><th>یادداشت داخلی</th>
+            <th>وضعیت</th><th>کد تخفیف</th><th>قیمت پایه / مبلغ نهایی</th><th>پرداخت</th><th>مسئول انجام</th><th>موعد تحویل</th><th>یادداشت داخلی</th>
           </tr>
         </thead>
         <tbody id="ordersBody">
@@ -748,7 +748,7 @@
       $('countText').textContent = 'در حال دریافت سفارش‌ها…';
 
       const { data, error } = await db.from('orders')
-        .select('id, customer_name, phone, site_type, description, status, created_at, amount, payment_status, user_id, discount_code, discount_percent')
+        .select('id, customer_name, phone, site_type, description, status, created_at, amount, base_amount, payment_status, user_id, discount_code, discount_percent')
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -847,20 +847,56 @@
         tr.appendChild(discountCell);
 
         const amountCell = document.createElement('td');
-        const amountInput = document.createElement('input');
-        amountInput.type = 'number'; amountInput.min = '0'; amountInput.step = '0.01';
-        amountInput.value = Number(order.amount || 0); amountInput.style.minWidth = '110px';
-        amountInput.setAttribute('aria-label','مبلغ سفارش');
-        amountInput.addEventListener('change', async () => {
-          const amount = Number(amountInput.value);
-          if (!Number.isFinite(amount) || amount < 0) { amountInput.value = Number(order.amount || 0); return; }
-          amountInput.disabled = true;
-          const {error} = await db.from('orders').update({amount,updated_at:new Date().toISOString()}).eq('id',order.id);
-          amountInput.disabled = false;
-          if(error){showError('ordersError','ذخیره مبلغ ناموفق بود: '+error.message);amountInput.value=Number(order.amount||0);}
-          else {order.amount=amount;updateDashboardStats();showSuccess('notice','مبلغ سفارش ذخیره شد.');}
+        const baseAmountInput = document.createElement('input');
+        baseAmountInput.type = 'number'; baseAmountInput.min = '0'; baseAmountInput.step = '0.01';
+        baseAmountInput.value = Number(order.base_amount ?? order.amount ?? 0);
+        baseAmountInput.style.minWidth = '110px';
+        baseAmountInput.setAttribute('aria-label','قیمت پایه پیش از تخفیف');
+        const finalAmountPreview = document.createElement('small');
+        finalAmountPreview.style.display = 'block';
+        finalAmountPreview.style.marginTop = '5px';
+        finalAmountPreview.style.color = 'var(--muted)';
+        const discountPercent = Math.min(100, Math.max(0, Number(order.discount_percent || 0)));
+        const calculateFinalAmount = value => Math.round(value * (100 - discountPercent)) / 100;
+        const formatMoney = value => new Intl.NumberFormat('fa-IR',{maximumFractionDigits:2}).format(value);
+        const refreshAmountPreview = () => {
+          const base = Number(baseAmountInput.value);
+          const finalAmount = Number.isFinite(base) && base >= 0 ? calculateFinalAmount(base) : 0;
+          finalAmountPreview.textContent = discountPercent
+            ? 'مبلغ نهایی پس از ' + discountPercent + '٪ تخفیف: ' + formatMoney(finalAmount)
+            : 'مبلغ نهایی: ' + formatMoney(finalAmount);
+        };
+        baseAmountInput.addEventListener('input', refreshAmountPreview);
+        refreshAmountPreview();
+        baseAmountInput.addEventListener('change', async () => {
+          const baseAmount = Number(baseAmountInput.value);
+          if (!Number.isFinite(baseAmount) || baseAmount < 0) {
+            baseAmountInput.value = Number(order.base_amount ?? order.amount ?? 0);
+            refreshAmountPreview();
+            return;
+          }
+          const amount = calculateFinalAmount(baseAmount);
+          baseAmountInput.disabled = true;
+          const {error} = await db.from('orders').update({
+            base_amount: baseAmount,
+            amount,
+            updated_at: new Date().toISOString()
+          }).eq('id',order.id);
+          baseAmountInput.disabled = false;
+          if(error){
+            showError('ordersError','ذخیره مبلغ ناموفق بود: '+error.message);
+            baseAmountInput.value = Number(order.base_amount ?? order.amount ?? 0);
+            refreshAmountPreview();
+          } else {
+            order.base_amount = baseAmount;
+            order.amount = amount;
+            updateDashboardStats();
+            refreshAmountPreview();
+            showSuccess('notice','قیمت پایه و مبلغ نهایی سفارش ذخیره شد.');
+          }
         });
-        amountCell.appendChild(amountInput); tr.appendChild(amountCell);
+        amountCell.append(baseAmountInput, finalAmountPreview);
+        tr.appendChild(amountCell);
 
         const paymentCell = document.createElement('td');
         const paymentSelect = document.createElement('select');
