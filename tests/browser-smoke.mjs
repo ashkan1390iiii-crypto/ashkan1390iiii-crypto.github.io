@@ -229,7 +229,7 @@ async function testDedicatedPages(viewport, label) {
         nodes.filter(node => getComputedStyle(node).display !== 'none' && !node.hidden).length
       );
       check(visibleSections >= 1, `Page content was not restored on ${path}`);
-      if (path === 'order.html') check(await page.locator('#loginRequired').isVisible(), 'Order page must show its sign-in prompt');
+      if (path === 'order.html') check(await page.locator('#loginNotice').isVisible(), 'Order page must show its sign-in prompt');
       if (path === 'tracking.html') check(await page.locator('#trackForm').isVisible(), 'Tracking form is hidden');
       if (path === 'calculator.html') check(await page.locator('#calculatePrice').isVisible(), 'Calculator action is hidden');
       if (path === 'consultation.html') check(await page.locator('#consultationForm').isVisible(), 'Consultation form is hidden');
