@@ -171,12 +171,54 @@ function addPlanComparison(){
 }
 
 
-function addEmptyBottomBar(){
+function addBottomNavigationBar(){
  let bar=document.querySelector('.market-empty-bottom-bar');
- if(!bar){bar=document.createElement('div');bar.className='market-empty-bottom-bar';document.body.append(bar);}
- bar.setAttribute('aria-hidden','true');
- bar.replaceChildren();
+ if(!bar){bar=document.createElement('nav');bar.className='market-empty-bottom-bar';document.body.append(bar);}
+ bar.removeAttribute('aria-hidden');
+ bar.setAttribute('role','navigation');
+ bar.setAttribute('aria-label','منوی پایین سایت');
+ bar.innerHTML=`
+  <a class="market-bottom-item is-active" href="index.html" aria-label="خانه" aria-current="page">
+   <svg viewBox="0 0 32 32" aria-hidden="true">
+    <path d="M5 15.5 16 6l11 9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M9 14.5V26h14V14.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M12 21.5 Q16 25 20 21.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+   </svg>
+  </a>
+  <a class="market-bottom-item" href="account.html" aria-label="پروفایل">
+   <span class="market-bottom-dot" aria-hidden="true"></span>
+   <svg viewBox="0 0 32 32" aria-hidden="true">
+    <circle cx="16" cy="10.5" r="5" fill="none" stroke="currentColor" stroke-width="2.1"/>
+    <path d="M6.5 27c.8-5.3 4.2-8 9.5-8s8.7 2.7 9.5 8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+   </svg>
+  </a>
+  <button class="market-bottom-item" type="button" aria-label="گفتگو" data-bottom-action="chat">
+   <svg viewBox="0 0 32 32" aria-hidden="true">
+    <path d="M5 7.5h22v15H15l-7 5v-5H5z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
+    <path d="M11 15.5 Q16 20 21 15.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+   </svg>
+  </button>
+  <a class="market-bottom-item" href="cart.html" aria-label="سبد خرید">
+   <span class="market-bottom-badge" aria-label="یک کالا">۱</span>
+   <svg viewBox="0 0 32 32" aria-hidden="true">
+    <path d="M3.5 6h3l3.2 15.2h14.8l3.2-11.4H8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M10 21.2h14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+    <circle cx="12" cy="26" r="1.8" fill="none" stroke="currentColor" stroke-width="2"/>
+    <circle cx="23" cy="26" r="1.8" fill="none" stroke="currentColor" stroke-width="2"/>
+   </svg>
+  </a>
+  <button class="market-bottom-item" type="button" aria-label="منو" data-bottom-action="menu">
+   <svg viewBox="0 0 32 32" aria-hidden="true">
+    <rect x="5" y="5" width="9" height="9" rx="2.2" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    <rect x="18" y="5" width="9" height="9" rx="2.2" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    <rect x="5" y="18" width="9" height="9" rx="2.2" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    <rect x="18" y="18" width="9" height="9" rx="2.2" fill="none" stroke="currentColor" stroke-width="2.2"/>
+   </svg>
+  </button>
+ `;
+ bar.querySelector('[data-bottom-action="chat"]')?.addEventListener('click',()=>document.querySelector('#chatLauncher')?.click());
+ bar.querySelector('[data-bottom-action="menu"]')?.addEventListener('click',()=>document.querySelector('#menuToggle')?.click());
 }
 
-document.addEventListener('DOMContentLoaded',()=>{addEmptyBottomBar();addHeaderAccountMenu();addGlobalNotificationsBell();addSearch();addCategoryBar();enhancePortfolio();addPlanComparison()});
+document.addEventListener('DOMContentLoaded',()=>{addBottomNavigationBar();addHeaderAccountMenu();addGlobalNotificationsBell();addSearch();addCategoryBar();enhancePortfolio();addPlanComparison()});
 })();
