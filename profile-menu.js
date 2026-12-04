@@ -14,7 +14,7 @@ const links=[
  ['⚖️ مقایسه پلن‌ها','compare.html'],
  ['🎫 تیکت‌های پشتیبانی','tickets.html'],
  ['🔎 پیگیری سفارش','tracking.html'],
- ['📝 ثبت سفارش جدید','order.html']
+ ['📝 ثبت سفارش جدید','cart.html']
 ];
 for(const [label,href] of links){const a=document.createElement('a');a.textContent=label;a.href=href;list.append(a)}
 menu.append(list);actions.insertBefore(menu,theme);
