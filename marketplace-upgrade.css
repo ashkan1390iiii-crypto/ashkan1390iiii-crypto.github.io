@@ -236,22 +236,6 @@
  #chatPanel{left:12px!important;right:12px!important;bottom:96px!important;width:auto!important}
 }
 
-/* Empty floating bottom navigation base — proportions matched to the supplied reference. */
-.market-empty-bottom-bar{
- position:fixed;left:calc(50% + 44px);bottom:14px;transform:translateX(-50%);
- width:min(368px,calc(100vw - 134px));height:72px;
- background:#fff;border:1px solid rgba(15,35,65,.055);
- border-radius:999px;box-shadow:0 7px 22px rgba(10,25,45,.16);
- z-index:1040;pointer-events:none;
-}
-@media(max-width:680px){
- .market-empty-bottom-bar{
-  left:calc(50% + 48px);
-  bottom:max(14px,env(safe-area-inset-bottom,0px));
-  width:calc(100vw - 134px);height:72px;
- }
-}
-
 /* Explicit centered headset glyph inside the support circle. */
 #chatLauncher{position:fixed!important;display:flex!important;align-items:center!important;justify-content:center!important;}
 #chatLauncher::before{content:none!important;display:none!important;}
@@ -270,39 +254,48 @@
 }
 
 
-/* Floating bottom navigation styled to match the supplied Digikala screenshot. */
-.market-empty-bottom-bar{position:fixed!important;left:calc(50% + 36px)!important;right:auto!important;bottom:max(14px,env(safe-area-inset-bottom,0px))!important;transform:translateX(-50%)!important;width:min(368px,calc(100vw - 112px))!important;height:72px!important;display:flex!important;align-items:center!important;justify-content:space-around!important;gap:0!important;padding:0 8px!important;box-sizing:border-box!important;background:#fff!important;border:1px solid #eceef1!important;border-radius:999px!important;box-shadow:0 7px 22px rgba(10,25,45,.17)!important;z-index:1040!important;pointer-events:auto!important;direction:ltr!important}
-.market-bottom-item{position:relative!important;flex:1 1 0!important;height:54px!important;min-width:0!important;display:flex!important;align-items:center!important;justify-content:center!important;color:#85888d!important;text-decoration:none!important;border-radius:999px!important;-webkit-tap-highlight-color:transparent!important}
-.market-bottom-item svg{width:29px!important;height:29px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
-.market-bottom-item.is-active{color:#161719!important}
-.market-bottom-item.is-active svg{background:#f3f4f5;border-radius:50%;box-sizing:content-box;padding:10px;width:29px;height:29px}
-.market-bottom-dot{position:absolute;top:8px;left:calc(50% - 17px);width:9px;height:9px;border-radius:50%;background:#e91e4d;border:2px solid #fff}
-.market-bottom-badge{position:absolute;top:5px;left:calc(50% + 3px);width:10px;height:10px;border-radius:50%;background:#e91e4d;border:2px solid #fff}
-@media(max-width:680px){.market-empty-bottom-bar{left:calc(50% + 36px)!important;width:calc(100vw - 112px)!important;height:72px!important;bottom:max(14px,env(safe-area-inset-bottom,0px))!important}.market-bottom-item svg{width:28px!important;height:28px!important}}
-
-
-/* Empty floating pill only: proportions taken from the supplied Digikala screenshot. */
+/* Veblixa bottom navigation — isolated styles */
 .market-empty-bottom-bar{
  position:fixed!important;
  left:calc(50% + 35px)!important;right:auto!important;
  bottom:max(44px,calc(env(safe-area-inset-bottom,0px) + 30px))!important;
- transform:translateX(-50%)!important;
- width:min(300px,calc(100vw - 100px))!important;
- height:59px!important;min-height:59px!important;
- display:block!important;padding:0!important;margin:0!important;
- box-sizing:border-box!important;
- background:#fff!important;border:1px solid #e8e8e8!important;
- border-radius:999px!important;
- box-shadow:0 5px 18px rgba(20,25,35,.18)!important;
- z-index:1040!important;pointer-events:none!important;
- direction:ltr!important;
+ width:min(300px,calc(100vw - 100px))!important;height:59px!important;
+ display:flex!important;align-items:center!important;justify-content:space-around!important;
+ gap:0!important;padding:0 5px!important;margin:0!important;box-sizing:border-box!important;
+ background:#fff!important;border:0!important;border-radius:50px!important;
+ box-shadow:none!important;direction:ltr!important;z-index:1040!important;
+ pointer-events:auto!important;
 }
-.market-empty-bottom-bar>*{display:none!important}
+.market-bottom-item{
+ position:relative!important;flex:1 1 0!important;min-width:0!important;height:52px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ padding:0!important;margin:0!important;border:0!important;border-radius:50%!important;
+ background:transparent!important;color:#85888d!important;text-decoration:none!important;
+ cursor:pointer!important;-webkit-tap-highlight-color:transparent!important;
+}
+.market-bottom-item svg{
+ display:block!important;width:28px!important;height:28px!important;
+ fill:none!important;stroke:currentColor!important;stroke-linecap:round!important;
+ stroke-linejoin:round!important;
+}
+.market-bottom-item.is-active{color:#17191c!important}
+.market-bottom-dot{
+ position:absolute!important;top:7px!important;left:calc(50% + 4px)!important;
+ width:9px!important;height:9px!important;box-sizing:border-box!important;
+ background:transparent!important;border:1.5px solid #ff0000!important;border-radius:50%!important;
+}
+.market-bottom-badge{
+ position:absolute!important;top:3px!important;left:calc(50% + 2px)!important;
+ width:16px!important;height:16px!important;padding:0!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ background:#ff0000!important;color:#fff!important;border:1px solid #fff!important;
+ border-radius:50%!important;font-family:inherit!important;font-size:10px!important;
+ font-weight:800!important;line-height:1!important;
+}
 @media(max-width:680px){
  .market-empty-bottom-bar{
-  left:calc(50% + 35px)!important;
-  width:min(300px,calc(100vw - 100px))!important;
-  height:59px!important;min-height:59px!important;
-  bottom:max(44px,calc(env(safe-area-inset-bottom,0px) + 30px))!important;
+  left:calc(50% + 35px)!important;width:min(300px,calc(100vw - 100px))!important;
+  height:59px!important;bottom:max(44px,calc(env(safe-area-inset-bottom,0px) + 30px))!important;
  }
+ .market-bottom-item svg{width:27px!important;height:27px!important}
 }
