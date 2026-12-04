@@ -141,7 +141,7 @@ input[type=file]{padding:9px}textarea{min-height:85px;resize:vertical}
 
  <section class="card">
   <h2>باشگاه مشتریان</h2>
-  <p class="muted">به ازای هر ۱۰۰۰ واحد پولی از سفارش پرداخت‌شده، یک امتیاز دریافت می‌کنی.</p>
+  <p class="muted">به ازای هر ۱۰۰۰ واحد از مبلغ نهایی سفارشِ پرداخت‌شده، یک امتیاز می‌گیری؛ در صورت بازپرداخت، امتیاز همان سفارش کسر می‌شود.</p>
   <div id="loyaltyPoints" class="item">در حال دریافت امتیازها...</div>
  </section>
  <section class="card">
@@ -249,13 +249,29 @@ $('profileForm').addEventListener('submit',async e=>{
 async function loadOrders(){
  const box=$('ordersList');box.replaceChildren();
  try{
-  const {data,error}=await db.from('orders').select('id,customer_name,phone,site_type,description,status,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50);
+  const {data,error}=await db.from('orders')
+   .select('id,customer_name,phone,site_type,description,status,created_at,tracking_code,amount,payment_status,discount_code,discount_percent')
+   .eq('user_id',user.id).order('created_at',{ascending:false}).limit(50);
   if(error)throw error;
   if(!data?.length){box.append(el('div','empty','هنوز سفارشی برای این حساب ثبت نشده است.'));return}
+  const paymentLabels={pending:'در انتظار پرداخت',paid:'پرداخت تأیید شده',refunded:'بازپرداخت شده'};
+  const money=value=>new Intl.NumberFormat('fa-IR',{maximumFractionDigits:2}).format(Number(value||0));
   data.forEach(o=>{
-   const card=el('article','item');card.append(el('h3','',o.site_type||'سفارش سایت'));
-   card.append(el('span','pill','وضعیت: '+statusLabel(o.status)));
-   card.append(el('p','',`نام: ${o.customer_name||'—'}\nشماره تماس: ${o.phone||'—'}\nتوضیحات: ${o.description||'—'}\nتاریخ ثبت: ${date(o.created_at)}`));
+   const card=el('article','item');
+   card.append(el('h3','',o.site_type||'سفارش سایت'));
+   card.append(el('span','pill','وضعیت اجرا: '+statusLabel(o.status)));
+   const lines=[
+    'کد پیگیری: '+(o.tracking_code||'—'),
+    'وضعیت پرداخت: '+(paymentLabels[o.payment_status]||'در انتظار پرداخت'),
+    'نام: '+(o.customer_name||'—'),
+    'شماره تماس: '+(o.phone||'—'),
+    'توضیحات: '+(o.description||'—'),
+    'تاریخ ثبت: '+date(o.created_at)
+   ];
+   if(Number(o.amount||0)>0)lines.splice(2,0,'مبلغ نهایی: '+money(o.amount)+(Number(o.discount_percent||0)>0?' · تخفیف '+o.discount_percent+'٪':''));
+   const details=el('p','',lines.join('\n'));
+   details.style.whiteSpace='pre-line';
+   card.append(details);
    box.append(card);
   });
  }catch(error){box.append(el('div','empty','دریافت سفارش‌ها ممکن نشد: '+(error.message||'خطای نامشخص')))}
@@ -267,16 +283,18 @@ async function loadNotifications(){
   if(error)throw error;
   if(!data?.length){box.append(el('div','empty','هنوز اعلانی دریافت نکرده‌ای.'));return}
   const unread=data.filter(n=>!n.is_read).map(n=>n.id);
+  if(unread.length){
+   const {error:readError}=await db.from('notifications').update({is_read:true}).in('id',unread);
+   if(readError)console.warn('علامت‌گذاری اعلان‌ها ناموفق بود:',readError.message);
+   else data.forEach(n=>{n.is_read=true});
+  }
   for(const n of data){
    const card=el('article','item');
    card.append(el('h3','',n.title||'اعلان جدید'));
    card.append(el('span','pill',n.is_read?'خوانده‌شده':'جدید'));
-   card.append(el('p','',String(n.message||'')+'\\n'+date(n.created_at)));
+   card.append(el('p','',String(n.message||'')));
+   card.append(el('small','muted',date(n.created_at)));
    box.append(card);
-  }
-  if(unread.length){
-   const {error:readError}=await db.from('notifications').update({is_read:true}).in('id',unread);
-   if(readError)console.warn('علامت‌گذاری اعلان‌ها ناموفق بود:',readError.message);
   }
  }catch(error){box.append(el('div','empty','دریافت اعلان‌ها ممکن نشد: '+(error.message||'خطای نامشخص')))}
 }
