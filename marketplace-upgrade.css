@@ -262,14 +262,13 @@
 #chatLauncher:hover{transform:translateY(-3px) scale(1.04)!important}
 #chatLauncher:active{transform:scale(.97)!important}
 
-/* One authoritative support-button position: lower-left corner. */
+/* Support button: fixed to the phone screen's bottom-left corner. */
 #chatLauncher{
  position:fixed!important;
- left:12px!important;
+ left:8px!important;
  right:auto!important;
  top:auto!important;
- bottom:max(12px,env(safe-area-inset-bottom,0px))!important;
- inset: auto auto max(12px,env(safe-area-inset-bottom,0px)) 12px!important;
+ bottom:max(8px,env(safe-area-inset-bottom,0px))!important;
  inset-inline-start:auto!important;
  inset-inline-end:auto!important;
  margin:0!important;
