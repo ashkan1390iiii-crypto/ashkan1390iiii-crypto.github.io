@@ -11,9 +11,9 @@
   "theme_color": "#07111f",
   "icons": [
     {
-      "src": "/icon.jpg?v=veblixa-icon-4",
-      "sizes": "512x512",
-      "type": "image/jpeg",
+      "src": "/icon.svg?v=veblixa-icon-5",
+      "sizes": "any",
+      "type": "image/svg+xml",
       "purpose": "any"
     }
   ],
