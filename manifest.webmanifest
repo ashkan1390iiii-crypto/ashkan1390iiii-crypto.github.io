@@ -11,28 +11,16 @@
   "theme_color": "#07111f",
   "icons": [
     {
-      "src": "/icon.jpg",
-      "sizes": "any",
+      "src": "/icon.jpg?v=veblixa-icon-4",
+      "sizes": "512x512",
       "type": "image/jpeg",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ],
-  "categories": [
-    "business",
-    "productivity"
-  ],
+  "categories": ["business", "productivity"],
   "shortcuts": [
-    {
-      "name": "ثبت سفارش",
-      "url": "/order.html"
-    },
-    {
-      "name": "پیگیری سفارش",
-      "url": "/tracking.html"
-    },
-    {
-      "name": "پشتیبانی",
-      "url": "/tickets.html"
-    }
+    {"name": "ثبت سفارش", "url": "/order.html"},
+    {"name": "پیگیری سفارش", "url": "/tracking.html"},
+    {"name": "پشتیبانی", "url": "/tickets.html"}
   ]
 }
