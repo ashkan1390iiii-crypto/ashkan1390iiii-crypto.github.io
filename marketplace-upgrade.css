@@ -259,20 +259,20 @@
 #chatLauncher .market-headset-center svg{display:block!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;}
 @media(max-width:680px){#chatLauncher .market-headset-center{width:34px!important;height:34px!important;}}
 
-/* Final support launcher placement: physical lower-left on every screen, including RTL. */
+#chatLauncher:hover{transform:translateY(-3px) scale(1.04)!important}
+#chatLauncher:active{transform:scale(.97)!important}
+
+/* One authoritative support-button position: lower-left corner. */
 #chatLauncher{
  position:fixed!important;
- inset:auto auto max(14px,env(safe-area-inset-bottom,0px)) 0px!important;
- left:0px!important;
+ left:12px!important;
  right:auto!important;
  top:auto!important;
- bottom:max(14px,env(safe-area-inset-bottom,0px))!important;
+ bottom:max(12px,env(safe-area-inset-bottom,0px))!important;
+ inset: auto auto max(12px,env(safe-area-inset-bottom,0px)) 12px!important;
  inset-inline-start:auto!important;
  inset-inline-end:auto!important;
- margin-left:0!important;
- margin-right:0!important;
+ margin:0!important;
  transform:none!important;
  z-index:1100!important;
 }
-#chatLauncher:hover{transform:translateY(-3px) scale(1.04)!important}
-#chatLauncher:active{transform:scale(.97)!important}
