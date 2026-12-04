@@ -172,11 +172,22 @@ function addPlanComparison(){
 
 
 function addEmptyBottomBar(){
- if(document.querySelector('.market-empty-bottom-bar'))return;
- const bar=document.createElement('div');
- bar.className='market-empty-bottom-bar';
- bar.setAttribute('aria-hidden','true');
- document.body.append(bar);
+ let bar=document.querySelector('.market-empty-bottom-bar');
+ if(!bar){bar=document.createElement('nav');bar.className='market-empty-bottom-bar';document.body.append(bar);}
+ bar.setAttribute('aria-label','ناوبری اصلی');
+ bar.removeAttribute('aria-hidden');
+ const items=[
+  {label:'پروفایل',href:'account.html',icon:'<circle cx="12" cy="8" r="3.2"/><path d="M5.5 20c.5-3.2 2.8-5 6.5-5s6 1.8 6.5 5"/>'},
+  {label:'پیام‌ها',href:'tickets.html',icon:'<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-3 2v-5.2A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h8M8 14h5"/>'},
+  {label:'سبد خرید',href:'cart.html',icon:'<path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h7.9a2 2 0 0 0 1.9-1.4L21 8H6"/><circle cx="10" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/>'},
+  {label:'دسته‌بندی‌ها',href:'services.html',icon:'<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.5"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.5"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.5"/><rect x="14" y="14" width="6.5" height="6.5" width="6.5" height="6.5" rx="1.5"/>'},
+  {label:'خانه',href:'index.html',icon:'<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z" fill="currentColor" stroke="currentColor"/>'}
+ ];
+ const current=location.pathname.split('/').pop()||'index.html';
+ bar.innerHTML=items.map((item,i)=>{
+  const active=current===item.href;
+  return '<a class="market-bottom-item'+(active?' is-active':'')+'" href="'+item.href+'" aria-label="'+item.label+'" title="'+item.label+'"'+(active?' aria-current="page"':'')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+item.icon+'</svg>'+(i===0?'<i class="market-bottom-dot" aria-hidden="true"></i>':'')+(i===2?'<i class="market-bottom-badge" aria-hidden="true"></i>':'')+'</a>';
+ }).join('');
 }
 
 document.addEventListener('DOMContentLoaded',()=>{addEmptyBottomBar();addHeaderAccountMenu();addGlobalNotificationsBell();addSearch();addCategoryBar();enhancePortfolio();addPlanComparison()});
