@@ -30,7 +30,7 @@ function addHeaderAccountMenu(){
   ['کد تخفیف مشتریان','account.html#profileDiscount','٪'],['سفارش‌های من','account.html#ordersList','▤'],
   ['پیگیری سفارش','tracking.html','⌕'],['تیکت‌ها و پشتیبانی','account.html#ticketsList','؟'],
   ['اطلاعات شخصی','account.html#profileSettings','♧'],['تنظیمات امنیتی','account.html#securitySettings','◈'],
-  ['تغییر ایمیل','account.html#emailSettings','✉'],['اعلان‌ها','account.html#notificationsList','♢'],
+  ['تغییر ایمیل','account.html#emailSettings','✉'],
   ['رزروهای مشاوره','account.html#myBookings','◷'],['خروج از حساب','account.html#accountActions','↪']
  ];
  const divider=document.createElement('span');divider.className='market-account-divider';list.append(divider);
@@ -113,11 +113,62 @@ function enhancePortfolio(){
  categories.forEach(cat=>{const b=document.createElement('button');b.type='button';b.textContent=cat;b.setAttribute('aria-pressed',String(cat===active));b.addEventListener('click',()=>{active=cat;filters.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));apply()});filters.append(b)});
  bar.append(input);input.addEventListener('input',apply);section.querySelector('.section-head')?.after(bar,filters);apply();
 }
+
+function addGlobalNotificationsBell(){
+ if($('.market-notifications'))return;
+ const host=$('header .actions')||$('header .links')||$('.top .links')||$('header')||$('.top');
+ if(!host)return;
+ const wrap=document.createElement('details');wrap.className='market-notifications';
+ const trigger=document.createElement('summary');trigger.setAttribute('aria-label','باز کردن اعلان‌ها');trigger.title='اعلان‌ها';
+ trigger.innerHTML='<span class="market-bell-icon" aria-hidden="true">♧</span><span class="market-bell-label">اعلان‌ها</span><span class="market-bell-count" hidden>0</span>';
+ const panel=document.createElement('section');panel.className='market-notifications-panel';panel.setAttribute('aria-label','مرکز اعلان‌ها');
+ const heading=document.createElement('div');heading.className='market-notifications-heading';heading.textContent='اعلان‌های شما';
+ const list=document.createElement('div');list.className='market-notifications-list';list.textContent='برای دریافت اعلان‌ها در حال اتصال…';
+ panel.append(heading,list);wrap.append(trigger,panel);
+ host.insertBefore(wrap,host.firstChild);
+ let db=null,loaded=false,busy=false;
+ const count=trigger.querySelector('.market-bell-count');
+ async function refresh(){
+  if(busy)return;busy=true;
+  try{
+   if(!window.supabase||typeof window.supabase.createClient!=='function')throw new Error('سرویس اعلان‌ها در دسترس نیست.');
+   if(!db)db=window.supabase.createClient('https://oczpjbwwogsydzkouxtj.supabase.co','sb_publishable_MS-mpTamnXY57k8pIllgVA_rRpqAEQ0');
+   const {data:auth,error:authError}=await db.auth.getUser();
+   if(authError)throw authError;
+   if(!auth?.user){list.replaceChildren();const p=document.createElement('p');p.className='market-notification-empty';p.textContent='برای مشاهده اعلان‌ها وارد حساب کاربری شو.';const a=document.createElement('a');a.href='auth.html';a.textContent='ورود به حساب';list.append(p,a);count.hidden=true;loaded=true;return;}
+   const {data,error}=await db.from('notifications').select('id,title,message,is_read,created_at').eq('user_id',auth.user.id).order('created_at',{ascending:false}).limit(30);
+   if(error)throw error;
+   const rows=data||[],unread=rows.filter(n=>!n.is_read).length;
+   count.textContent=unread>99?'99+':String(unread);count.hidden=!unread;
+   list.replaceChildren();
+   if(!rows.length){const p=document.createElement('p');p.className='market-notification-empty';p.textContent='هنوز اعلانی دریافت نکرده‌ای.';list.append(p);loaded=true;return;}
+   rows.forEach(n=>{
+    const item=document.createElement('article');item.className='market-notification-item'+(n.is_read?'':' unread');
+    const title=document.createElement('strong');title.textContent=n.title||'اعلان جدید';
+    const message=document.createElement('p');message.textContent=String(n.message||'');
+    const time=document.createElement('small');time.textContent=new Date(n.created_at).toLocaleString('fa-IR');
+    item.append(title,message,time);list.append(item);
+   });
+   if(unread){
+    const ids=rows.filter(n=>!n.is_read).map(n=>n.id);
+    const {error:readError}=await db.from('notifications').update({is_read:true}).eq('user_id',auth.user.id).in('id',ids);
+    if(!readError){count.hidden=true;rows.forEach(n=>n.is_read=true);list.querySelectorAll('.unread').forEach(n=>n.classList.remove('unread'));}
+   }
+   loaded=true;
+  }catch(error){list.replaceChildren();const p=document.createElement('p');p.className='market-notification-empty';p.textContent='دریافت اعلان‌ها ممکن نشد. '+(error.message||'');list.append(p);}
+  finally{busy=false;}
+ }
+ trigger.addEventListener('click',e=>{e.preventDefault();wrap.open=!wrap.open;if(wrap.open)refresh();});
+ document.addEventListener('click',e=>{if(!wrap.contains(e.target))wrap.open=false;});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&loaded)refresh();});
+ if(window.supabase&&typeof window.supabase.createClient==='function')refresh();
+}
+
 function addPlanComparison(){
  const grid=$('.pricing-grid');if(!grid||$('.market-compare'))return;
  const box=document.createElement('section');box.className='market-compare';box.innerHTML='<h3>مقایسه امکانات پلن‌ها</h3><p>قیمت نهایی پس از بررسی نیازهای پروژه اعلام می‌شود؛ موارد اختصاصی در پیش‌فاکتور مشخص خواهند شد.</p><div class="table-scroll"><table><thead><tr><th>امکانات</th><th>شخصی</th><th>شرکتی</th><th>فروشگاهی</th></tr></thead><tbody><tr><td>طراحی واکنش‌گرا</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr><tr><td>صفحات معرفی</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr><tr><td>نمونه‌کار / خدمات</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr><tr><td>دسته‌بندی و صفحه محصول</td><td>—</td><td>—</td><td class="yes">✓</td></tr><tr><td>فرم درخواست</td><td class="maybe">سفارشی</td><td class="yes">✓</td><td class="yes">✓</td></tr><tr><td>اتصال درگاه پرداخت</td><td>—</td><td class="maybe">در صورت نیاز</td><td class="maybe">نیازمند قرارداد و درگاه</td></tr><tr><td>سئو پایه</td><td class="maybe">پایه</td><td class="yes">✓</td><td class="yes">✓</td></tr><tr><td>امکانات اختصاصی</td><td class="maybe">قابل سفارش</td><td class="maybe">قابل سفارش</td><td class="maybe">قابل سفارش</td></tr></tbody></table></div><p style="margin-top:12px">توجه: این جدول مقایسه سطح خدمات است، نه تعهد فنی یا قیمت قطعی. دامنه، میزبانی و سرویس‌های جانبی جداگانه بررسی می‌شوند.</p>';
  grid.after(box);
 }
 
-document.addEventListener('DOMContentLoaded',()=>{addHeaderAccountMenu();addSearch();addCategoryBar();enhancePortfolio();addPlanComparison()});
+document.addEventListener('DOMContentLoaded',()=>{addHeaderAccountMenu();addGlobalNotificationsBell();addSearch();addCategoryBar();enhancePortfolio();addPlanComparison()});
 })();
