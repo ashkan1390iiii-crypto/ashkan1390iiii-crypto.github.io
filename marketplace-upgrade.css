@@ -268,3 +268,14 @@
  left:8px!important;right:auto!important;top:auto!important;
  margin:0!important;transform:none!important;z-index:1100!important;
 }
+
+
+/* Floating bottom navigation styled to match the supplied Digikala screenshot. */
+.market-empty-bottom-bar{position:fixed!important;left:calc(50% + 36px)!important;right:auto!important;bottom:max(14px,env(safe-area-inset-bottom,0px))!important;transform:translateX(-50%)!important;width:min(368px,calc(100vw - 112px))!important;height:72px!important;display:flex!important;align-items:center!important;justify-content:space-around!important;gap:0!important;padding:0 8px!important;box-sizing:border-box!important;background:#fff!important;border:1px solid #eceef1!important;border-radius:999px!important;box-shadow:0 7px 22px rgba(10,25,45,.17)!important;z-index:1040!important;pointer-events:auto!important;direction:ltr!important}
+.market-bottom-item{position:relative!important;flex:1 1 0!important;height:54px!important;min-width:0!important;display:flex!important;align-items:center!important;justify-content:center!important;color:#85888d!important;text-decoration:none!important;border-radius:999px!important;-webkit-tap-highlight-color:transparent!important}
+.market-bottom-item svg{width:29px!important;height:29px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.market-bottom-item.is-active{color:#161719!important}
+.market-bottom-item.is-active svg{background:#f3f4f5;border-radius:50%;box-sizing:content-box;padding:10px;width:29px;height:29px}
+.market-bottom-dot{position:absolute;top:8px;left:calc(50% - 17px);width:9px;height:9px;border-radius:50%;background:#e91e4d;border:2px solid #fff}
+.market-bottom-badge{position:absolute;top:5px;left:calc(50% + 3px);width:10px;height:10px;border-radius:50%;background:#e91e4d;border:2px solid #fff}
+@media(max-width:680px){.market-empty-bottom-bar{left:calc(50% + 36px)!important;width:calc(100vw - 112px)!important;height:72px!important;bottom:max(14px,env(safe-area-inset-bottom,0px))!important}.market-bottom-item svg{width:28px!important;height:28px!important}}
