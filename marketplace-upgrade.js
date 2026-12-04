@@ -118,20 +118,6 @@ function addPlanComparison(){
  const box=document.createElement('section');box.className='market-compare';box.innerHTML='<h3>مقایسه امکانات پلن‌ها</h3><p>قیمت نهایی پس از بررسی نیازهای پروژه اعلام می‌شود؛ موارد اختصاصی در پیش‌فاکتور مشخص خواهند شد.</p><div class="table-scroll"><table><thead><tr><th>امکانات</th><th>شخصی</th><th>شرکتی</th><th>فروشگاهی</th></tr></thead><tbody><tr><td>طراحی واکنش‌گرا</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr><tr><td>صفحات معرفی</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr><tr><td>نمونه‌کار / خدمات</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr><tr><td>دسته‌بندی و صفحه محصول</td><td>—</td><td>—</td><td class="yes">✓</td></tr><tr><td>فرم درخواست</td><td class="maybe">سفارشی</td><td class="yes">✓</td><td class="yes">✓</td></tr><tr><td>اتصال درگاه پرداخت</td><td>—</td><td class="maybe">در صورت نیاز</td><td class="maybe">نیازمند قرارداد و درگاه</td></tr><tr><td>سئو پایه</td><td class="maybe">پایه</td><td class="yes">✓</td><td class="yes">✓</td></tr><tr><td>امکانات اختصاصی</td><td class="maybe">قابل سفارش</td><td class="maybe">قابل سفارش</td><td class="maybe">قابل سفارش</td></tr></tbody></table></div><p style="margin-top:12px">توجه: این جدول مقایسه سطح خدمات است، نه تعهد فنی یا قیمت قطعی. دامنه، میزبانی و سرویس‌های جانبی جداگانه بررسی می‌شوند.</p>';
  grid.after(box);
 }
-async function addProjectProgress(){
- const host=$('#ordersList');if(!host||$('.market-progress'))return;
- const card=document.createElement('section');card.className='market-progress';card.innerHTML='<h3>مسیر پیشرفت پروژه‌های من</h3><p>وضعیت سفارش‌های متصل به حساب شما به‌صورت زنده از حساب کاربری دریافت می‌شود.</p><div class="market-progress-content"><small>در حال دریافت وضعیت پروژه‌ها…</small></div>';
- host.parentElement?.insertBefore(card,host);
- try{
- const cfg=window.supabase?.createClient;if(!cfg)throw new Error('Supabase در دسترس نیست');
- const db=cfg('https://oczpjbwwogsydzkouxtj.supabase.co','sb_publishable_MS-mpTamnXY57k8pIllgVA_rRpqAEQ0');
- const {data:{user},error:authErr}=await db.auth.getUser();if(authErr||!user)throw new Error('برای مشاهده پیشرفت پروژه وارد حساب شوید.');
- const {data,error}=await db.from('orders').select('id,site_type,status,created_at,tracking_code').eq('user_id',user.id).order('created_at',{ascending:false}).limit(20);
- if(error)throw error;const target=$('.market-progress-content',card);target.replaceChildren();
- if(!data?.length){target.textContent='هنوز سفارشی برای این حساب ثبت نشده است.';return}
- const stages=['new','reviewing','in_progress','completed'],labels={new:'ثبت درخواست',reviewing:'بررسی نیازها',in_progress:'طراحی و اجرا',completed:'تحویل پروژه'};
- data.forEach(o=>{const index=Math.max(0,stages.indexOf(o.status));const item=document.createElement('div');item.className='market-progress-item';const head=document.createElement('div');head.className='market-progress-head';const name=document.createElement('span');name.textContent=(o.site_type||'پروژه طراحی سایت')+' · #'+o.id;const status=document.createElement('span');status.textContent=labels[o.status]||'در انتظار بررسی';head.append(name,status);const track=document.createElement('div');track.className='market-progress-track';const fill=document.createElement('div');fill.className='market-progress-fill';fill.style.width=((index+1)*25)+'%';track.append(fill);const small=document.createElement('small');small.textContent='ثبت‌شده در '+new Date(o.created_at).toLocaleDateString('fa-IR')+(o.tracking_code?' · کد پیگیری: '+o.tracking_code:'');item.append(head,track,small);target.append(item)});
- }catch(e){const target=$('.market-progress-content',card);target.textContent=e.message||'دریافت وضعیت پروژه ممکن نشد.'}
-}
-document.addEventListener('DOMContentLoaded',()=>{addHeaderAccountMenu();addSearch();addCategoryBar();enhancePortfolio();addPlanComparison();addProjectProgress()});
+
+document.addEventListener('DOMContentLoaded',()=>{addHeaderAccountMenu();addSearch();addCategoryBar();enhancePortfolio();addPlanComparison()});
 })();
