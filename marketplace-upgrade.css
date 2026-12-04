@@ -261,8 +261,8 @@
 /* Final support launcher placement: physical lower-left on every screen, including RTL. */
 #chatLauncher{
  position:fixed!important;
- inset:auto auto max(14px,env(safe-area-inset-bottom,0px)) 12px!important;
- left:12px!important;
+ inset:auto auto max(14px,env(safe-area-inset-bottom,0px)) 0px!important;
+ left:0px!important;
  right:auto!important;
  top:auto!important;
  bottom:max(14px,env(safe-area-inset-bottom,0px))!important;
