@@ -875,9 +875,6 @@
           if(error){showError('ordersError','ذخیره وضعیت پرداخت ناموفق بود: '+error.message);paymentSelect.value=order.payment_status||'pending';}
           else {
             order.payment_status=payment_status;updateDashboardStats();
-            if(order.user_id && payment_status==='paid') {
-              await db.from('notifications').insert({user_id:order.user_id,title:'پرداخت سفارش تأیید شد',message:'پرداخت سفارش شما با موفقیت ثبت شد.'});
-            }
             showSuccess('notice','وضعیت پرداخت ذخیره شد.');
           }
         });
