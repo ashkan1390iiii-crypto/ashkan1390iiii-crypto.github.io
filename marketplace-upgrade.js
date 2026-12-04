@@ -116,8 +116,8 @@ function enhancePortfolio(){
 
 function addGlobalNotificationsBell(){
  if($('.market-notifications'))return;
- const host=$('header .actions')||$('header .links')||$('.top .links')||$('header')||$('.top');
- if(!host)return;
+ const host=$('header .actions')||$('header .links')||$('.top .links')||$('.top .nav')||$('header')||$('.top')||document.body;
+ if(host===document.body)document.documentElement.classList.add('market-has-floating-bell');
  const wrap=document.createElement('details');wrap.className='market-notifications';
  const trigger=document.createElement('summary');trigger.setAttribute('aria-label','باز کردن اعلان‌ها');trigger.title='اعلان‌ها';
  trigger.innerHTML='<span class="market-bell-icon" aria-hidden="true">♧</span><span class="market-bell-label">اعلان‌ها</span><span class="market-bell-count" hidden>0</span>';
