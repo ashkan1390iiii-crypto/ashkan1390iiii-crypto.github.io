@@ -173,3 +173,22 @@
  .market-square-quick-links{gap:6px;padding:10px}
  .market-square-quick-links a{font-size:11px;min-height:32px}
 }
+
+/* Global notification bell */
+.market-notifications{position:relative;display:inline-flex;align-items:center;flex:0 0 auto;z-index:1300}
+.market-notifications>summary{position:relative;list-style:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:7px 11px;border:1px solid var(--line);border-radius:12px;background:var(--surface, var(--panel));color:var(--text);font:inherit;font-size:12px;font-weight:800;cursor:pointer}
+.market-notifications>summary::-webkit-details-marker{display:none}
+.market-bell-icon{font-size:19px;line-height:1}
+.market-bell-count{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 4px;display:grid;place-items:center;border:2px solid var(--bg);border-radius:20px;background:#ef476f;color:#fff;font-size:10px;font-weight:900}
+.market-bell-count[hidden]{display:none}
+.market-notifications-panel{position:absolute;top:calc(100% + 9px);right:0;left:auto;width:min(350px,calc(100vw - 24px));max-height:min(70vh,520px);overflow:auto;padding:13px;border:1px solid var(--line);border-radius:16px;background:var(--surface, var(--panel));color:var(--text);box-shadow:0 18px 48px #0006}
+.market-notifications-heading{padding:3px 4px 11px;font-weight:900;border-bottom:1px solid var(--line)}
+.market-notifications-list{display:grid;gap:8px;padding-top:9px}
+.market-notification-item{padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--surface2, var(--panel2))}
+.market-notification-item.unread{border-color:var(--accent)}
+.market-notification-item strong{display:block;font-size:13px}
+.market-notification-item p{margin:5px 0;color:var(--muted);font-size:12px;line-height:1.8;overflow-wrap:anywhere}
+.market-notification-item small{color:var(--muted);font-size:10px}
+.market-notification-empty{margin:8px 2px;color:var(--muted);font-size:12px;line-height:1.9}
+.market-notifications-panel>a{display:inline-block;margin:0 2px 8px;color:var(--accent);font-size:12px}
+@media(max-width:620px){.market-bell-label{display:none}.market-notifications>summary{width:42px;height:42px;padding:0}.market-notifications-panel{position:fixed;top:76px;right:12px;left:12px;width:auto;max-height:65vh}}
