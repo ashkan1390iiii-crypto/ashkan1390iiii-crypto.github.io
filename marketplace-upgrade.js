@@ -170,5 +170,14 @@ function addPlanComparison(){
  grid.after(box);
 }
 
-document.addEventListener('DOMContentLoaded',()=>{addHeaderAccountMenu();addGlobalNotificationsBell();addSearch();addCategoryBar();enhancePortfolio();addPlanComparison()});
+
+function addEmptyBottomBar(){
+ if(document.querySelector('.market-empty-bottom-bar'))return;
+ const bar=document.createElement('div');
+ bar.className='market-empty-bottom-bar';
+ bar.setAttribute('aria-hidden','true');
+ document.body.append(bar);
+}
+
+document.addEventListener('DOMContentLoaded',()=>{addEmptyBottomBar();addHeaderAccountMenu();addGlobalNotificationsBell();addSearch();addCategoryBar();enhancePortfolio();addPlanComparison()});
 })();
