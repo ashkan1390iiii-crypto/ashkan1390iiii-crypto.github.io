@@ -249,3 +249,10 @@
   width:calc(100vw - 52px);height:56px;
  }
 }
+
+/* Explicit centered headset glyph inside the support circle. */
+#chatLauncher{position:fixed!important;display:flex!important;align-items:center!important;justify-content:center!important;}
+#chatLauncher::before{content:none!important;display:none!important;}
+#chatLauncher .market-headset-center{position:absolute!important;left:50%!important;top:50%!important;width:38px!important;height:38px!important;display:block!important;margin:0!important;padding:0!important;transform:translate(-50%,-50%)!important;line-height:0!important;}
+#chatLauncher .market-headset-center svg{display:block!important;width:100%!important;height:100%!important;margin:0!important;padding:0!important;}
+@media(max-width:680px){#chatLauncher .market-headset-center{width:34px!important;height:34px!important;}}
