@@ -178,8 +178,8 @@ async function testCustomerFlows(viewport, label) {
 
   const order = await openPage(viewport, 'order.html');
   try {
-    check(await order.page.locator('#loginRequired').isVisible(), 'Signed-out order page must show the login prompt');
-    check(await order.page.locator('#orderForm').isHidden(), 'Order form must stay hidden while signed out');
+    check(await order.page.locator('#loginNotice').isVisible(), 'Signed-out order page must show the login prompt');
+    check(await order.page.locator('#checkoutForm').isHidden(), 'Order form must stay hidden while signed out');
     check(order.pageErrors.length === 0, `Browser errors on order page at ${label}: ${order.pageErrors.join('; ')}`);
   } finally {
     await order.context.close();
