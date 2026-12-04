@@ -239,7 +239,7 @@
 /* Empty floating bottom navigation base — proportions matched to the supplied reference. */
 .market-empty-bottom-bar{
  position:fixed;left:calc(50% + 44px);bottom:14px;transform:translateX(-50%);
- width:min(380px,calc(100vw - 122px));height:72px;
+ width:min(368px,calc(100vw - 134px));height:72px;
  background:#fff;border:1px solid rgba(15,35,65,.055);
  border-radius:999px;box-shadow:0 7px 22px rgba(10,25,45,.16);
  z-index:1040;pointer-events:none;
@@ -248,7 +248,7 @@
  .market-empty-bottom-bar{
   left:calc(50% + 48px);
   bottom:max(14px,env(safe-area-inset-bottom,0px));
-  width:calc(100vw - 122px);height:72px;
+  width:calc(100vw - 134px);height:72px;
  }
 }
 
