@@ -1,6 +1,7 @@
 export type CheckoutInput = {
   orderId: string;
   trackingCode: string;
+  idempotencyKey: string;
   amount: number;
   currency: "IRT";
   callbackUrl: string;
@@ -16,7 +17,7 @@ export interface PaymentProvider {
   name: string;
   createCheckout(input: CheckoutInput): Promise<{ providerTransactionId: string; redirectUrl: string }>;
   verifyReturn(payload: unknown): Promise<VerifiedPayment>;
-  verifyWebhook(req: Request, payload: unknown): Promise<VerifiedPayment>;
+  verifyWebhook(req: Request, rawBody: string, payload: unknown): Promise<VerifiedPayment>;
 }
 export function createProvider(): PaymentProvider {
   // Provider-specific API calls and signature validation are intentionally not guessed.
