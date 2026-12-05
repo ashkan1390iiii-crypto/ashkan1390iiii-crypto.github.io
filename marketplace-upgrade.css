@@ -299,3 +299,35 @@
  }
  .market-bottom-item svg{width:27px!important;height:27px!important}
 }
+
+
+/* Bottom navigation: wide Digikala-style white dock, without circular item frames. */
+.market-empty-bottom-bar{
+  left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+  bottom:max(12px,env(safe-area-inset-bottom,0px))!important;
+  width:min(620px,calc(100vw - 24px))!important;height:68px!important;
+  display:flex!important;align-items:center!important;justify-content:space-around!important;
+  gap:0!important;padding:0 10px!important;margin:0!important;box-sizing:border-box!important;
+  background:#fff!important;border:1px solid rgba(20,30,45,.07)!important;
+  border-radius:24px!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.14)!important;
+  direction:ltr!important;z-index:1040!important;pointer-events:auto!important;
+}
+.market-bottom-item{
+  position:relative!important;flex:1 1 0!important;min-width:0!important;height:58px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  padding:0!important;margin:0!important;border:0!important;border-radius:12px!important;
+  background:transparent!important;color:#85888d!important;text-decoration:none!important;
+  cursor:pointer!important;-webkit-tap-highlight-color:transparent!important;
+}
+.market-bottom-item svg{width:27px!important;height:27px!important}
+.market-bottom-item.is-active{color:#17191c!important;background:transparent!important}
+@media(max-width:680px){
+ .market-empty-bottom-bar{
+  width:calc(100vw - 24px)!important;max-width:620px!important;height:66px!important;
+  bottom:max(10px,env(safe-area-inset-bottom,0px))!important;
+  border-radius:22px!important;padding:0 7px!important;
+ }
+ .market-bottom-item{height:56px!important;border-radius:10px!important}
+ .market-bottom-item svg{width:26px!important;height:26px!important}
+}
