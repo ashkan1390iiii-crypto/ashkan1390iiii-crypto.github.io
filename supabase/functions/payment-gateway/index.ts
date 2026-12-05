@@ -28,7 +28,9 @@ Deno.serve(async (req: Request) => {
       return json({ error: "server_configuration_incomplete" }, 503, origin);
     }
 
-    const body = await req.json().catch(() => null);
+    const rawBody = await req.text();
+    let body: Record<string, unknown> | null = null;
+    try { body = JSON.parse(rawBody); } catch { return json({ error: "invalid_json" }, 400, origin); }
     if (!body || typeof body.action !== "string") return json({ error: "invalid_request" }, 400, origin);
 
     const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -36,7 +38,7 @@ Deno.serve(async (req: Request) => {
 
     if (body.action === "webhook") {
       // Public endpoint: provider adapter MUST verify signature before any database write.
-      const event = await provider.verifyWebhook(req, body);
+      const event = await provider.verifyWebhook(req, rawBody, body);
       if (!event || !event.providerTransactionId || !["succeeded", "failed", "refunded"].includes(event.status)) {
         return json({ error: "invalid_provider_event" }, 400, origin);
       }
@@ -93,7 +95,7 @@ Deno.serve(async (req: Request) => {
       if (attemptError) throw attemptError;
       if (activeAttempt) return json({ error: "payment_attempt_already_pending" }, 409, origin);
       const checkout = await provider.createCheckout({
-        orderId: String(order.id), trackingCode: order.tracking_code,
+        orderId: String(order.id), trackingCode: order.tracking_code, idempotencyKey: `veblixa-order-${order.id}`,
         amount: Number(order.amount), currency: "IRT",
         callbackUrl: "https://veblixa.ir/payment-return.html",
       });
