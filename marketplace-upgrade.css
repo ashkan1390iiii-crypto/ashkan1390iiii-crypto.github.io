@@ -331,3 +331,26 @@
  .market-bottom-item{height:56px!important;border-radius:10px!important}
  .market-bottom-item svg{width:26px!important;height:26px!important}
 }
+
+
+/* Match the compact floating bottom dock proportions in the Digikala reference. */
+.market-empty-bottom-bar{
+  width:min(510px,76vw)!important;
+  height:68px!important;
+  left:50%!important;right:auto!important;
+  transform:translateX(-50%)!important;
+  bottom:max(12px,env(safe-area-inset-bottom,0px))!important;
+  border-radius:25px!important;
+  padding:0 8px!important;
+  background:#fff!important;
+  border:1px solid rgba(20,30,45,.07)!important;
+  box-shadow:0 8px 26px rgba(0,0,0,.14)!important;
+}
+.market-bottom-item{
+  border-radius:0!important;
+  background:transparent!important;
+}
+.market-bottom-item.is-active{background:transparent!important}
+@media(max-width:680px){
+ .market-empty-bottom-bar{width:min(510px,76vw)!important;height:66px!important;border-radius:24px!important}
+}
