@@ -151,9 +151,9 @@ input[type=file]{padding:9px}textarea{min-height:85px;resize:vertical}
   <div id="myNotifications"><div class="empty">در حال دریافت اعلان‌ها...</div></div>
  </section>
 
- <section class="card">
+ <section class="card" id="ticketsList">
   <h2>تیکت‌ها و پاسخ‌های پشتیبانی</h2>
-  <div id="ticketsList"><div class="empty">در حال دریافت تیکت‌ها...</div></div>
+  <div id="ticketsContent"><div class="empty">در حال دریافت تیکت‌ها...</div></div>
   <div class="actions"><a href="tickets.html">ثبت تیکت جدید / رفتن به پشتیبانی</a></div>
  </section>
 
@@ -184,7 +184,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 let user=null,avatarUrl='';
 const defaultAvatar=$('avatarPreview').src;
-const labels={new:'ثبت شده',open:'باز',reviewing:'در حال بررسی',in_progress:'در حال انجام',completed:'تکمیل شده',closed:'بسته شده',cancelled:'لغو شده'};
+const labels={new:'ثبت شده',open:'باز',pending:'در انتظار تأیید',confirmed:'تأیید شده',reviewing:'در حال بررسی',in_progress:'در حال انجام',completed:'تکمیل شده',closed:'بسته شده',cancelled:'لغو شده'};
 function msg(id,text,error=false){$(id).textContent=text;$(id).className='status'+(error?' error':'')}
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
 function date(value){return value?new Date(value).toLocaleString('fa-IR'):'—'}
@@ -227,9 +227,9 @@ $('profileCouponForm').addEventListener('submit',async event=>{
 });
 $('avatarFile').addEventListener('change',()=>{
  const file=$('avatarFile').files[0];if(!file)return;
- if(!/^image\/(png|jpeg|webp)$/.test(file.type)){msg('profileMessage','فقط تصویر PNG، JPG یا WEBP مجاز است.',true);return}
- if(file.size>3*1024*1024){msg('profileMessage','حجم عکس باید کمتر از ۳ مگابایت باشد.',true);return}
- $('avatarPreview').src=URL.createObjectURL(file);
+ if(!/^image\/(png|jpeg|webp)$/.test(file.type)){ $('avatarFile').value='';msg('profileMessage','فقط تصویر PNG، JPG یا WEBP مجاز است.',true);return}
+ if(file.size>3*1024*1024){ $('avatarFile').value='';msg('profileMessage','حجم عکس باید کمتر از ۳ مگابایت باشد.',true);return}
+ const previewUrl=URL.createObjectURL(file);$('avatarPreview').src=previewUrl;
 });
 $('profileForm').addEventListener('submit',async e=>{
  e.preventDefault();if(!user)return;
@@ -337,12 +337,12 @@ async function loadNotifications(){
  if(!data?.length){box.append(el('div','empty','اعلان جدیدی نداری.'));return}
  data.forEach(n=>{
   const item=el('article','item');item.append(el('strong','',n.title||'اعلان Veblixa'),statusPill(n.is_read?'خوانده‌شده':'خوانده‌نشده'),el('p','',String(n.message||'')+'\n'+date(n.created_at)));
-  if(!n.is_read){const button=el('button','btn ghost','علامت‌گذاری به‌عنوان خوانده‌شده');button.type='button';button.addEventListener('click',async()=>{button.disabled=true;const {error:updateError}=await db.from('notifications').update({is_read:true}).eq('id',n.id).eq('user_id',user.id);if(updateError){button.disabled=false;return}await loadNotifications()});item.append(button)}
+  if(!n.is_read){const button=el('button','btn ghost','علامت‌گذاری به‌عنوان خوانده‌شده');button.type='button';button.addEventListener('click',async()=>{button.disabled=true;const {error:updateError}=await db.from('notifications').update({is_read:true}).eq('id',n.id).eq('user_id',user.id);if(updateError){button.disabled=false;msg('pageMessage','علامت‌گذاری اعلان انجام نشد: '+updateError.message,true);return}await loadNotifications();msg('pageMessage','اعلان به‌عنوان خوانده‌شده ثبت شد.')});item.append(button)}
   box.append(item);
  });
 }
 async function loadTickets(){
- const box=$('ticketsList');box.replaceChildren();
+ const box=$('ticketsContent');box.replaceChildren();
  try{
   const {data,error}=await db.from('support_tickets').select('id,subject,message,status,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50);
   if(error)throw error;
@@ -402,10 +402,11 @@ async function loadMyBookings(){
  const {data,error}=await db.from('consultation_bookings').select('requested_at,topic,status,admin_note,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(30);
  if(error){box.append(el('div','empty','دریافت رزروها ممکن نشد: '+error.message));return}
  if(!data?.length){box.append(el('div','empty','هنوز درخواست مشاوره ثبت نکرده‌ای.'));return}
- data.forEach(b=>{const card=el('article','item');card.append(el('h3','',b.topic||'جلسه مشاوره'));card.append(el('span','pill','وضعیت: '+statusLabel(b.status)));card.append(el('p','', 'زمان پیشنهادی: '+date(b.requested_at)+'\\nیادداشت مدیر: '+(b.admin_note||'هنوز یادداشتی ثبت نشده است.')));box.append(card)});
+ data.forEach(b=>{const card=el('article','item');card.append(el('h3','',b.topic||'جلسه مشاوره'));card.append(el('span','pill','وضعیت: '+statusLabel(b.status)));card.append(el('p','', 'زمان پیشنهادی: '+date(b.requested_at)+'\nیادداشت مدیر: '+(b.admin_note||'هنوز یادداشتی ثبت نشده است.')));box.append(card)});
 }
 
 async function init(){
+ $('loginStatus').textContent='در حال بررسی نشست امن حساب...';
  const {data,error}=await db.auth.getUser();user=!error?data.user:null;
  if(!user){location.href='auth.html?next=account.html';return}
  $('loginStatus').textContent='حساب شما با موفقیت وارد شده است.';
