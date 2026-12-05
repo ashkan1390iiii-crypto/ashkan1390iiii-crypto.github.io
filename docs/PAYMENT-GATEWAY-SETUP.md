@@ -22,7 +22,7 @@ No provider was selected/configured in this scaffold. No merchant ID, API key, s
 1. Confirm gateway and account owner/authorized merchant.
 2. Implement `provider.ts` against the gateway's current official API docs: payment request, server-side verification, signed webhook validation, and refund endpoint.
 3. Set secrets in Supabase Edge Function secrets (never commit them): `PAYMENT_PROVIDER`, gateway-specific credentials, and any callback/signature secret.
-4. Deploy `payment-gateway` with gateway JWT verification disabled only because its webhook is public; the function itself MUST authenticate checkout/return users and verify webhook signatures.
+4. Use `https://veblixa.ir/payment-return.html` as the browser return page. Deploy `payment-gateway` with gateway JWT verification disabled only because its webhook is public; the function itself MUST authenticate checkout/return users and verify webhook signatures.
 5. Test success, failure, cancel, replay/duplicate webhook, wrong amount, wrong currency, invalid signature, expired request, and refund in the provider sandbox.
 6. Enable checkout in `payment.html` only after all tests pass.
 
