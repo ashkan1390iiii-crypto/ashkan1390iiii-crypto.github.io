@@ -88,10 +88,14 @@ Deno.serve(async (req: Request) => {
       if (order.payment_status !== "pending" || order.status === "cancelled") {
         return json({ error: "order_not_payable" }, 409, origin);
       }
+      const { data: activeAttempt, error: attemptError } = await admin.from("payment_transactions")
+        .select("id").eq("order_id", order.id).eq("provider", provider.name).eq("status", "pending").limit(1).maybeSingle();
+      if (attemptError) throw attemptError;
+      if (activeAttempt) return json({ error: "payment_attempt_already_pending" }, 409, origin);
       const checkout = await provider.createCheckout({
         orderId: String(order.id), trackingCode: order.tracking_code,
         amount: Number(order.amount), currency: "IRT",
-        callbackUrl: `${url}/functions/v1/payment-gateway`,
+        callbackUrl: "https://veblixa.ir/payment-return.html",
       });
       if (!checkout?.providerTransactionId || !checkout?.redirectUrl) {
         return json({ error: "invalid_provider_response" }, 502, origin);
