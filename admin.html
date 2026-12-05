@@ -1128,6 +1128,7 @@
             showError('ticketsError', 'ذخیره وضعیت تیکت انجام نشد: ' + updateError.message);
           } else {
             ticket.status = newStatus;
+            if(ticket.user_id){const notice=await db.from('notifications').insert({user_id:ticket.user_id,title:'به‌روزرسانی وضعیت تیکت',message:'وضعیت تیکت «'+(ticket.subject||'پشتیبانی')+'» به‌روزرسانی شد: '+({open:'باز',reviewing:'در حال بررسی',closed:'بسته‌شده'}[newStatus]||newStatus)});if(notice.error)console.warn('ثبت اعلان وضعیت تیکت ناموفق بود:',notice.error.message);}
             showSuccess('ticketsNotice', 'وضعیت تیکت با موفقیت ذخیره شد.');
           }
         });
