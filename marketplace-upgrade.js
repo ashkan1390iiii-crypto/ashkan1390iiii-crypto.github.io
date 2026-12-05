@@ -182,7 +182,6 @@ function addBottomNavigationBar(){
  if(mobileDock){
   const dockStyles={position:'fixed',left:'50%',right:'auto',top:'auto',bottom:'max(16px, env(safe-area-inset-bottom, 0px))',width:'min(510px, 76vw)',height:'66px',display:'flex',alignItems:'center',justifyContent:'space-around',gap:'0',padding:'0 8px',margin:'0',boxSizing:'border-box',background:'#fff',border:'1px solid rgba(20,30,45,.07)',borderRadius:'24px',boxShadow:'0 8px 26px rgba(0,0,0,.14)',direction:'ltr',zIndex:'1040',pointerEvents:'auto',transform:'translateX(-50%)'};
   Object.entries(dockStyles).forEach(([key,value])=>bar.style.setProperty(key.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),value,'important'));
-  bar.querySelectorAll('.market-bottom-item').forEach(item=>{item.style.setProperty('border-radius','0','important');item.style.setProperty('background','transparent','important');item.style.setProperty('border','0','important');item.style.setProperty('box-shadow','none','important');});
  }else{
   bar.style.setProperty('display','none','important');
  }
@@ -225,6 +224,18 @@ function addBottomNavigationBar(){
    </svg>
   </button>
  `;
+ // Apply item styling only after the navigation elements exist.
+ if(mobileDock){
+  bar.querySelectorAll('.market-bottom-item').forEach(item=>{
+   item.style.setProperty('border-radius','0','important');
+   item.style.setProperty('background','transparent','important');
+   item.style.setProperty('border','0','important');
+   item.style.setProperty('box-shadow','none','important');
+   item.style.setProperty('flex','1 1 0','important');
+   item.style.setProperty('min-width','0','important');
+   item.style.setProperty('height','56px','important');
+  });
+ }
  bar.querySelector('[data-bottom-action="chat"]')?.addEventListener('click',()=>document.querySelector('#chatLauncher')?.click());
  bar.querySelector('[data-bottom-action="menu"]')?.addEventListener('click',()=>document.querySelector('#menuToggle')?.click());
 }
