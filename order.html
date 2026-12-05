@@ -7,47 +7,18 @@
 <section class="card"><div id="loginNotice" class="notice">برای تکمیل سفارش ابتدا <a href="auth.html?next=order.html" style="color:var(--accent);text-decoration:underline">وارد حساب کاربری شو</a>.</div>
 <form id="checkoutForm" hidden><div class="grid"><div class="field"><label for="customer">نام و نام خانوادگی</label><input id="customer" maxlength="100" autocomplete="name" required></div><div class="field"><label for="phone">شماره تماس</label><input id="phone" maxlength="30" inputmode="tel" autocomplete="tel" required></div></div><div class="field"><label for="type">نوع اصلی سایت</label><select id="type" required><option value="">انتخاب کن</option><option value="شخصی">شخصی</option><option value="شرکتی">شرکتی</option><option value="فروشگاهی">فروشگاهی</option><option value="سایر">سایر</option></select></div><div class="field"><label for="description">توضیحات و امکانات موردنیاز</label><textarea id="description" maxlength="1800" placeholder="جزئیات پروژه، صفحات، امکانات و نمونه دلخواه را بنویس…"></textarea></div><button class="btn" id="submitBtn" type="submit">ثبت نهایی سفارش ←</button><div id="orderMessage" class="notice" role="status" aria-live="polite" hidden></div></form></section></main></div>
 <script>
-(()=>{'use strict';
+(async()=>{'use strict';
 const KEY='veblixa-cart-v1',COUPON='mwb-selected-discount-code';
-const names={personal:'طراحی سایت شخصی',company:'طراحی سایت شرکتی',shop:'طراحی فروشگاه اینترنتی',responsive:'بهینه‌سازی واکنش‌گرایی',optimization:'بهینه‌سازی تجربه کاربری',ui:'طراحی رابط کاربری'};
-const prices={personal:4900000,company:8900000,shop:14900000,responsive:1200000,optimization:1800000,ui:2500000};
-const money=n=>new Intl.NumberFormat('fa-IR',{maximumFractionDigits:0}).format(n)+' تومان';
-const $=id=>document.getElementById(id);let user=null,coupon=null,discountPercent=0;
-function read(){try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(x)?x.filter(i=>names[i.id]):[]}catch(_){return[]}}
-const items=read(),baseTotal=items.reduce((sum,item)=>sum+prices[item.id],0);
-const box=$('summaryItems');
-if(!items.length){box.textContent='سبد خرید خالی است. ابتدا خدمات را انتخاب کن.';$('checkoutForm').hidden=true;$('loginNotice').textContent='سبد خرید خالی است؛ ابتدا یک خدمت انتخاب کن.';}
-else items.forEach(i=>{const d=document.createElement('div');d.className='item';d.textContent=names[i.id]+' · '+money(prices[i.id]);box.append(d)});
-$('proposedTotal').textContent=money(baseTotal);
-try{coupon=sessionStorage.getItem(COUPON)||null}catch(_){}
-$('discountSummary').textContent=coupon||'بدون کد تخفیف';
+const $=id=>document.getElementById(id);
 const db=window.supabase.createClient('https://oczpjbwwogsydzkouxtj.supabase.co','sb_publishable_MS-mpTamnXY57k8pIllgVA_rRpqAEQ0');
+const money=n=>new Intl.NumberFormat('fa-IR',{maximumFractionDigits:0}).format(n)+' تومان';
+let names={},prices={},items=[],baseTotal=0,user=null,coupon=null,discountPercent=0,catalogReady=false;
+function read(){try{const x=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(x)?x.filter(i=>prices[i.id]!==undefined):[]}catch(_){return[]}}
 function updateTotals(){const final=Math.round(baseTotal*(100-discountPercent)/100);$('discountPercent').textContent=new Intl.NumberFormat('fa-IR').format(discountPercent)+'٪';$('finalTotal').textContent=money(final)}
-async function refresh(){
- const{data,error}=await db.auth.getUser();user=!error?data.user:null;
- if(user&&items.length){$('loginNotice').hidden=true;$('checkoutForm').hidden=false;const meta=user.user_metadata||{};$('customer').value=meta.full_name||meta.name||meta.display_name||'';}
- if(coupon){const{data,error}=await db.rpc('check_discount_code',{p_code:coupon});if(!error&&data?.valid)discountPercent=Number(data.discount_percent)||0;else{coupon=null;try{sessionStorage.removeItem(COUPON)}catch(_){}$('discountSummary').textContent='بدون کد تخفیف';}}
- updateTotals();
-}
-db.auth.onAuthStateChange(()=>setTimeout(refresh,0));refresh();
-$('checkoutForm').addEventListener('submit',async e=>{
- e.preventDefault();const btn=$('submitBtn'),msg=$('orderMessage');msg.hidden=true;
- if(!items.length){msg.hidden=false;msg.className='notice error';msg.textContent='سبد خرید خالی است.';return}
- const{data:auth,error:authError}=await db.auth.getUser();if(authError||!auth.user){location.href='auth.html?next='+encodeURIComponent('order.html');return}
- const labels=items.map(i=>names[i.id]);
- const primary=items[0].id==='personal'?'شخصی':items[0].id==='company'?'شرکتی':items[0].id==='shop'?'فروشگاهی':'سایر';
- const detail='خدمات انتخاب‌شده: '+labels.join('، ')+'\nتوضیحات پروژه: '+$('description').value.trim();
- const args={p_customer_name:$('customer').value.trim(),p_phone:$('phone').value.trim(),p_site_type:primary,p_description:detail,p_items:items.map(i=>i.id),p_discount_code:coupon};
- btn.disabled=true;btn.textContent='در حال ثبت سفارش…';
- try{
-  const{data,error}=await db.rpc('submit_order_v2',args);if(error)throw error;
-  const code=typeof data==='string'?data:data?.tracking_code;if(!code)throw new Error('کد پیگیری از سرور دریافت نشد.');
-  const{data:created,error:lookupError}=await db.from('orders').select('id').eq('tracking_code',code).eq('user_id',auth.user.id).single();
-  if(lookupError||!created?.id)throw new Error('سفارش ثبت شد، اما باز کردن جزئیات آن ممکن نشد. از پروفایل سفارش‌ها را ببین.');
-  localStorage.removeItem(KEY);try{sessionStorage.removeItem(COUPON)}catch(_){}
-  location.href='order-details.html?id='+encodeURIComponent(created.id);
- }catch(err){msg.hidden=false;msg.className='notice error';msg.textContent='ثبت سفارش انجام نشد: '+(err.message||'خطای نامشخص');}
- finally{btn.disabled=false;btn.textContent='ثبت نهایی سفارش ←'}
-});
-})();
-</script><script src="marketplace-upgrade.js?v=20261204c" defer></script></body></html>
+function renderItems(){const box=$('summaryItems');box.replaceChildren();if(!items.length){box.textContent='سبد خرید خالی است یا خدمات انتخاب‌شده دیگر فعال نیستند.';$('checkoutForm').hidden=true;$('loginNotice').textContent='برای ادامه، یک خدمت فعال از صفحه تعرفه‌ها انتخاب کن.';return}items.forEach(i=>{const d=document.createElement('div');d.className='item';d.textContent=names[i.id]+' · '+money(prices[i.id]);box.append(d)});$('proposedTotal').textContent=money(baseTotal)}
+async function loadCatalog(){const {data,error}=await db.from('service_catalog').select('id,name,price').eq('is_active',true).order('sort_order');if(error)throw error;if(!data||!data.length)throw new Error('در حال حاضر هیچ خدمتی برای ثبت سفارش فعال نیست.');data.forEach(x=>{names[x.id]=x.name;prices[x.id]=Number(x.price)});items=read();baseTotal=items.reduce((sum,item)=>sum+prices[item.id],0);catalogReady=true;renderItems();if(!items.length)$('submitBtn').disabled=true}
+async function refresh(){const{data,error}=await db.auth.getUser();user=!error?data.user:null;if(user&&items.length&&catalogReady){$('loginNotice').hidden=true;$('checkoutForm').hidden=false;const meta=user.user_metadata||{};$('customer').value=meta.full_name||meta.name||meta.display_name||'';}if(coupon){const{data,error}=await db.rpc('check_discount_code',{p_code:coupon});if(!error&&data?.valid)discountPercent=Number(data.discount_percent)||0;else{coupon=null;try{sessionStorage.removeItem(COUPON)}catch(_){}$('discountSummary').textContent='بدون کد تخفیف';}}updateTotals()}
+db.auth.onAuthStateChange(()=>setTimeout(refresh,0));
+$('checkoutForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('submitBtn'),msg=$('orderMessage');msg.hidden=true;if(!catalogReady||!items.length){msg.hidden=false;msg.className='notice error';msg.textContent='فهرست خدمات آماده نیست یا سبد خرید خالی است.';return}const{data:auth,error:authError}=await db.auth.getUser();if(authError||!auth.user){location.href='auth.html?next='+encodeURIComponent('order.html');return}const labels=items.map(i=>names[i.id]);const primary=items[0].id==='personal'?'شخصی':items[0].id==='company'?'شرکتی':items[0].id==='shop'?'فروشگاهی':'سایر';const detail='خدمات انتخاب‌شده: '+labels.join('، ')+'\nتوضیحات پروژه: '+$('description').value.trim();const args={p_customer_name:$('customer').value.trim(),p_phone:$('phone').value.trim(),p_site_type:primary,p_description:detail,p_items:items.map(i=>i.id),p_discount_code:coupon};btn.disabled=true;btn.textContent='در حال ثبت سفارش…';try{const{data,error}=await db.rpc('submit_order_v2',args);if(error)throw error;const code=typeof data==='string'?data:data?.tracking_code;if(!code)throw new Error('کد پیگیری از سرور دریافت نشد.');const{data:created,error:lookupError}=await db.from('orders').select('id').eq('tracking_code',code).eq('user_id',auth.user.id).single();if(lookupError||!created?.id)throw new Error('سفارش ثبت شد، اما باز کردن جزئیات آن ممکن نشد. از پروفایل سفارش‌ها را ببین.');localStorage.removeItem(KEY);try{sessionStorage.removeItem(COUPON)}catch(_){}location.href='order-details.html?id='+encodeURIComponent(created.id)}catch(err){msg.hidden=false;msg.className='notice error';msg.textContent='ثبت سفارش انجام نشد: '+(err.message||'خطای نامشخص')}finally{btn.disabled=false;btn.textContent='ثبت نهایی سفارش ←'}});
+try{await loadCatalog();try{coupon=sessionStorage.getItem(COUPON)||null}catch(_){}$('discountSummary').textContent=coupon||'بدون کد تخفیف';await refresh()}catch(err){$('summaryItems').textContent=err.message||'دریافت خدمات ممکن نشد.';$('checkoutForm').hidden=true;$('loginNotice').textContent='ثبت سفارش موقتاً در دسترس نیست.'}
+})();</script><script src="marketplace-upgrade.js?v=20261204c" defer></script></body></html>
