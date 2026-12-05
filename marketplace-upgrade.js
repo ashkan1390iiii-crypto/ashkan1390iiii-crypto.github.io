@@ -177,6 +177,10 @@ function addBottomNavigationBar(){
  bar.removeAttribute('aria-hidden');
  bar.setAttribute('role','navigation');
  bar.setAttribute('aria-label','منوی پایین سایت');
+ // Apply geometry directly so stale/conflicting stylesheet rules cannot override the dock.
+ const dockStyles={position:'fixed',left:'50%',right:'auto',top:'auto',bottom:'max(16px, env(safe-area-inset-bottom, 0px))',width:'min(510px, 76vw)',height:'68px',display:'flex',alignItems:'center',justifyContent:'space-around',gap:'0',padding:'0 8px',margin:'0',boxSizing:'border-box',background:'#fff',border:'1px solid rgba(20,30,45,.07)',borderRadius:'25px',boxShadow:'0 8px 26px rgba(0,0,0,.14)',direction:'ltr',zIndex:'1040',pointerEvents:'auto',transform:'translateX(-50%)'};
+ Object.entries(dockStyles).forEach(([key,value])=>bar.style.setProperty(key.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),value,'important'));
+ bar.querySelectorAll('.market-bottom-item').forEach(item=>{['border-radius','background','border','box-shadow'].forEach(prop=>item.style.setProperty(prop,'none','important'));item.style.setProperty('border-radius','0','important');item.style.setProperty('background','transparent','important');});
  bar.innerHTML=`
   <a class="market-bottom-item is-active" href="index.html" aria-label="خانه" aria-current="page">
    <svg viewBox="0 0 32 32" aria-hidden="true">
