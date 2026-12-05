@@ -841,6 +841,7 @@
         }
 
         select.value = order.status;
+        select.disabled = !hasAdminPermission('orders.manage');
 
         select.addEventListener('change', async () => {
           const newStatus = select.value;
@@ -875,6 +876,7 @@
         const baseAmountInput = document.createElement('input');
         baseAmountInput.type = 'number'; baseAmountInput.min = '0'; baseAmountInput.step = '0.01';
         baseAmountInput.value = Number(order.base_amount ?? order.amount ?? 0);
+        baseAmountInput.disabled = !hasAdminPermission('orders.manage');
         baseAmountInput.style.minWidth = '110px';
         baseAmountInput.setAttribute('aria-label','قیمت پایه پیش از تخفیف');
         const finalAmountPreview = document.createElement('small');
@@ -938,7 +940,7 @@
         const assignedCell=document.createElement('td');
         const assignedInput=document.createElement('input');
         assignedInput.type='text';assignedInput.maxLength=100;assignedInput.placeholder='نام مسئول اجرا';
-        assignedInput.value=order.assigned_to||'';assignedInput.style.minWidth='150px';
+        assignedInput.value=order.assigned_to||'';assignedInput.style.minWidth='150px';assignedInput.disabled=!hasAdminPermission('orders.manage');
         assignedInput.addEventListener('change',async()=>{
           const assigned_to=assignedInput.value.trim();assignedInput.disabled=true;
           const {error}=await saveOrderAdminDetails(order,{assigned_to});
@@ -949,7 +951,7 @@
         assignedCell.appendChild(assignedInput);tr.appendChild(assignedCell);
 
         const dueCell=document.createElement('td');
-        const dueInput=document.createElement('input');dueInput.type='datetime-local';dueInput.style.minWidth='190px';
+        const dueInput=document.createElement('input');dueInput.type='datetime-local';dueInput.style.minWidth='190px';dueInput.disabled=!hasAdminPermission('orders.manage');
         if(order.due_at){const d=new Date(order.due_at);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());dueInput.value=d.toISOString().slice(0,16);}
         dueInput.addEventListener('change',async()=>{
           const due_at=dueInput.value?new Date(dueInput.value).toISOString():null;dueInput.disabled=true;
@@ -962,7 +964,7 @@
 
         const noteCell=document.createElement('td');
         const noteInput=document.createElement('input');noteInput.type='text';noteInput.maxLength=500;
-        noteInput.placeholder='یادداشت فقط برای مدیر';noteInput.value=order.admin_note||'';noteInput.style.minWidth='190px';
+        noteInput.placeholder='یادداشت فقط برای مدیر';noteInput.value=order.admin_note||'';noteInput.style.minWidth='190px';noteInput.disabled=!hasAdminPermission('orders.manage');
         noteInput.addEventListener('change',async()=>{
           const admin_note=noteInput.value.trim();noteInput.disabled=true;
           const {error}=await saveOrderAdminDetails(order,{admin_note});
