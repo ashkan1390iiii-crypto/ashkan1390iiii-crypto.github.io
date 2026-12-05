@@ -62,7 +62,9 @@ async function init(){
  $('ticketProfileAvatar').onerror=()=>{$('ticketProfileAvatar').hidden=true;$('ticketProfileInitial').hidden=false;};
  await renderTickets();
 }
-db.auth.onAuthStateChange(()=>setTimeout(init,0));init();
+db.auth.onAuthStateChange(()=>setTimeout(init,0));
+setInterval(()=>{if(currentUser)renderTickets();},20000);
+init();
 })();
 </script><script src="marketplace-upgrade.js?v=20261204c"></script>
 </body></html>
