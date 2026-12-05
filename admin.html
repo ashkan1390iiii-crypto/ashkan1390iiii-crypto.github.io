@@ -267,8 +267,9 @@
   <section class="panel hidden" id="customersPanel">
     <h2 style="margin:0 0 5px">مدیریت مشتریان</h2>
     <div class="muted">پرونده مشتری، سوابق سفارش و تیکت، امتیاز وفاداری و ارسال اعلان حساب. اطلاعات فقط بر اساس مجوزهای مدیر نمایش داده می‌شود.</div>
-    <div class="table-tools"><input id="customerSearch" type="search" placeholder="جست‌وجو با نام، شماره یا شناسه حساب…"></div>
-    <div class="table-wrap"><table><thead><tr><th>نام</th><th>شماره تماس</th><th>شناسه حساب</th><th>سفارش</th><th>تیکت</th><th>آخرین فعالیت</th><th>عملیات</th></tr></thead><tbody id="customersBody"></tbody></table></div>
+    <div class="table-tools"><input id="customerSearch" type="search" placeholder="جست‌وجو با نام، شماره، ایمیل یا شناسه حساب…"><button type="button" class="secondary" id="reloadCustomers">به‌روزرسانی فهرست</button></div>
+    <div id="customerListStatus" class="muted" style="margin:8px 0">در حال دریافت فهرست حساب‌ها…</div>
+    <div class="table-wrap"><table><thead><tr><th>نام</th><th>شماره تماس</th><th>ایمیل</th><th>شناسه حساب</th><th>سفارش</th><th>تیکت</th><th>وضعیت حساب</th><th>آخرین فعالیت</th><th>عملیات</th></tr></thead><tbody id="customersBody"></tbody></table></div>
     <div id="customerDetailPanel" class="panel hidden" style="margin-top:18px;background:#f8fafc">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 id="customerDetailTitle" style="margin:0">پرونده مشتری</h3><button type="button" class="secondary" id="closeCustomerDetail">بستن پرونده</button></div>
       <div id="customerDetailMeta" class="muted" style="margin:10px 0"></div>
@@ -1504,42 +1505,59 @@
   }
 
   let selectedCustomerRecord = null;
+  let cachedAuthCustomers = null;
   const customerDate = value => value ? new Date(value).toLocaleString('fa-IR') : '—';
   const customerStatusLabel = value => ({new:'جدید',reviewing:'در حال بررسی',in_progress:'در حال انجام',completed:'تکمیل‌شده',cancelled:'لغوشده',pending:'در انتظار',paid:'پرداخت‌شده',failed:'ناموفق',refunded:'بازپرداخت‌شده',open:'باز',answered:'پاسخ داده‌شده',closed:'بسته'})[value] || value || '—';
-  function renderCustomers() {
+  async function renderCustomers() {
+    const body=$('customersBody');
+    body.replaceChildren();
+    $('customerListStatus').textContent='در حال دریافت حساب‌های ثبت‌شده…';
+    if(cachedAuthCustomers===null){
+      const {data,error}=await db.functions.invoke('admin-customer-manager',{body:{action:'list_customers'}});
+      if(error||!data?.customers){
+        $('customerListStatus').textContent='دریافت فهرست کامل حساب‌ها ممکن نشد؛ فقط سفارش‌ها و تیکت‌های قابل دسترس نمایش داده می‌شوند. '+(data?.error||error?.message||'');
+        cachedAuthCustomers=[];
+      }else cachedAuthCustomers=data.customers;
+    }
     const map = new Map();
+    (cachedAuthCustomers||[]).forEach(c=>{
+      const key='user:'+c.user_id;
+      map.set(key,{key,user_id:c.user_id,name:c.display_name||'—',phone:c.contact_phone||'—',email:c.email||'—',orders:[],tickets:[],last:c.last_sign_in_at||c.created_at||'',banned_until:c.banned_until||null});
+    });
     const add = (row,kind) => {
       const accountId = row.user_id || '';
       const phone = (row.phone || '').trim();
       const name = (row.customer_name || '').trim();
       const key = accountId ? 'user:'+accountId : 'contact:'+((phone || name || 'نامشخص').toLocaleLowerCase());
-      if(!map.has(key)) map.set(key,{key,user_id:accountId,name:name||'—',phone:phone||'—',orders:[],tickets:[],last:''});
+      if(!map.has(key)) map.set(key,{key,user_id:accountId,name:name||'—',phone:phone||'—',email:'—',orders:[],tickets:[],last:'',banned_until:null});
       const item=map.get(key);
-      if(!item.user_id && accountId)item.user_id=accountId;
-      if(item.name==='—'&&name)item.name=name;
-      if(item.phone==='—'&&phone)item.phone=phone;
+      if((!item.name||item.name==='—')&&name)item.name=name;
+      if((!item.phone||item.phone==='—')&&phone)item.phone=phone;
       if(kind==='order')item.orders.push(row);else item.tickets.push(row);
       if(row.created_at && (!item.last || new Date(row.created_at)>new Date(item.last))) item.last=row.created_at;
     };
     if(hasAdminPermission('orders.read')) cachedOrders.forEach(x=>add(x,'order'));
     if(hasAdminPermission('tickets.read')) cachedTickets.forEach(x=>add(x,'ticket'));
-    const body=$('customersBody');body.replaceChildren();
     const records=[...map.values()].sort((a,b)=>b.orders.length-a.orders.length || b.tickets.length-a.tickets.length);
     records.forEach(item=>{
       const tr=document.createElement('tr');
-      [item.name,item.phone,item.user_id || 'حساب مهمان',item.orders.length,item.tickets.length,customerDate(item.last)].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.append(td);});
+      const suspended=item.banned_until && new Date(item.banned_until)>new Date();
+      [item.name,item.phone,item.email,item.user_id||'حساب مهمان',item.orders.length,item.tickets.length,item.user_id?(suspended?'محدودشده':'فعال'):'بدون حساب',customerDate(item.last)].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.append(td);});
       const actionCell=document.createElement('td'),button=document.createElement('button');
       button.type='button';button.className='secondary';button.textContent='مشاهده پرونده';button.addEventListener('click',()=>openCustomerRecord(item));
       actionCell.append(button);tr.append(actionCell);body.append(tr);
     });
-    if(!records.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent='مشتری‌ای در سفارش‌ها یا تیکت‌های قابل دسترس پیدا نشد.';tr.append(td);body.append(tr);}
+    $('customerListStatus').textContent='تعداد حساب‌های ثبت‌شده: '+(cachedAuthCustomers||[]).length+' | مجموع پرونده‌های قابل مشاهده: '+records.length;
+    if(!records.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=9;td.textContent='مشتری‌ای در حساب‌ها، سفارش‌ها یا تیکت‌های قابل دسترس پیدا نشد.';tr.append(td);body.append(tr);}
     applyTableSearch('customerSearch','customersBody');
   }
+  $('reloadCustomers').addEventListener('click',()=>{cachedAuthCustomers=null;renderCustomers();});
+  $('customerSearch').addEventListener('input',()=>applyTableSearch('customerSearch','customersBody'));
   async function openCustomerRecord(item){
     selectedCustomerRecord=item;
     $('customerDetailPanel').classList.remove('hidden');
     $('customerDetailTitle').textContent='پرونده: '+item.name;
-    $('customerDetailMeta').textContent='شماره تماس: '+item.phone+' | شناسه حساب: '+(item.user_id||'حساب مهمان');
+    $('customerDetailMeta').textContent='ایمیل: '+(item.email||'—')+' | شماره تماس: '+item.phone+' | شناسه حساب: '+(item.user_id||'حساب مهمان');
     $('customerOrdersBody').replaceChildren();$('customerTicketsBody').replaceChildren();
     $('customerNotifications').textContent='در حال بارگذاری…';
     $('customerManageTools').classList.toggle('hidden',!hasAdminPermission('customers.manage')||!item.user_id);
