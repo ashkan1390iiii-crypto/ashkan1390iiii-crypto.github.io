@@ -74,7 +74,7 @@ input[type=file]{padding:9px}textarea{min-height:85px;resize:vertical}
   <div><h1 id="welcome">پروفایل شما</h1><div class="muted" id="email">در حال بررسی حساب...</div><div class="muted" id="loginStatus">لطفاً صبر کنید.</div></div>
  </section>
  <nav class="account-nav" aria-label="بخش‌های پروفایل مشتری">
-  <a href="#profileDiscount">سفارش و کد تخفیف</a><a href="#profileSettings">اطلاعات شخصی</a><a href="#securitySettings">امنیت</a><a href="#emailSettings">ایمیل</a><a href="#ordersList">سفارش‌ها</a><a href="#ticketsList">پشتیبانی</a><a href="#accountActions">مدیریت حساب</a>
+  <a href="#profileDiscount">سفارش و کد تخفیف</a><a href="#profileSettings">اطلاعات شخصی</a><a href="#securitySettings">امنیت</a><a href="#emailSettings">ایمیل</a><a href="#ordersList">سفارش‌ها</a><a href="#billingList">فاکتورها و پرداخت‌ها</a><a href="#notificationsList">اعلان‌ها</a><a href="#ticketsList">پشتیبانی</a><a href="#accountActions">مدیریت حساب</a>
  </nav>
 
  <section class="card profile-actions-card" id="profileDiscount">
@@ -136,6 +136,19 @@ input[type=file]{padding:9px}textarea{min-height:85px;resize:vertical}
   <div id="ordersCurrent" role="tabpanel"><div class="empty">در حال دریافت سفارش‌ها...</div></div>
   <div id="ordersCompleted" role="tabpanel" hidden></div>
   <div id="ordersCancelled" role="tabpanel" hidden></div>
+ </section>
+
+ <section class="card" id="billingList">
+  <div class="section-kicker">سوابق مالی</div><h2>فاکتورها، پرداخت‌ها و بازپرداخت‌ها</h2>
+  <h3>فاکتورهای من</h3><div id="myInvoices"><div class="empty">در حال دریافت فاکتورها...</div></div>
+  <h3 style="margin-top:18px">تراکنش‌های پرداخت</h3><div id="myPayments"><div class="empty">در حال دریافت پرداخت‌ها...</div></div>
+  <h3 style="margin-top:18px">درخواست‌های بازپرداخت</h3><div id="myRefunds"><div class="empty">در حال دریافت درخواست‌ها...</div></div>
+  <h3 style="margin-top:18px">کدهای تخفیف استفاده‌شده</h3><div id="myDiscounts"><div class="empty">در حال بررسی سفارش‌ها...</div></div>
+  <p class="muted">وضعیت پرداخت فقط پس از تأیید سامانه پرداخت معتبر است. درگاه پرداخت واقعی هنوز به سایت متصل نشده است.</p>
+ </section>
+ <section class="card" id="notificationsList">
+  <div class="section-kicker">پیام‌های حساب</div><h2>اعلان‌های من</h2>
+  <div id="myNotifications"><div class="empty">در حال دریافت اعلان‌ها...</div></div>
  </section>
 
  <section class="card">
@@ -287,6 +300,47 @@ document.querySelectorAll('[data-order-tab]').forEach(button=>{
  });
 });
 
+function money(value){return new Intl.NumberFormat('fa-IR',{maximumFractionDigits:0}).format(Number(value||0))+' تومان'}
+function statusPill(text){return el('span','pill',text)}
+async function loadBilling(){
+ const invoicesBox=$('myInvoices'),paymentsBox=$('myPayments'),refundsBox=$('myRefunds'),discountsBox=$('myDiscounts');
+ [invoicesBox,paymentsBox,refundsBox,discountsBox].forEach(box=>box.replaceChildren());
+ const [invoices,payments,refunds,orders]=await Promise.all([
+  db.from('invoices').select('id,order_id,invoice_number,amount,currency,status,issued_at').eq('user_id',user.id).order('issued_at',{ascending:false}).limit(50),
+  db.from('payment_transactions').select('id,order_id,provider,amount,currency,status,verified_at,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50),
+  db.from('refund_requests').select('id,order_id,amount,reason,status,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50),
+  db.from('orders').select('id,tracking_code,discount_code,discount_percent,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(100)
+ ]);
+ const showError=(box,error)=>box.append(el('div','empty','دریافت اطلاعات ممکن نشد: '+error.message));
+ if(invoices.error)showError(invoicesBox,invoices.error);else if(!invoices.data?.length)invoicesBox.append(el('div','empty','هنوز فاکتور صادرشده‌ای وجود ندارد.'));else invoices.data.forEach(inv=>{
+  const item=el('article','item');item.append(el('strong','',inv.invoice_number||'فاکتور سفارش #'+inv.order_id),el('p','',money(inv.amount)+' · '+date(inv.issued_at)+' · '+(inv.status==='issued'?'صادرشده':'باطل‌شده')));
+  const link=el('a','btn','مشاهده / چاپ فاکتور');link.href='invoice.html?order='+encodeURIComponent(inv.order_id);item.append(link);invoicesBox.append(item);
+ });
+ const payLabels={pending:'در انتظار تأیید',succeeded:'موفق',failed:'ناموفق',refunded:'بازپرداخت‌شده'};
+ if(payments.error)showError(paymentsBox,payments.error);else if(!payments.data?.length)paymentsBox.append(el('div','empty','تراکنشی ثبت نشده است.'));else payments.data.forEach(pay=>{
+  const item=el('article','item');item.append(el('strong','', 'سفارش شماره '+pay.order_id),statusPill(payLabels[pay.status]||pay.status),el('p','',money(pay.amount)+' · '+(pay.provider||'درگاه ثبت‌نشده')+' · '+date(pay.created_at)));paymentsBox.append(item);
+ });
+ const refundLabels={requested:'ثبت درخواست',under_review:'در حال بررسی',approved:'تأیید شده',rejected:'رد شده',processing:'در حال پردازش',refunded:'بازپرداخت انجام‌شده'};
+ if(refunds.error)showError(refundsBox,refunds.error);else if(!refunds.data?.length)refundsBox.append(el('div','empty','درخواست بازپرداختی ثبت نکرده‌ای.'));else refunds.data.forEach(ref=>{
+  const item=el('article','item');item.append(el('strong','', 'سفارش شماره '+ref.order_id),statusPill(refundLabels[ref.status]||ref.status),el('p','',money(ref.amount)+' · '+date(ref.created_at)+'\n'+(ref.reason||'')));refundsBox.append(item);
+ });
+ if(orders.error)showError(discountsBox,orders.error);else{
+  const used=(orders.data||[]).filter(o=>o.discount_code);
+  if(!used.length)discountsBox.append(el('div','empty','هنوز کد تخفیفی در سفارش‌ها استفاده نکرده‌ای.'));
+  else used.forEach(o=>{const item=el('article','item');item.append(el('strong','',o.discount_code),el('p','',String(o.discount_percent||0).toLocaleString('fa-IR')+'٪ تخفیف · سفارش '+o.id+' · '+date(o.created_at)));discountsBox.append(item)});
+ }
+}
+async function loadNotifications(){
+ const box=$('myNotifications');box.replaceChildren();
+ const {data,error}=await db.from('notifications').select('id,title,message,is_read,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50);
+ if(error){box.append(el('div','empty','دریافت اعلان‌ها ممکن نشد: '+error.message));return}
+ if(!data?.length){box.append(el('div','empty','اعلان جدیدی نداری.'));return}
+ data.forEach(n=>{
+  const item=el('article','item');item.append(el('strong','',n.title||'اعلان Veblixa'),statusPill(n.is_read?'خوانده‌شده':'خوانده‌نشده'),el('p','',String(n.message||'')+'\n'+date(n.created_at)));
+  if(!n.is_read){const button=el('button','btn ghost','علامت‌گذاری به‌عنوان خوانده‌شده');button.type='button';button.addEventListener('click',async()=>{button.disabled=true;const {error:updateError}=await db.from('notifications').update({is_read:true}).eq('id',n.id).eq('user_id',user.id);if(updateError){button.disabled=false;return}await loadNotifications()});item.append(button)}
+  box.append(item);
+ });
+}
 async function loadTickets(){
  const box=$('ticketsList');box.replaceChildren();
  try{
@@ -357,7 +411,7 @@ async function init(){
  $('loginStatus').textContent='حساب شما با موفقیت وارد شده است.';
  await loadProfile();
  try{const savedCode=sessionStorage.getItem("mwb-selected-discount-code");if(savedCode){$("profileCouponInput").value=savedCode;msg("profileCouponMessage","کد "+savedCode+" برای سفارش بعدی ذخیره شده است.");}}catch(_){}
- await Promise.all([loadOrders(),loadTickets(),loadLoyalty(),loadMyBookings()]);
+ await Promise.all([loadOrders(),loadBilling(),loadNotifications(),loadTickets(),loadLoyalty(),loadMyBookings()]);
 }
 init();
 })();
