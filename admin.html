@@ -199,6 +199,7 @@
     <a href="admin.html?page=analytics" data-page="analytics">آمار بازدید</a>
     <a href="admin.html?page=audit" data-page="audit">تاریخچه مدیر</a>
     <a href="admin.html?page=payments" data-page="payments">پرداخت</a>
+    <a href="admin.html?page=refunds" data-page="refunds">درخواست‌های بازپرداخت</a>
     <a href="admin.html?page=discounts" data-page="discounts">تخفیف‌ها</a>
     <a href="admin.html?page=tools" data-page="tools">موجودی، سئو و نقش‌ها</a>
     <a href="admin.html?page=suite" data-page="suite">امکانات پیشرفته</a>
@@ -324,8 +325,15 @@
   <section class="panel hidden" id="paymentPanel">
     <h2>اتصال درگاه پرداخت</h2>
     <p class="muted" style="line-height:2">این سایت روی GitHub Pages میزبانی می‌شود و کلید محرمانه درگاه نباید داخل HTML قرار بگیرد. برای دریافت وجه واقعی، باید یک ارائه‌دهنده پرداخت سازگار با کشور و حساب پذیرنده انتخاب شود و درخواست پرداخت از سمت سرور امن انجام شود.</p>
-    <div class="stat-card"><strong>وضعیت فعلی: آماده‌سازی، بدون دریافت وجه واقعی</strong><p class="muted">مدیریت دستی مبلغ و وضعیت پرداخت سفارش‌ها همچنان فعال است. پس از انتخاب درگاه، اتصال امن سمت سرور اضافه می‌شود.</p></div>
+    <div class="stat-card"><strong>وضعیت فعلی: آماده‌سازی، بدون دریافت وجه واقعی</strong><p class="muted">هیچ وضعیت پرداختی از این پنل به‌صورت دستی تغییر نمی‌کند. وضعیت فقط پس از تأیید امن تراکنش در سمت سرور تغییر خواهد کرد.</p></div>
     <p style="margin-top:14px">هیچ پرداخت آزمایشی به‌عنوان پرداخت واقعی ثبت نمی‌شود.</p>
+  </section>
+
+  <section class="panel hidden" id="refundsPanel">
+    <h2>درخواست‌های بازپرداخت</h2>
+    <p class="muted">درخواست‌ها را بررسی کن. این پنل پولی جابه‌جا نمی‌کند و وضعیت «بازپرداخت‌شده» فقط پس از تأیید تراکنش بازگشت وجه توسط درگاه ثبت می‌شود.</p>
+    <div class="table-wrap"><table><thead><tr><th>سفارش</th><th>مبلغ درخواستی</th><th>دلیل</th><th>وضعیت</th><th>یادداشت مدیر</th><th>عملیات</th></tr></thead><tbody id="refundsBody"><tr><td colspan="6">در حال دریافت…</td></tr></tbody></table></div>
+    <div class="error" id="refundsError"></div><div class="success" id="refundsNotice"></div>
   </section>
 
   <section class="panel hidden" id="toolsPanel">
@@ -725,7 +733,7 @@
       $('siteAdminNav').classList.remove('hidden');
       updateSoundButton();
 
-      await Promise.all([loadOrders(), loadTickets(), loadChatInbox()]);
+      await Promise.all([loadOrders(), loadTickets(), loadChatInbox(), loadRefundRequests()]);
       showCurrentAdminRoute();
       startChatPolling();
       startOrderPolling();
@@ -1381,14 +1389,14 @@
     home: 'dashboardPanel', orders: 'ordersPanel', tickets: 'ticketsPanel', chat: 'chatPanel',
     finance: 'financePanel', customers: 'customersPanel', portfolio: 'portfolioPanel',
     bookings: 'bookingsPanel', blog: 'blogPanel', analytics: 'analyticsPanel',
-    audit: 'auditPanel', payments: 'paymentPanel', discounts: 'discountPanel',
+    audit: 'auditPanel', payments: 'paymentPanel', refunds: 'refundsPanel', discounts: 'discountPanel',
     tools: 'toolsPanel', suite: 'suitePanel'
   };
   const adminRouteTitles = {
     home:'داشبورد',orders:'سفارش‌ها',tickets:'تیکت‌های پشتیبانی',chat:'چت آنلاین',
     finance:'گزارش مالی',customers:'مشتریان',portfolio:'نمونه‌کارها',bookings:'رزرو مشاوره',
     blog:'مدیریت وبلاگ',analytics:'آمار بازدید',audit:'تاریخچه مدیر',payments:'پرداخت آنلاین',
-    discounts:'کدهای تخفیف',tools:'موجودی، سئو و نقش‌ها',suite:'امکانات پیشرفته'
+    refunds:'درخواست‌های بازپرداخت', discounts:'کدهای تخفیف',tools:'موجودی، سئو و نقش‌ها',suite:'امکانات پیشرفته'
   };
   function showAdminRoute(route, updateUrl=true) {
     const page = Object.prototype.hasOwnProperty.call(adminRoutes, route) ? route : 'home';
@@ -1403,6 +1411,7 @@
     if(page==='blog') loadBlogPosts();
     if(page==='analytics') loadAnalytics();
     if(page==='audit') loadAuditLogs();
+    if(page==='refunds') loadRefundRequests();
     if(page==='discounts') loadDiscountCodes();
     window.scrollTo({top:0,behavior:'smooth'});
   }
@@ -1519,6 +1528,40 @@
     $('discountForm').reset();$('discountPercent').value=10;$('discountMaxUses').value=100;
     showSuccess('discountNotice','کد تخفیف ساخته شد.');loadDiscountCodes();
   });
+
+
+  async function loadRefundRequests(){
+    hideMessage('refundsError');hideMessage('refundsNotice');
+    const body=$('refundsBody');body.replaceChildren();
+    const {data:requests,error}=await db.from('refund_requests')
+      .select('id,order_id,user_id,amount,reason,status,admin_note,created_at,updated_at')
+      .order('created_at',{ascending:false}).limit(200);
+    if(error){showError('refundsError','دریافت درخواست‌ها ناموفق بود: '+error.message);return;}
+    if(!requests||!requests.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent='درخواستی ثبت نشده است.';tr.append(td);body.append(tr);return;}
+    const ids=[...new Set(requests.map(x=>x.order_id))];
+    const {data:orders}=await db.from('orders').select('id,customer_name,tracking_code').in('id',ids);
+    const orderMap=new Map((orders||[]).map(x=>[String(x.id),x]));
+    requests.forEach(item=>{
+      const tr=document.createElement('tr'),order=orderMap.get(String(item.order_id));
+      const add=(value)=>{const td=document.createElement('td');td.textContent=value==null?'—':String(value);tr.append(td);return td;};
+      add((order&&order.customer_name||'مشتری')+' · '+(order&&order.tracking_code||item.order_id));
+      add(new Intl.NumberFormat('fa-IR').format(Number(item.amount||0))+' تومان');
+      add(item.reason);
+      const statusCell=add('');
+      const sel=document.createElement('select');
+      [['requested','ثبت‌شده'],['under_review','در حال بررسی'],['approved','تأیید اولیه'],['rejected','ردشده'],['processing','در انتظار انجام درگاه']].forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;sel.append(o);});
+      sel.value=item.status==='refunded'?'processing':item.status;statusCell.append(sel);
+      const noteCell=add('');const note=document.createElement('textarea');note.rows=2;note.maxLength=1000;note.value=item.admin_note||'';note.placeholder='یادداشت مدیر';noteCell.append(note);
+      const action=add('');const save=document.createElement('button');save.textContent='ذخیره';save.addEventListener('click',async()=>{
+        save.disabled=true;
+        const {error}=await db.from('refund_requests').update({status:sel.value,admin_note:note.value.trim(),updated_at:new Date().toISOString()}).eq('id',item.id);
+        save.disabled=false;
+        if(error){showError('refundsError','ذخیره نشد: '+error.message);return;}
+        showSuccess('refundsNotice','درخواست بازپرداخت بروزرسانی شد. برای پرداخت وجه، تأیید امن درگاه لازم است.');
+        loadRefundRequests();
+      });action.append(save);
+    });
+  }
 
   async function loadBookings(){
     const {data,error}=await db.from('consultation_bookings').select('*').order('created_at',{ascending:false}).limit(100);
