@@ -899,22 +899,16 @@
         tr.appendChild(amountCell);
 
         const paymentCell = document.createElement('td');
-        const paymentSelect = document.createElement('select');
-        for (const [v,l] of [['pending','در انتظار پرداخت'],['paid','پرداخت‌شده'],['refunded','بازپرداخت‌شده']]) {
-          const o=document.createElement('option');o.value=v;o.textContent=l;paymentSelect.appendChild(o);
-        }
-        paymentSelect.value = order.payment_status || 'pending';
-        paymentSelect.addEventListener('change', async () => {
-          const payment_status=paymentSelect.value;paymentSelect.disabled=true;
-          const {error}=await db.from('orders').update({payment_status,updated_at:new Date().toISOString()}).eq('id',order.id);
-          paymentSelect.disabled=false;
-          if(error){showError('ordersError','ذخیره وضعیت پرداخت ناموفق بود: '+error.message);paymentSelect.value=order.payment_status||'pending';}
-          else {
-            order.payment_status=payment_status;updateDashboardStats();
-            showSuccess('notice','وضعیت پرداخت ذخیره شد.');
-          }
-        });
-        paymentCell.appendChild(paymentSelect);tr.appendChild(paymentCell);
+        const paymentLabel = document.createElement('span');
+        const paymentLabels = {pending:'در انتظار پرداخت',paid:'پرداخت تأییدشده',refunded:'بازپرداخت تأییدشده'};
+        paymentLabel.textContent = paymentLabels[order.payment_status] || 'وضعیت نامشخص';
+        paymentLabel.style.cssText = 'display:inline-block;padding:7px 10px;border-radius:8px;background:#f1f5f9;color:#334155;font-weight:700;white-space:nowrap';
+        paymentCell.appendChild(paymentLabel);
+        const paymentHint = document.createElement('small');
+        paymentHint.textContent = 'تغییر وضعیت فقط پس از تأیید امن تراکنش انجام می‌شود.';
+        paymentHint.style.cssText = 'display:block;max-width:190px;margin-top:6px;color:#64748b;line-height:1.7';
+        paymentCell.appendChild(paymentHint);
+        tr.appendChild(paymentCell);
 
         const assignedCell=document.createElement('td');
         const assignedInput=document.createElement('input');
