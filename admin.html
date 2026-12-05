@@ -196,6 +196,7 @@
     <a href="admin.html?page=portfolio" data-page="portfolio">نمونه‌کارها</a>
     <a href="admin.html?page=bookings" data-page="bookings">رزروها</a>
     <a href="admin.html?page=blog" data-page="blog">وبلاگ</a>
+    <a href="admin.html?page=reviews" data-page="reviews">نظرات مشتریان</a>
     <a href="admin.html?page=analytics" data-page="analytics">آمار بازدید</a>
     <a href="admin.html?page=audit" data-page="audit">تاریخچه مدیر</a>
     <a href="admin.html?page=payments" data-page="payments">پرداخت</a>
@@ -307,6 +308,14 @@
     <div class="error" id="blogError"></div><div class="success" id="blogNotice"></div>
     <div class="table-wrap"><table><thead><tr><th>عنوان</th><th>وضعیت</th><th>مدیریت</th></tr></thead><tbody id="blogBodyRows"></tbody></table></div>
   </section>
+  <section class="panel hidden" id="reviewsPanel">
+    <h2>مدیریت نظرات مشتریان</h2>
+    <p class="muted">نظرات جدید تا زمان تأیید مدیر در سایت عمومی نمایش داده نمی‌شوند.</p>
+    <div class="actions" style="margin:12px 0"><button type="button" class="secondary" id="reviewsAll">همه نظرات</button><button type="button" class="secondary" id="reviewsPending">در انتظار تأیید</button></div>
+    <div class="error" id="reviewsError"></div><div class="success" id="reviewsNotice"></div>
+    <div class="table-wrap"><table><thead><tr><th>مشتری</th><th>امتیاز</th><th>نظر</th><th>تاریخ</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="reviewsBody"></tbody></table></div>
+  </section>
+
   <section class="panel hidden" id="analyticsPanel">
     <h2>آمار بازدید سایت</h2><div class="muted">آمار از زمان فعال‌شدن این قابلیت جمع‌آوری می‌شود؛ بازدیدهای قدیمی در دسترس نیستند.</div>
     <div class="dashboard-grid">
@@ -681,6 +690,7 @@
     $('auditPanel').classList.add('hidden');
     $('paymentPanel').classList.add('hidden');
     $('refundsPanel').classList.add('hidden');
+    $('reviewsPanel').classList.add('hidden');
     $('toolsPanel').classList.add('hidden');
     $('suitePanel').classList.add('hidden');
     $('discountPanel').classList.add('hidden');
@@ -1392,14 +1402,14 @@
   const adminRoutes = {
     home: 'dashboardPanel', orders: 'ordersPanel', tickets: 'ticketsPanel', chat: 'chatPanel',
     finance: 'financePanel', customers: 'customersPanel', portfolio: 'portfolioPanel',
-    bookings: 'bookingsPanel', blog: 'blogPanel', analytics: 'analyticsPanel',
+    bookings: 'bookingsPanel', blog: 'blogPanel', reviews: 'reviewsPanel', analytics: 'analyticsPanel',
     audit: 'auditPanel', payments: 'paymentPanel', refunds: 'refundsPanel', discounts: 'discountPanel',
     tools: 'toolsPanel', suite: 'suitePanel'
   };
   const adminRouteTitles = {
     home:'داشبورد',orders:'سفارش‌ها',tickets:'تیکت‌های پشتیبانی',chat:'چت آنلاین',
     finance:'گزارش مالی',customers:'مشتریان',portfolio:'نمونه‌کارها',bookings:'رزرو مشاوره',
-    blog:'مدیریت وبلاگ',analytics:'آمار بازدید',audit:'تاریخچه مدیر',payments:'پرداخت آنلاین',
+    blog:'مدیریت وبلاگ',reviews:'نظرات مشتریان',analytics:'آمار بازدید',audit:'تاریخچه مدیر',payments:'پرداخت آنلاین',
     refunds:'درخواست‌های بازپرداخت', discounts:'کدهای تخفیف',tools:'موجودی، سئو و نقش‌ها',suite:'امکانات پیشرفته'
   };
   function showAdminRoute(route, updateUrl=true) {
@@ -1413,6 +1423,7 @@
     if(page==='portfolio') loadPortfolio();
     if(page==='bookings') loadBookings();
     if(page==='blog') loadBlogPosts();
+    if(page==='reviews') loadReviews();
     if(page==='analytics') loadAnalytics();
     if(page==='audit') loadAuditLogs();
     if(page==='refunds') loadRefundRequests();
@@ -1605,6 +1616,28 @@
     if(result.error){showError('blogError',result.error.message);return;}
     showSuccess('blogNotice','مقاله ذخیره شد.');resetBlog();loadBlogPosts();
   });
+  let reviewFilter='all';
+  async function loadReviews(){
+    hideMessage('reviewsError');hideMessage('reviewsNotice');
+    const body=$('reviewsBody');body.replaceChildren();
+    let query=db.from('reviews').select('id,customer_name,rating,comment,is_approved,created_at').order('created_at',{ascending:false}).limit(200);
+    if(reviewFilter==='pending')query=query.eq('is_approved',false);
+    const {data,error}=await query;
+    if(error){showError('reviewsError','دریافت نظرات ناموفق بود: '+error.message);return;}
+    if(!data||!data.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.className='empty';td.textContent='نظری برای نمایش وجود ندارد.';tr.append(td);body.append(tr);return;}
+    data.forEach(item=>{
+      const tr=document.createElement('tr');
+      const add=value=>{const td=document.createElement('td');td.textContent=value==null?'—':String(value);tr.append(td);return td;};
+      add(item.customer_name);add('★ '+item.rating);add(item.comment);add(new Date(item.created_at).toLocaleString('fa-IR'));add(item.is_approved?'تأییدشده':'در انتظار تأیید');
+      const actions=add('');
+      const toggle=document.createElement('button');toggle.type='button';toggle.className='secondary';toggle.textContent=item.is_approved?'برداشتن انتشار':'تأیید و انتشار';
+      toggle.addEventListener('click',async()=>{toggle.disabled=true;const {error}=await db.from('reviews').update({is_approved:!item.is_approved}).eq('id',item.id);toggle.disabled=false;if(error){showError('reviewsError','تغییر وضعیت نظر ناموفق بود: '+error.message);return;}showSuccess('reviewsNotice','وضعیت نظر بروزرسانی شد.');await loadReviews();});
+      actions.append(toggle);body.append(tr);
+    });
+  }
+  $('reviewsAll').addEventListener('click',()=>{reviewFilter='all';loadReviews();});
+  $('reviewsPending').addEventListener('click',()=>{reviewFilter='pending';loadReviews();});
+
   async function loadAnalytics(){
     const {data,error}=await db.from('page_views').select('page_path,created_at').order('created_at',{ascending:false}).limit(5000);
     if(error){showError('analyticsError',error.message);return;}
