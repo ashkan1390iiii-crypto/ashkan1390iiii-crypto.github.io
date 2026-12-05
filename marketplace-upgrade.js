@@ -181,11 +181,11 @@ function addBottomNavigationBar(){
  const mobileDock=window.matchMedia('(max-width: 680px)').matches;
  if(mobileDock){
   // Match the Digikala reference: dock anchored to the right, compact and close to the screen bottom.
-  const dockStyles={position:'fixed',left:'auto',right:'26px',top:'auto',bottom:'14px',width:'min(510px, 75vw)',height:'96px',display:'flex',alignItems:'center',justifyContent:'space-around',gap:'0',padding:'0 8px',margin:'0',boxSizing:'border-box',background:'#fff',border:'1px solid rgba(20,30,45,.07)',borderRadius:'32px',boxShadow:'0 8px 26px rgba(0,0,0,.14)',direction:'ltr',zIndex:'1040',pointerEvents:'auto',transform:'none'};
+  const dockStyles={position:'fixed',left:'auto',right:'16px',top:'auto',bottom:'16px',width:'75vw',height:'56px',display:'flex',alignItems:'center',justifyContent:'space-around',gap:'0',padding:'0 8px',margin:'0',boxSizing:'border-box',background:'#fff',border:'1px solid rgba(20,30,45,.07)',borderRadius:'28px',boxShadow:'0 8px 26px rgba(0,0,0,.14)',direction:'ltr',zIndex:'1040',pointerEvents:'auto',transform:'none'};
   Object.entries(dockStyles).forEach(([key,value])=>bar.style.setProperty(key.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),value,'important'));
   const support=document.querySelector('#chatLauncher');
   if(support){
-   const supportStyles={position:'fixed',left:'28px',right:'auto',top:'auto',bottom:'14px',width:'96px',height:'96px',borderRadius:'50%',zIndex:'1100',transform:'none'};
+   const supportStyles={position:'fixed',left:'16px',right:'auto',top:'auto',bottom:'16px',width:'56px',height:'56px',borderRadius:'50%',zIndex:'1100',transform:'none'};
    Object.entries(supportStyles).forEach(([key,value])=>support.style.setProperty(key.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),value,'important'));
   }
  }else{
