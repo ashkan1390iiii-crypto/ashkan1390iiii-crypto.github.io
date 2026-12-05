@@ -489,6 +489,7 @@
   let selectedCustomerId = null;
   let conversations = {};
   let authorizedUserId = null;
+  let adminPermissionSet = new Set();
   let dashboardCheck = false;
   let chatPollingTimer = null;
   let ordersPollingTimer = null;
@@ -673,7 +674,7 @@
 
   function showLogin() {
     if(presenceTimer){clearInterval(presenceTimer);presenceTimer=null;}
-    if(authorizedUserId) updateAdminPresence(false);
+    if(authorizedUserId && adminPermissionSet.has('chat.reply')) updateAdminPresence(false);
     stopChatPolling();
     stopOrderPolling();
     knownOrderIds=null;
@@ -701,6 +702,7 @@
     $('siteAdminNav').classList.add('hidden');
 
     authorizedUserId = null;
+    adminPermissionSet = new Set();
     selectedCustomerId = null;
     conversations = {};
     knownCustomerMessageIds = null;
@@ -720,37 +722,38 @@
 
       const userId = userData.user.id;
 
-      const { data: isAdmin, error: adminError } =
-        await db.rpc('is_chat_admin');
-
-      if (adminError || isAdmin !== true) {
+      const { data: permissions, error: permissionError } = await db.rpc('get_admin_permissions');
+      if (permissionError || !permissions || (permissions.all !== true && permissions['dashboard.view'] !== true)) {
         showLogin();
-        showError(
-          'loginError',
-          'این حساب دسترسی مدیریت ندارد. با حساب مدیر وارد شو.'
-        );
+        showError('loginError', 'این حساب مجوز ورود به پنل مدیریت را ندارد.');
         await db.auth.signOut({ scope: 'local' });
         return;
       }
-
+      adminPermissionSet = new Set(Object.keys(permissions).filter(key => permissions[key] === true));
+      if (permissions.all === true) adminPermissionSet.add('all');
       authorizedUserId = userId;
-      await updateAdminPresence(true);
-      if(presenceTimer)clearInterval(presenceTimer);
-      presenceTimer=setInterval(()=>updateAdminPresence(true),30000);
+      if (hasAdminPermission('chat.reply')) {
+        await updateAdminPresence(true);
+        if(presenceTimer)clearInterval(presenceTimer);
+        presenceTimer=setInterval(()=>updateAdminPresence(true),30000);
+      }
 
       $('loginPanel').classList.add('hidden');
       $('dashboardPanel').classList.remove('hidden');
-      $('ordersPanel').classList.remove('hidden');
-      $('ticketsPanel').classList.remove('hidden');
-      $('chatPanel').classList.remove('hidden');
       $('topActions').classList.remove('hidden');
       $('siteAdminNav').classList.remove('hidden');
+      applyAdminNavigationPermissions();
       updateSoundButton();
 
-      await Promise.all([loadOrders(), loadTickets(), loadChatInbox(), loadRefundRequests()]);
+      const initialLoads = [];
+      if (hasAdminPermission('orders.read')) initialLoads.push(loadOrders());
+      if (hasAdminPermission('tickets.read')) initialLoads.push(loadTickets());
+      if (hasAdminPermission('chat.read')) initialLoads.push(loadChatInbox());
+      if (hasAdminPermission('refunds.read')) initialLoads.push(loadRefundRequests());
+      await Promise.all(initialLoads);
       showCurrentAdminRoute();
-      startChatPolling();
-      startOrderPolling();
+      if (hasAdminPermission('chat.read')) startChatPolling();
+      if (hasAdminPermission('orders.read')) startOrderPolling();
 
     } catch (error) {
       showLogin();
@@ -1386,7 +1389,12 @@
 
   // بروزرسانی دستی
   $('refreshBtn').addEventListener('click', async () => {
-    await Promise.all([loadOrders(), loadTickets(), loadChatInbox()]);
+    const tasks=[];
+    if(hasAdminPermission('orders.read'))tasks.push(loadOrders());
+    if(hasAdminPermission('tickets.read'))tasks.push(loadTickets());
+    if(hasAdminPermission('chat.read'))tasks.push(loadChatInbox());
+    if(hasAdminPermission('refunds.read'))tasks.push(loadRefundRequests());
+    await Promise.all(tasks);
   });
 
   // خروج
@@ -1412,13 +1420,38 @@
     blog:'مدیریت وبلاگ',reviews:'نظرات مشتریان',analytics:'آمار بازدید',audit:'تاریخچه مدیر',payments:'پرداخت آنلاین',
     refunds:'درخواست‌های بازپرداخت', discounts:'کدهای تخفیف',tools:'موجودی، سئو و نقش‌ها',suite:'امکانات پیشرفته'
   };
+  function hasAdminPermission(permission) {
+    return adminPermissionSet.has('all') || adminPermissionSet.has(permission);
+  }
+  const routePermissions = {
+    home:['dashboard.view'],orders:['orders.read'],tickets:['tickets.read'],chat:['chat.read'],
+    finance:['payments.read'],customers:['customers.read'],portfolio:['portfolio.manage'],
+    bookings:['bookings.manage'],blog:['blog.manage'],reviews:['reviews.manage'],
+    analytics:['analytics.read'],audit:['audit.read'],payments:['payments.read'],
+    refunds:['refunds.read'],discounts:['discounts.manage']
+  };
+  function canOpenAdminRoute(page) {
+    if (page === 'tools') return ['inventory.manage','services.manage','seo.manage','staff.manage'].some(hasAdminPermission);
+    if (page === 'suite') return hasAdminPermission('audit.read') || hasAdminPermission('payments.read');
+    return (routePermissions[page] || []).some(hasAdminPermission);
+  }
+  function applyAdminNavigationPermissions() {
+    document.querySelectorAll('#siteAdminNav a').forEach(link => {
+      const page = link.dataset.page;
+      link.hidden = !canOpenAdminRoute(page);
+    });
+  }
   function showAdminRoute(route, updateUrl=true) {
-    const page = Object.prototype.hasOwnProperty.call(adminRoutes, route) ? route : 'home';
+    let page = Object.prototype.hasOwnProperty.call(adminRoutes, route) ? route : 'home';
+    if (!canOpenAdminRoute(page)) page = 'home';
     Object.values(adminRoutes).forEach(id => $(id).classList.add('hidden'));
     $(adminRoutes[page]).classList.remove('hidden');
     document.querySelectorAll('#siteAdminNav a').forEach(a => a.classList.toggle('active', a.dataset.page === page));
     document.title = adminRouteTitles[page] + ' | پنل مدیریت Veblixa (وبلیکسا)';
     if(updateUrl) history.pushState({page}, '', 'admin.html?page=' + encodeURIComponent(page));
+    if(page==='orders') loadOrders();
+    if(page==='tickets') loadTickets();
+    if(page==='chat') loadChatInbox();
     if(page==='customers') renderCustomers();
     if(page==='portfolio') loadPortfolio();
     if(page==='bookings') loadBookings();
