@@ -2,7 +2,7 @@ from pathlib import Path
 import re
 import xml.etree.ElementTree as ET
 
-BASE = "https://ashkan1390iiii-crypto.github.io"
+BASE = "https://veblixa.ir"
 PUBLIC_PAGES = [
     "index.html", "services.html", "portfolio.html", "pricing.html",
     "compare.html", "calculator.html", "consultation.html", "extras.html",
