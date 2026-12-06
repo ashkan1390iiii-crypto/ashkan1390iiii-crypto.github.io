@@ -48,6 +48,69 @@ async function testBuilder(viewport, label) {
     await context.close();
   }
 }
+async function testVeblixaBuilder(viewport, label) {
+  const { context, page, pageErrors } = await openPage(viewport, 'builder.html');
+  try {
+    page.on('dialog', dialog => dialog.type() === 'prompt' ? dialog.accept('صفحه آزمایشی') : dialog.accept());
+    await page.locator('#preview').waitFor();
+    check(await page.locator('html').getAttribute('dir') === 'rtl', 'Veblixa builder must be RTL');
+    await page.locator('#newProject').click();
+    await page.locator('#projectName').fill('پروژه آزمایشی وب‌ساز');
+    await page.locator('#templateChoice').selectOption('shop');
+    await page.locator('#applyTemplate').click();
+    check(await page.locator('#blockList .block').count() === 5, 'Shop template must create five sections');
+
+    const beforeDuplicate = await page.locator('#blockList .block').count();
+    await page.locator('#blockList .block').first().locator('button[aria-label="ساخت نسخه مشابه"]').click();
+    check(await page.locator('#blockList .block').count() === beforeDuplicate + 1, 'Section duplication did not work');
+
+    if (viewport.width > 600) {
+      const before = await page.locator('#blockList .block').evaluateAll(nodes => nodes.map(node => node.dataset.blockId));
+      await page.locator('#blockList .block').nth(0).dragTo(page.locator('#blockList .block').nth(1));
+      const after = await page.locator('#blockList .block').evaluateAll(nodes => nodes.map(node => node.dataset.blockId));
+      check(before.join('|') !== after.join('|'), 'Drag-and-drop section ordering did not change the order');
+    } else {
+      await page.locator('#blockList .block').first().locator('button[aria-label="انتقال به پایین"]').click();
+      check(await page.locator('#blockList .block').count() === beforeDuplicate + 1, 'Mobile section move controls are missing');
+    }
+
+    await page.locator('#addPage').click();
+    check(await page.locator('#pageSelect option').count() === 2, 'Adding a page did not create a second page');
+    await page.locator('#renamePage').click();
+    check((await page.locator('#pageSelect').inputValue()).length > 0, 'Page rename did not retain an active page');
+    await page.locator('#deletePage').click();
+    check(await page.locator('#pageSelect option').count() === 1, 'Deleting a page did not restore one page');
+
+    await page.locator('[data-add="gallery"]').click();
+    await page.locator('#editBody').fill('https://example.com/a.jpg\njavascript:alert(1)\nhttps://example.com/b.jpg');
+    check(await page.locator('#preview .gallery-grid img').count() === 2, 'Gallery must render only safe HTTPS images');
+
+    await page.locator('[data-add="form"]').click();
+    await page.locator('#editFormEmail').fill('hello@example.com');
+    check((await page.locator('#preview .builder-contact-form').getAttribute('action')).includes('mailto:hello@example.com'), 'Contact form mailto target was not applied');
+
+    await page.locator('#seoAuditBtn').click();
+    check((await page.locator('#seoAuditResult').innerText()).includes('نتیجه:'), 'SEO audit did not run');
+    await page.locator('#qaBtn').click();
+    check((await page.locator('#qaResult').innerText()).includes('نتیجه کنترل'), 'Quality audit did not run');
+
+    await page.locator('#seoBaseUrl').fill('https://example.com');
+    const sitemapDownload = page.waitForEvent('download');
+    await page.locator('#sitemapBtn').click();
+    check((await sitemapDownload).suggestedFilename() === 'sitemap.xml', 'Sitemap download did not start');
+
+    const htmlDownload = page.waitForEvent('download');
+    await page.locator('#downloadHtml').click();
+    check((await htmlDownload).suggestedFilename().endsWith('.html'), 'HTML export did not start');
+
+    const dimensions = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: window.innerWidth }));
+    check(dimensions.width <= dimensions.viewport, `Horizontal overflow in Veblixa builder at ${label}: ${JSON.stringify(dimensions)}`);
+    check(pageErrors.length === 0, `Browser errors in Veblixa builder at ${label}: ${pageErrors.join('; ')}`);
+    console.log(`PASS Veblixa builder ${label}`);
+  } finally {
+    await context.close();
+  }
+}
 async function testAssistant(viewport, label) {
   const { context, page, pageErrors } = await openPage(viewport, 'ai-assistant.html');
   try {
@@ -268,6 +331,8 @@ try {
   await testDedicatedPages({ width: 390, height: 844 }, 'mobile');
   await testAuth({ width: 1365, height: 900 }, 'desktop');
   await testAuth({ width: 390, height: 844 }, 'mobile');
+  await testVeblixaBuilder({ width: 1365, height: 900 }, 'desktop');
+  await testVeblixaBuilder({ width: 390, height: 844 }, 'mobile');
   await testBuilder({ width: 1365, height: 900 }, 'desktop');
   await testBuilder({ width: 390, height: 844 }, 'mobile');
   await testAssistant({ width: 1365, height: 900 }, 'desktop');
