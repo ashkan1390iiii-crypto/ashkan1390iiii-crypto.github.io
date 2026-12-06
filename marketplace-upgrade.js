@@ -2,12 +2,12 @@
 const $=(s,r=document)=>r.querySelector(s);
 const pageLinks=[['صفحه اصلی','index.html'],['خانه','index.html'],['سایت‌ساز آنلاین','site-builder.html'],['دستیار هوشمند','ai-assistant.html'],['خدمات','services.html'],['طراحی سایت','services.html'],['نمونه‌کارها','portfolio.html'],['تعرفه‌ها','pricing.html'],['قیمت','calculator.html'],['محاسبه قیمت','calculator.html'],['ثبت سفارش','cart.html'],['سفارش','cart.html'],['پیگیری سفارش','tracking.html'],['پیگیری','tracking.html'],['پروفایل','account.html'],['حساب کاربری','account.html'],['ورود','auth.html'],['ابزارها','tools.html'],['مقالات','articles.html'],['وبلاگ','blog.html'],['پرسش‌های متداول','faq.html'],['سوالات','faq.html'],['مقایسه','compare.html'],['مشاوره','consultation.html'],['تماس','contact.html'],['پشتیبانی','tickets.html'],['تیکت','tickets.html']];
 function addSearch(){
- const nav=$('.nav'),actions=nav&&$('.actions',nav);if(!nav||!actions||$('.market-search',nav))return;
+ const nav=$('.nav'),actions=nav&&$('.actions',nav),slot=nav&&$('.market-search-slot',nav);if(!nav||(!actions&&!slot)||$('.market-search',nav))return;
  const wrap=document.createElement('form');wrap.className='market-search';wrap.setAttribute('role','search');
  const input=document.createElement('input');input.type='search';input.placeholder='جست‌وجوی بخش‌های سایت…';input.setAttribute('aria-label','جست‌وجوی بخش‌های سایت');input.maxLength=60;
  const button=document.createElement('button');button.type='submit';button.textContent='بگرد';
  wrap.append(input,button);wrap.addEventListener('submit',e=>{e.preventDefault();const q=input.value.trim().toLocaleLowerCase('fa');if(!q)return;const found=pageLinks.find(x=>x[0].toLocaleLowerCase('fa').includes(q));if(found)location.href=found[1];else{const target=document.querySelector('main,section');if(target){target.scrollIntoView({behavior:'smooth'});input.value='';input.placeholder='بخش موردنظر پیدا نشد';}}});
- nav.insertBefore(wrap,actions);
+ if(slot)slot.append(wrap);else nav.insertBefore(wrap,actions);
 }
 
 function addHeaderAccountMenu(){
@@ -116,7 +116,7 @@ function enhancePortfolio(){
 
 function addGlobalNotificationsBell(){
  if($('.market-notifications'))return;
- const host=$('header .actions')||$('header .links')||$('.top .links')||$('.top .nav')||$('header')||$('.top')||document.body;
+ const slot=$('.market-notifications-slot');const host=slot||$('header .actions')||$('header .links')||$('.top .links')||$('.top .nav')||$('header')||$('.top')||document.body;
  if(host===document.body)document.documentElement.classList.add('market-has-floating-bell');
  const wrap=document.createElement('details');wrap.className='market-notifications';
  const trigger=document.createElement('summary');trigger.setAttribute('aria-label','باز کردن اعلان‌ها');trigger.title='اعلان‌ها';
@@ -124,7 +124,7 @@ function addGlobalNotificationsBell(){
  const panel=document.createElement('section');panel.className='market-notifications-panel';panel.setAttribute('aria-label','مرکز اعلان‌ها');
  const heading=document.createElement('div');heading.className='market-notifications-heading';heading.textContent='اعلان‌های شما';
  const list=document.createElement('div');list.className='market-notifications-list';list.textContent='برای دریافت اعلان‌ها در حال اتصال…';
- panel.append(heading,list);wrap.append(trigger,panel);host.insertBefore(wrap,host.firstChild);
+ panel.append(heading,list);wrap.append(trigger,panel);if(slot)host.append(wrap);else host.insertBefore(wrap,host.firstChild);
  let db=null,loaded=false,busy=false,currentUserId=null;
  const count=trigger.querySelector('.market-bell-count');
  async function markAsRead(id,button){
