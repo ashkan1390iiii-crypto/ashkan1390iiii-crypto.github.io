@@ -124,10 +124,21 @@ function addGlobalNotificationsBell(){
  const panel=document.createElement('section');panel.className='market-notifications-panel';panel.setAttribute('aria-label','مرکز اعلان‌ها');
  const heading=document.createElement('div');heading.className='market-notifications-heading';heading.textContent='اعلان‌های شما';
  const list=document.createElement('div');list.className='market-notifications-list';list.textContent='برای دریافت اعلان‌ها در حال اتصال…';
- panel.append(heading,list);wrap.append(trigger,panel);
- host.insertBefore(wrap,host.firstChild);
- let db=null,loaded=false,busy=false;
+ panel.append(heading,list);wrap.append(trigger,panel);host.insertBefore(wrap,host.firstChild);
+ let db=null,loaded=false,busy=false,currentUserId=null;
  const count=trigger.querySelector('.market-bell-count');
+ async function markAsRead(id,button){
+  if(!db||!currentUserId||button.disabled)return;
+  button.disabled=true;button.textContent='در حال ثبت…';
+  try{
+   const {error}=await db.from('notifications').update({is_read:true}).eq('user_id',currentUserId).eq('id',id);
+   if(error)throw error;
+   await refresh();
+  }catch(error){
+   button.disabled=false;button.textContent='تلاش دوباره';
+   button.title=error.message||'ثبت وضعیت اعلان انجام نشد.';
+  }
+ }
  async function refresh(){
   if(busy)return;busy=true;
   try{
@@ -135,8 +146,9 @@ function addGlobalNotificationsBell(){
    if(!db)db=window.supabase.createClient('https://oczpjbwwogsydzkouxtj.supabase.co','sb_publishable_MS-mpTamnXY57k8pIllgVA_rRpqAEQ0');
    const {data:auth,error:authError}=await db.auth.getUser();
    if(authError)throw authError;
-   if(!auth?.user){list.replaceChildren();const p=document.createElement('p');p.className='market-notification-empty';p.textContent='برای مشاهده اعلان‌ها وارد حساب کاربری شو.';const a=document.createElement('a');a.href='auth.html';a.textContent='ورود به حساب';list.append(p,a);count.hidden=true;loaded=true;return;}
-   const {data,error}=await db.from('notifications').select('id,title,message,is_read,created_at').eq('user_id',auth.user.id).order('created_at',{ascending:false}).limit(30);
+   if(!auth?.user){currentUserId=null;list.replaceChildren();const p=document.createElement('p');p.className='market-notification-empty';p.textContent='برای مشاهده اعلان‌ها وارد حساب کاربری شو.';const a=document.createElement('a');a.href='auth.html';a.textContent='ورود به حساب';list.append(p,a);count.hidden=true;loaded=true;return;}
+   currentUserId=auth.user.id;
+   const {data,error}=await db.from('notifications').select('id,title,message,is_read,created_at').eq('user_id',currentUserId).order('created_at',{ascending:false}).limit(30);
    if(error)throw error;
    const rows=data||[],unread=rows.filter(n=>!n.is_read).length;
    count.textContent=unread>99?'99+':String(unread);count.hidden=!unread;
@@ -147,23 +159,25 @@ function addGlobalNotificationsBell(){
     const title=document.createElement('strong');title.textContent=n.title||'اعلان جدید';
     const message=document.createElement('p');message.textContent=String(n.message||'');
     const time=document.createElement('small');time.textContent=new Date(n.created_at).toLocaleString('fa-IR');
-    item.append(title,message,time);list.append(item);
+    item.append(title,message,time);
+    if(!n.is_read){
+     const readButton=document.createElement('button');readButton.type='button';readButton.className='market-notification-read';readButton.textContent='علامت‌گذاری به‌عنوان خوانده‌شده';
+     readButton.addEventListener('click',()=>markAsRead(n.id,readButton));item.append(readButton);
+    }else{
+     const status=document.createElement('small');status.className='market-notification-read-status';status.textContent='خوانده‌شده';item.append(status);
+    }
+    list.append(item);
    });
-   if(unread){
-    const ids=rows.filter(n=>!n.is_read).map(n=>n.id);
-    const {error:readError}=await db.from('notifications').update({is_read:true}).eq('user_id',auth.user.id).in('id',ids);
-    if(!readError){count.hidden=true;rows.forEach(n=>n.is_read=true);list.querySelectorAll('.unread').forEach(n=>n.classList.remove('unread'));}
-   }
    loaded=true;
-  }catch(error){list.replaceChildren();const p=document.createElement('p');p.className='market-notification-empty';p.textContent='دریافت اعلان‌ها ممکن نشد. '+(error.message||'');list.append(p);}
-  finally{busy=false;}
+  }catch(error){
+   list.replaceChildren();const p=document.createElement('p');p.className='market-notification-empty';p.textContent='دریافت اعلان‌ها ممکن نشد. '+(error.message||'');list.append(p);
+  }finally{busy=false;}
  }
  trigger.addEventListener('click',e=>{e.preventDefault();wrap.open=!wrap.open;if(wrap.open)refresh();});
  document.addEventListener('click',e=>{if(!wrap.contains(e.target))wrap.open=false;});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&loaded)refresh();});
  if(window.supabase&&typeof window.supabase.createClient==='function')refresh();
 }
-
 function addPlanComparison(){
  const grid=$('.pricing-grid');if(!grid||$('.market-compare'))return;
  const box=document.createElement('section');box.className='market-compare';box.innerHTML='<h3>مقایسه امکانات پلن‌ها</h3><p>قیمت نهایی پس از بررسی نیازهای پروژه اعلام می‌شود؛ موارد اختصاصی در پیش‌فاکتور مشخص خواهند شد.</p><div class="table-scroll"><table><thead><tr><th>امکانات</th><th>شخصی</th><th>شرکتی</th><th>فروشگاهی</th></tr></thead><tbody><tr><td>طراحی واکنش‌گرا</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr><tr><td>صفحات معرفی</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr><tr><td>نمونه‌کار / خدمات</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr><tr><td>دسته‌بندی و صفحه محصول</td><td>—</td><td>—</td><td class="yes">✓</td></tr><tr><td>فرم درخواست</td><td class="maybe">سفارشی</td><td class="yes">✓</td><td class="yes">✓</td></tr><tr><td>اتصال درگاه پرداخت</td><td>—</td><td class="maybe">در صورت نیاز</td><td class="maybe">نیازمند قرارداد و درگاه</td></tr><tr><td>سئو پایه</td><td class="maybe">پایه</td><td class="yes">✓</td><td class="yes">✓</td></tr><tr><td>امکانات اختصاصی</td><td class="maybe">قابل سفارش</td><td class="maybe">قابل سفارش</td><td class="maybe">قابل سفارش</td></tr></tbody></table></div><p style="margin-top:12px">توجه: این جدول مقایسه سطح خدمات است، نه تعهد فنی یا قیمت قطعی. دامنه، میزبانی و سرویس‌های جانبی جداگانه بررسی می‌شوند.</p>';
@@ -174,13 +188,9 @@ function addPlanComparison(){
 function addBottomNavigationBar(){
  let bar=document.querySelector('.market-empty-bottom-bar');
  if(!bar){bar=document.createElement('nav');bar.className='market-empty-bottom-bar';document.body.append(bar);}
- bar.removeAttribute('aria-hidden');
- bar.setAttribute('role','navigation');
- bar.setAttribute('aria-label','منوی پایین سایت');
- // Mobile-only dock: desktop layout is deliberately left untouched.
+ bar.removeAttribute('aria-hidden');bar.setAttribute('role','navigation');bar.setAttribute('aria-label','منوی پایین سایت');
  const mobileDock=window.matchMedia('(max-width: 680px)').matches;
  if(mobileDock){
-  // Match the Digikala reference: dock anchored to the right, compact and close to the screen bottom.
   const dockStyles={position:'fixed',left:'auto',right:'16px',top:'auto',bottom:'16px',width:'75vw',height:'56px',display:'flex',alignItems:'center',justifyContent:'space-around',gap:'0',padding:'0 8px',margin:'0',boxSizing:'border-box',background:'#fff',border:'1px solid rgba(20,30,45,.07)',borderRadius:'28px',boxShadow:'0 8px 26px rgba(0,0,0,.14)',direction:'ltr',zIndex:'1040',pointerEvents:'auto',transform:'none'};
   Object.entries(dockStyles).forEach(([key,value])=>bar.style.setProperty(key.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),value,'important'));
   const support=document.querySelector('#chatLauncher');
@@ -188,62 +198,42 @@ function addBottomNavigationBar(){
    const supportStyles={position:'fixed',left:'16px',right:'auto',top:'auto',bottom:'16px',width:'56px',height:'56px',borderRadius:'50%',zIndex:'1100',transform:'none'};
    Object.entries(supportStyles).forEach(([key,value])=>support.style.setProperty(key.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),value,'important'));
   }
- }else{
-  bar.style.setProperty('display','none','important');
- }
+ }else{bar.style.setProperty('display','none','important');}
  bar.innerHTML=`
-  <a class="market-bottom-item is-active" href="index.html" aria-label="خانه" aria-current="page">
-   <svg viewBox="0 0 32 32" aria-hidden="true">
-    <path d="M5 15.5 16 6l11 9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M9 14.5V26h14V14.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M12 21.5 Q16 25 20 21.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-   </svg>
+  <a class="market-bottom-item" href="index.html" aria-label="خانه">
+   <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 15.5 16 6l11 9.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 14.5V26h14V14.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 21.5 Q16 25 20 21.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
   </a>
   <a class="market-bottom-item" href="account.html" aria-label="پروفایل">
-   <span class="market-bottom-dot" aria-hidden="true"></span>
-   <svg viewBox="0 0 32 32" aria-hidden="true">
-    <circle cx="16" cy="10.5" r="5" fill="none" stroke="currentColor" stroke-width="2.1"/>
-    <path d="M6.5 27c.8-5.3 4.2-8 9.5-8s8.7 2.7 9.5 8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
-   </svg>
+   <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="10.5" r="5" fill="none" stroke="currentColor" stroke-width="2.1"/><path d="M6.5 27c.8-5.3 4.2-8 9.5-8s8.7 2.7 9.5 8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
   </a>
   <button class="market-bottom-item" type="button" aria-label="گفتگو" data-bottom-action="chat">
-   <svg viewBox="0 0 32 32" aria-hidden="true">
-    <path d="M5 7.5h22v15H15l-7 5v-5H5z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/>
-    <path d="M11 15.5 Q16 20 21 15.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-   </svg>
+   <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 7.5h22v15H15l-7 5v-5H5z" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"/><path d="M11 15.5 Q16 20 21 15.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
   </button>
-  <a class="market-bottom-item" href="cart.html" aria-label="سبد خرید">
-   <span class="market-bottom-badge" aria-label="یک کالا">۱</span>
-   <svg viewBox="0 0 32 32" aria-hidden="true">
-    <path d="M3.5 6h3l3.2 15.2h14.8l3.2-11.4H8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M10 21.2h14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
-    <circle cx="12" cy="26" r="1.8" fill="none" stroke="currentColor" stroke-width="2"/>
-    <circle cx="23" cy="26" r="1.8" fill="none" stroke="currentColor" stroke-width="2"/>
-   </svg>
+  <a class="market-bottom-item" href="order.html" aria-label="ثبت سفارش">
+   <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.5 6h3l3.2 15.2h14.8l3.2-11.4H8" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 21.2h14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><circle cx="12" cy="26" r="1.8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="23" cy="26" r="1.8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
   </a>
   <button class="market-bottom-item" type="button" aria-label="منو" data-bottom-action="menu">
-   <svg viewBox="0 0 32 32" aria-hidden="true">
-    <rect x="5" y="5" width="9" height="9" rx="2.2" fill="none" stroke="currentColor" stroke-width="2.2"/>
-    <rect x="18" y="5" width="9" height="9" rx="2.2" fill="none" stroke="currentColor" stroke-width="2.2"/>
-    <rect x="5" y="18" width="9" height="9" rx="2.2" fill="none" stroke="currentColor" stroke-width="2.2"/>
-    <rect x="18" y="18" width="9" height="9" rx="2.2" fill="none" stroke="currentColor" stroke-width="2.2"/>
-   </svg>
+   <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2.2" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="18" y="5" width="9" height="9" rx="2.2" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="5" y="18" width="9" height="9" rx="2.2" fill="none" stroke="currentColor" stroke-width="2.2"/><rect x="18" y="18" width="9" height="9" rx="2.2" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
   </button>
  `;
- // Apply item styling only after the navigation elements exist.
+ const currentPath=decodeURIComponent(window.location.pathname).replace(/\/+$/,'').split('/').pop()||'index.html';
+ bar.querySelectorAll('a.market-bottom-item').forEach(link=>{
+  const target=new URL(link.getAttribute('href'),window.location.href).pathname.replace(/\/+$/,'').split('/').pop()||'index.html';
+  const active=target===currentPath;
+  link.classList.toggle('is-active',active);
+  if(active)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+ });
  if(mobileDock){
   bar.querySelectorAll('.market-bottom-item').forEach(item=>{
-   item.style.setProperty('border-radius','0','important');
-   item.style.setProperty('background','transparent','important');
-   item.style.setProperty('border','0','important');
-   item.style.setProperty('box-shadow','none','important');
-   item.style.setProperty('flex','1 1 0','important');
-   item.style.setProperty('min-width','0','important');
-   item.style.setProperty('height','56px','important');
+   item.style.setProperty('border-radius','0','important');item.style.setProperty('background','transparent','important');item.style.setProperty('border','0','important');item.style.setProperty('box-shadow','none','important');item.style.setProperty('flex','1 1 0','important');item.style.setProperty('min-width','0','important');item.style.setProperty('height','56px','important');
   });
  }
  bar.querySelector('[data-bottom-action="chat"]')?.addEventListener('click',()=>document.querySelector('#chatLauncher')?.click());
- bar.querySelector('[data-bottom-action="menu"]')?.addEventListener('click',()=>document.querySelector('#menuToggle')?.click());
+ bar.querySelector('[data-bottom-action="menu"]')?.addEventListener('click',()=>{
+  const menu=document.querySelector('#menuToggle');
+  if(menu)menu.click();
+  else document.querySelector('.market-category-bar button,.market-category-bar a')?.click();
+ });
 }
 
 document.addEventListener('DOMContentLoaded',()=>{addBottomNavigationBar();addHeaderAccountMenu();addGlobalNotificationsBell();addSearch();addCategoryBar();enhancePortfolio();addPlanComparison()});
