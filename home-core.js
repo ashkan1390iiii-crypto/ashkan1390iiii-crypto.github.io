@@ -636,7 +636,7 @@ $("reviewForm").addEventListener("submit",async e=>{
  const name=$("reviewName").value.trim();
  const rating=Number($("reviewRating").value);
  const comment=$("reviewText").value.trim();
- if(!name||!comment||rating<1||rating>5)return;
+ if(name.length<2||name.length>50||comment.length<10||comment.length>500||rating<1||rating>5){alert("نام باید ۲ تا ۵۰ نویسه و متن نظر باید ۱۰ تا ۵۰۰ نویسه باشد.");return;}
  button.disabled=true;
  button.textContent="در حال ارسال...";
  try{
