@@ -19,24 +19,23 @@ for page in PUBLIC_PAGES:
     source = path.read_text(encoding="utf-8")
     head = source.split("</head>", 1)[0]
     checks = {
-        "title": r"<title>\\s*[^<]+</title>",
-        "meta description": r'<meta\\s+name=["\\']description["\\']',
-        "canonical": r'<link\\s+rel=["\\']canonical["\\']',
-        "Open Graph title": r'<meta\\s+property=["\\']og:title["\\']',
-        "Open Graph URL": r'<meta\\s+property=["\\']og:url["\\']',
+        "title": r"""<title>\s*[^<]+</title>""",
+        "meta description": r"""<meta\s+name=["']description["']""",
+        "canonical": r"""<link\s+rel=["']canonical["']""",
+        "Open Graph title": r"""<meta\s+property=["']og:title["']""",
+        "Open Graph URL": r"""<meta\s+property=["']og:url["']""",
     }
     for label, pattern in checks.items():
         if not re.search(pattern, head, re.I):
             errors.append(f"{page}: missing {label}")
 
-    canonical = re.search(r'<link\\s+rel=["\\']canonical["\\']\\s+href=["\\']([^"\\']+)', head, re.I)
+    canonical = re.search(r"""<link\s+rel=["']canonical["']\s+href=["']([^"']+)""", head, re.I)
     expected = BASE + ("/" if page == "index.html" else "/" + page)
     if canonical and canonical.group(1).rstrip("/") != expected.rstrip("/"):
         errors.append(f"{page}: canonical should be {expected}")
 
-sitemap_path = Path("sitemap.xml")
 try:
-    root = ET.parse(sitemap_path).getroot()
+    root = ET.parse("sitemap.xml").getroot()
     ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     urls = [node.text.strip() for node in root.findall("sm:url/sm:loc", ns) if node.text]
     if len(urls) != len(set(urls)):
@@ -56,7 +55,7 @@ if not robots_path.is_file() or "Sitemap: " + BASE + "/sitemap.xml" not in robot
     errors.append("robots.txt must reference the canonical sitemap")
 
 if errors:
-    print("\\n".join("ERROR: " + item for item in errors))
+    print("\n".join("ERROR: " + item for item in errors))
     raise SystemExit(1)
 
 print(f"SEO checks passed: {len(PUBLIC_PAGES)} public pages and sitemap.xml")
