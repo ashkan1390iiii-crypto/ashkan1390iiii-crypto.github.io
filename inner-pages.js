@@ -32,11 +32,9 @@ Array.from(main.children).forEach(node=>{
 pageRoot.hidden=false;
 pageRoot.removeAttribute('aria-hidden');
 pageRoot.style.removeProperty('display');
-let introBlock=pageRoot.querySelector('[data-inner-page-intro]');
-if(!introBlock){
- introBlock=el('div','container section-head inner-page-intro');
- introBlock.setAttribute('data-inner-page-intro','');
- pageRoot.prepend(introBlock);
+const title=pageRoot.querySelector('h1');
+if(title){title.id='innerPageTitle';title.textContent=cfg.title;}
+
 }
 let title=introBlock.querySelector('h1');
 if(!title){title=el('h1','');introBlock.append(title);}
