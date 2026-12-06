@@ -91,3 +91,23 @@ jobs:
             sleep 1
           done
           BASE_URL=http://127.0.0.1:4173 node tests/browser-smoke.mjs
+      - name: Run Lighthouse performance, accessibility and SEO audits
+        env:
+          SITE_URL: https://veblixa.ir/
+        run: |
+          export CHROME_PATH="$(find "$HOME/.cache/ms-playwright" -type f -name chrome | head -n 1)"
+          test -n "$CHROME_PATH"
+          npx --yes lighthouse@12.8.2 "$SITE_URL" --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=/tmp/lighthouse-mobile.json --quiet
+          npx --yes lighthouse@12.8.2 "$SITE_URL" --chrome-flags="--headless --no-sandbox" --preset=desktop --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=/tmp/lighthouse-desktop.json --quiet
+          python3 - <<'PY'
+          import json
+          for device in ("mobile", "desktop"):
+              with open(f"/tmp/lighthouse-{device}.json", encoding="utf-8") as handle:
+                  report = json.load(handle)
+              scores = {name: round(report["categories"][name]["score"] * 100) for name in ("performance", "accessibility", "best-practices", "seo")}
+              print(f"{device.title()} Lighthouse scores: {scores}")
+              for metric in ("first-contentful-paint", "largest-contentful-paint", "cumulative-layout-shift", "total-blocking-time", "speed-index"):
+                  item = report.get("audits", {}).get(metric, {})
+                  if item.get("displayValue"):
+                      print(f"  {metric}: {item['displayValue']}")
+          PY
