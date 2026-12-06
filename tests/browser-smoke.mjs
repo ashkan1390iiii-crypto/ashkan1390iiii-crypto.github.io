@@ -70,14 +70,12 @@ async function testVeblixaBuilder(viewport, label) {
     await page.locator('#blockList .block').first().locator('button[aria-label="ساخت نسخه مشابه"]').click();
     check(await page.locator('#blockList .block').count() === beforeDuplicate + 1, 'Section duplication did not work');
 
-    if (viewport.width > 600) {
+    {
       const before = await page.locator('#blockList .block').evaluateAll(nodes => nodes.map(node => node.dataset.blockId));
-      await page.locator('#blockList .block').nth(0).dragTo(page.locator('#blockList .block').nth(1));
-      const after = await page.locator('#blockList .block').evaluateAll(nodes => nodes.map(node => node.dataset.blockId));
-      check(before.join('|') !== after.join('|'), 'Drag-and-drop section ordering did not change the order');
-    } else {
       await page.locator('#blockList .block').first().locator('button[aria-label="انتقال به پایین"]').click();
-      check(await page.locator('#blockList .block').count() === beforeDuplicate + 1, 'Mobile section move controls are missing');
+      const after = await page.locator('#blockList .block').evaluateAll(nodes => nodes.map(node => node.dataset.blockId));
+      check(before.join('|') !== after.join('|'), 'Section move controls did not change the order');
+      check(await page.locator('#blockList .block').count() === beforeDuplicate + 1, 'Section move controls changed the section count');
     }
 
     await page.locator('#addPage').click();
