@@ -55,6 +55,12 @@ async function testVeblixaBuilder(viewport, label) {
     await page.locator('#preview').waitFor();
     check(await page.locator('html').getAttribute('dir') === 'rtl', 'Veblixa builder must be RTL');
     await page.locator('#newProject').click();
+    await page.locator('[data-preview="mobile"]').click();
+    check(await page.locator('#previewFrame').evaluate(node => node.classList.contains('preview-frame-mobile')), 'Mobile preview mode did not activate');
+    await page.locator('[data-preview="tablet"]').click();
+    check(await page.locator('#previewFrame').evaluate(node => node.classList.contains('preview-frame-tablet')), 'Tablet preview mode did not activate');
+    await page.locator('[data-preview="desktop"]').click();
+    check(!(await page.locator('#previewFrame').evaluate(node => node.classList.contains('preview-frame-mobile') || node.classList.contains('preview-frame-tablet'))), 'Desktop preview mode did not reset the frame');
     await page.locator('#projectName').fill('پروژه آزمایشی وب‌ساز');
     await page.locator('#templateChoice').selectOption('shop');
     await page.locator('#applyTemplate').click();
