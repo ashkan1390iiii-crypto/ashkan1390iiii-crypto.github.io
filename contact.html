@@ -59,7 +59,7 @@ footer{padding:18px 0 30px;border-top:1px solid var(--line);color:var(--muted);f
 const $=id=>document.getElementById(id);
 $('year').textContent=new Date().getFullYear();
 const SUPABASE_URL='https://oczpjbwwogsydzkouxtj.supabase.co';
-const SUPABASE_KEY='sb_publishable_MS-mpTamnXY57k8pIllgVA_rRpQAE0';
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9jenBqYnd3b2dzeWR6a291eHRqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0MzI1NjAsImV4cCI6MjExMTAwODU2MH0.cImpmc5nZqohOidJhG7-lOizzGfVvAIz8LkCwlBbTF4';
 const form=$('contactForm'),status=$('contactStatus'),submit=$('contactSubmit');
 function showStatus(message,error=false){status.textContent=message;status.className='status'+(error?' error':'')}
 async function init(){
