@@ -39,23 +39,27 @@ for page in PUBLIC_PAGES:
 
     if not re.search(r'application/ld\+json', head, re.I):
         errors.append(f"{page}: missing structured data (JSON-LD)")
-    heading_levels = [int(level) for level in re.findall(r"<h([1-6])\\b", source, re.I)]
+    heading_levels = [int(level) for level in re.findall(r"<h([1-6])\b", source, re.I)]
     if heading_levels.count(1) != 1:
         errors.append(f"{page}: expected exactly one primary H1 heading")
     for previous, current in zip(heading_levels, heading_levels[1:]):
         if current > previous + 1:
             errors.append(f"{page}: heading hierarchy skips from H{previous} to H{current}")
 
-    images = re.findall(r"<img\\b[^>]*>", source, re.I | re.S)
+    images = re.findall(r"<img\b[^>]*>", source, re.I | re.S)
     for index, tag in enumerate(images):
-        if not re.search(r"\\balt\\s*=", tag, re.I):
+        if not re.search(r"\balt\s*=", tag, re.I):
             errors.append(f"{page}: image missing alt text")
-        if not re.search(r"""\\bdecoding=["']async["']""", tag, re.I):
+        if not re.search(r"""\bdecoding=["']async["']""", tag, re.I):
             errors.append(f"{page}: image missing asynchronous decoding")
-        if index > 0 and not re.search(r"""\\bloading=["']lazy["']""", tag, re.I):
+        if index > 0 and not re.search(r"""\bloading=["']lazy["']""", tag, re.I):
             errors.append(f"{page}: below-the-fold image missing lazy loading")
 
-    if "fonts.googleapis.com/css2?" in head and not re.search(
+    font_stylesheet = re.search(
+        r"""<link\b[^>]*href=["'][^"']*fonts\.googleapis\.com/css2\?[^"']*["'][^>]*>""",
+        head, re.I
+    )
+    if font_stylesheet and not re.search(
         r"""<link[^>]+rel=["']preload["'][^>]+as=["']style["']""", head, re.I
     ):
         errors.append(f"{page}: Google Fonts stylesheet should load non-blocking")
