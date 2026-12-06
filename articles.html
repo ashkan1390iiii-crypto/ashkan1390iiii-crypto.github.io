@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=optional" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=optional"></noscript>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script type="application/ld+json">
 {
@@ -824,7 +824,7 @@ main>section#blog{display:block!important}
 
 <section class="section" id="blog">
  <div class="container">
-<div class="container section-head inner-page-intro" data-inner-page-intro><h1 id="innerPageTitle">مقالات و آموزش‌های طراحی سایت</h1><p>راهنماهای کاربردی درباره طراحی سایت، تجربه کاربری، سئو و راه‌اندازی کسب‌وکار آنلاین.</p></div>
+<div class="section-head inner-page-intro" data-inner-page-intro><h1 id="innerPageTitle">مقالات و آموزش‌های طراحی سایت</h1><p>راهنماهای کاربردی درباره طراحی سایت، تجربه کاربری، سئو و راه‌اندازی کسب‌وکار آنلاین.</p></div>
   <div class="section-head"><span class="eyebrow">آموزش و راهنما</span><h2>وبلاگ Veblixa (وبلیکسا)</h2><p>مقاله‌های تازه درباره طراحی و مدیریت سایت.</p></div>
   <div id="publicBlogPosts" class="cards"><div class="notice-item">در حال دریافت مقاله‌ها...</div></div>
  </div>
@@ -1923,7 +1923,7 @@ let installPromptEvent=null;
 window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPromptEvent=event;let btn=document.getElementById('installAppButton');if(!btn){btn=document.createElement('button');btn.id='installAppButton';btn.className='btn';btn.textContent='نصب اپلیکیشن';btn.style.cssText='position:fixed!important;bottom:82px!important;right:18px!important;left:auto!important;top:auto!important;z-index:39!important;display:inline-flex;width:auto;max-width:calc(100vw - 36px);white-space:nowrap;box-shadow:0 8px 25px #0005';document.body.append(btn);}btn.hidden=false;btn.onclick=async()=>{if(!installPromptEvent)return;installPromptEvent.prompt();await installPromptEvent.userChoice;installPromptEvent=null;btn.remove();};});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(err=>console.warn('PWA registration failed',err)));
 </script>
-<script src="inner-pages.js?v=20261126d" defer></script>
+<script src="inner-pages.js?v=20261206f" defer></script>
 <script src="marketplace-upgrade.js?v=20261206e" defer></script>
 </body>
 </html>
