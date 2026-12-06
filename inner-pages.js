@@ -32,12 +32,19 @@ Array.from(main.children).forEach(node=>{
 pageRoot.hidden=false;
 pageRoot.removeAttribute('aria-hidden');
 pageRoot.style.removeProperty('display');
-const introBlock=el('div','container section-head inner-page-intro');
-const title=el('h1','',cfg.title);
+let introBlock=pageRoot.querySelector('[data-inner-page-intro]');
+if(!introBlock){
+ introBlock=el('div','container section-head inner-page-intro');
+ introBlock.setAttribute('data-inner-page-intro','');
+ pageRoot.prepend(introBlock);
+}
+let title=introBlock.querySelector('h1');
+if(!title){title=el('h1','');introBlock.append(title);}
 title.id='innerPageTitle';
-const intro=el('p','',cfg.intro);
-introBlock.append(title,intro);
-pageRoot.prepend(introBlock);
+title.textContent=cfg.title;
+let intro=introBlock.querySelector('p');
+if(!intro){intro=el('p','');introBlock.append(intro);}
+intro.textContent=cfg.intro;
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render,{once:true});else render();
 })();
