@@ -39,7 +39,7 @@ for page in PUBLIC_PAGES:
 
     if not re.search(r'application/ld\+json', head, re.I):
         errors.append(f"{page}: missing structured data (JSON-LD)")
-    if not re.search(r"<h1\\b", source, re.I):
+    if not re.search(r"<h1\b", source, re.I):
         errors.append(f"{page}: missing primary H1 heading")
 
     for tag in re.findall(r"<img\b[^>]*>", source, re.I | re.S):
