@@ -39,7 +39,7 @@ footer{padding:18px 0 30px;border-top:1px solid var(--line);color:var(--muted);f
 <div class="notice">Veblixa خدمات خود را به‌صورت غیرحضوری ارائه می‌کند. برای ارتباط می‌توانید از ایمیل، سامانه آنلاین پشتیبانی یا شماره تماس درج‌شده در همین صفحه استفاده کنید.</div>
 <h2>شماره تماس</h2><div class="contact-card"><strong>تلفن پشتیبانی</strong><a href="tel:+989050256180"><bdi dir="ltr">+98 905 025 6180</bdi></a><p class="muted">برای تماس درباره خدمات و سفارش‌ها.</p></div><h2>ایمیل پشتیبانی</h2><div class="contact-card"><strong>پست الکترونیکی</strong><a href="mailto:Veblixa@gmail.com">Veblixa@gmail.com</a><p class="muted">برای پرسش درباره خدمات، هماهنگی سفارش یا ارسال توضیحات می‌توانید ایمیل بفرستید.</p></div>
 <h2>ثبت درخواست از طریق سایت</h2><p>برای ثبت پیام در سامانه پشتیبانی، وارد حساب کاربری شوید. پیام شما به‌صورت تیکت ذخیره می‌شود و پاسخ‌ها از همین سامانه قابل پیگیری هستند.</p>
-<div id="loginNotice" class="notice hidden">برای ارسال فرم ابتدا وارد حساب کاربری شوید. <a id="loginLink" href="auth.html?next=contact.html">ورود / ثبت‌نام</a></div>
+<div id="loginNotice" class="notice hidden"><strong>برای ثبت درخواست، ابتدا وارد حساب کاربری شوید.</strong><p class="muted">پس از ورود موفق، دوباره به همین صفحه برمی‌گردید.</p><a id="loginLink" class="btn" href="/auth.html?next=%2Fcontact.html">ورود / ثبت‌نام در وبلیکسا</a></div>
 <form id="contactForm" class="grid" novalidate>
 <div class="field"><label for="contactName">نام و نام خانوادگی</label><input id="contactName" maxlength="100" autocomplete="name" required></div>
 <div class="field"><label for="contactPhone">شماره تماس</label><input id="contactPhone" maxlength="30" inputmode="tel" autocomplete="tel" required></div>
@@ -65,8 +65,10 @@ function showStatus(message,error=false){status.textContent=message;status.class
 async function init(){
  if(!window.supabase){showStatus('اتصال سامانه موقتاً در دسترس نیست. لطفاً از ایمیل پشتیبانی استفاده کنید.',true);submit.disabled=true;return}
  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
- const {data,error}=await db.auth.getUser();
- const user=!error?data.user:null;
+ const {data:sessionData,error:sessionError}=await db.auth.getSession();
+ let user=sessionData?.session?.user||null;
+ if(user){const verified=await db.auth.getUser();if(verified.error){user=null}else{user=verified.data.user||null}}
+ if(sessionError)console.warn('Could not read auth session:',sessionError);
  if(!user){form.classList.add('hidden');$('loginNotice').classList.remove('hidden');return}
  const meta=user.user_metadata||{};
  $('contactName').value=meta.full_name||meta.name||'';
@@ -77,7 +79,7 @@ async function init(){
   if(payload.customer_name.length<2||payload.phone.length<5||payload.subject.length<3||payload.message.length<10){showStatus('لطفاً اطلاعات را کامل و معتبر وارد کنید.',true);return}
   submit.disabled=true;showStatus('در حال ارسال درخواست...');
   try{const {error}=await db.from('support_tickets').insert(payload);if(error)throw error;form.reset();showStatus('درخواست شما با موفقیت ثبت شد. برای مشاهده پاسخ‌ها به بخش تیکت‌ها بروید.');}
-  catch(err){console.error(err);showStatus('ثبت درخواست انجام نشد. لطفاً دوباره تلاش کنید یا از ایمیل پشتیبانی استفاده کنید.',true)}
+  catch(err){console.error('Veblixa support ticket insert failed:',err);const code=String(err?.code||'');let detail='';if(code==='42501')detail='مجوز ثبت درخواست در پایگاه داده رد شد.';else if(code==='23502')detail='یکی از فیلدهای ضروری در پایگاه داده خالی است.';else if(code==='23514')detail='مقدار یکی از گزینه‌های فرم معتبر نیست.';else if(code==='23503')detail='نشست ورود معتبر نیست؛ خارج شوید و دوباره وارد شوید.';else if(/failed to fetch|network/i.test(String(err?.message||'')))detail='ارتباط اینترنت با سامانه برقرار نشد.';else detail=String(err?.message||'خطای نامشخص');showStatus('ثبت درخواست انجام نشد. '+detail+(code?' (کد '+code+')':''),true)}
   finally{submit.disabled=false}
  });
 }
