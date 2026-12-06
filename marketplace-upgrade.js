@@ -36,7 +36,7 @@ function addHeaderAccountMenu(){
  const divider=document.createElement('span');divider.className='market-account-divider';list.append(divider);
  links.forEach(([label,href,icon])=>{const link=document.createElement('a');link.href=href;link.className='market-account-link';const glyph=document.createElement('span');glyph.setAttribute('aria-hidden','true');glyph.textContent=icon;const text=document.createElement('span');text.textContent=label;link.append(glyph,text);list.append(link);});
  if(themeButton){const theme=document.createElement('button');theme.type='button';theme.className='market-account-link market-account-theme';theme.innerHTML='<span aria-hidden="true">◐</span><span>تنظیمات ظاهر سایت</span>';theme.addEventListener('click',()=>{themeButton.click();menu.open=false;});list.append(theme);}
- menu.append(summary,list);actions.insertBefore(menu,actions.firstChild);
+ menu.append(summary,list);const accountSlot=$('.market-account-slot',actions);if(accountSlot)accountSlot.append(menu);else actions.insertBefore(menu,actions.firstChild);
  if(window.supabase&&typeof window.supabase.createClient==='function'){
   try{
    const db=window.supabase.createClient('https://oczpjbwwogsydzkouxtj.supabase.co','sb_publishable_MS-mpTamnXY57k8pIllgVA_rRpqAEQ0');
