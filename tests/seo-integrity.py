@@ -8,7 +8,7 @@ LEGACY_HOST = "ashkan1390iiii-crypto.github.io"
 PUBLIC_PAGES = [
     "index.html", "services.html", "portfolio.html", "pricing.html",
     "compare.html", "calculator.html", "consultation.html", "extras.html",
-    "articles.html", "faq.html", "tools.html", "contact.html",
+    "articles.html", "faq.html", "tools.html", "about.html", "contact.html",
     "terms.html", "privacy.html",
 ]
 PRIVATE_URLS = {
