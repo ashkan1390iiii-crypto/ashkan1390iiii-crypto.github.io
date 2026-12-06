@@ -33,7 +33,7 @@ pageRoot.hidden=false;
 pageRoot.removeAttribute('aria-hidden');
 pageRoot.style.removeProperty('display');
 const title=pageRoot.querySelector('h1');
-if(title){title.id='innerPageTitle';title.textContent=cfg.title;}
+if(title){title.id='innerPageTitle';}
 
 }
 let title=introBlock.querySelector('h1');
