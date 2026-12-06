@@ -1,60 +1,88 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07111f">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=optional" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=optional"></noscript>
 <title>تماس با Veblixa (وبلیکسا) | پشتیبانی و ارتباط</title>
+<meta name="description" content="راه‌های ارتباط با Veblixa، ایمیل پشتیبانی، ثبت درخواست و پیگیری سفارش طراحی سایت.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://veblixa.ir/contact.html">
+<meta property="og:type" content="website"><meta property="og:locale" content="fa_IR"><meta property="og:site_name" content="Veblixa (وبلیکسا)"><meta property="og:title" content="تماس با Veblixa (وبلیکسا)"><meta property="og:description" content="ارتباط با پشتیبانی Veblixa و ثبت درخواست مشتریان."><meta property="og:url" content="https://veblixa.ir/contact.html"><meta property="og:image" content="https://veblixa.ir/logo.svg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=optional" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=optional"></noscript>
+<link rel="stylesheet" href="profile-menu.css"><script src="profile-menu.js" defer></script>
+<link rel="stylesheet" href="marketplace-upgrade.css?v=20261207a"><link rel="stylesheet" href="veblixa-ux.css?v=20261207a">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ContactPage","name":"تماس با Veblixa (وبلیکسا)","url":"https://veblixa.ir/contact.html","inLanguage":"fa-IR","isPartOf":{"@type":"WebSite","name":"Veblixa (وبلیکسا)","url":"https://veblixa.ir/"}}</script>
 <style>
 :root{color-scheme:dark;--bg:#07111f;--surface:#10233a;--text:#f4f8ff;--muted:#a7b8cc;--accent:#5ee7f5;--line:rgba(148,190,225,.17)}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 85% 0%,#173b594d,transparent 28rem),var(--bg);color:var(--text);font:15px/2 Vazirmatn,Tahoma,sans-serif}
-a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}.top{height:3px;background:linear-gradient(90deg,transparent,var(--accent),#38a8ff,transparent)}
-header{border-bottom:1px solid var(--line);background:#07111fe8}.nav,main,footer{width:min(900px,92%);margin:auto}.nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-weight:900;color:var(--text)}.brand small{display:block;color:var(--muted);font-size:10px;direction:ltr;letter-spacing:1px}
-main{padding:45px 0 70px}.panel{padding:clamp(20px,4vw,38px);border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:0 24px 70px #0004}
-h1{font-size:clamp(25px,5vw,38px);line-height:1.5;margin:0 0 10px}h2{font-size:19px;margin:28px 0 7px;color:var(--accent)}p,li{color:#d0dbea}.muted{color:var(--muted);font-size:13px}
-.notice{margin:20px 0;padding:14px 16px;border:1px solid #5ee7f566;border-radius:13px;background:#5ee7f512;color:#c9f8ff;font-size:13px}
-.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:25px}.btn{display:inline-block;padding:10px 17px;border-radius:11px;background:var(--accent);color:#07111f;font-weight:800}.btn.secondary{background:#17314d;color:var(--text);border:1px solid var(--line)}
-.contact-card{margin-top:12px;padding:15px 17px;border:1px solid var(--line);border-radius:13px;background:#071a2c}.contact-card strong{display:block;color:var(--text)}.contact-card a{direction:ltr;unicode-bidi:plaintext;display:inline-block;font-weight:700}
+a{color:var(--accent);text-underline-offset:3px}.top{height:3px;background:linear-gradient(90deg,transparent,var(--accent),#38a8ff,transparent)}header{border-bottom:1px solid var(--line);background:#07111fe8}
+.nav,main,footer{width:min(900px,92%);margin:auto}.nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{font-weight:900;color:var(--text);text-decoration:none}.brand small{display:block;color:var(--muted);font-size:10px;direction:ltr;letter-spacing:1px}
+main{padding:35px 0 65px}.panel{padding:clamp(20px,4vw,36px);margin:18px 0;border:1px solid var(--line);border-radius:22px;background:var(--surface);box-shadow:0 24px 70px #0004}
+h1{font-size:clamp(25px,5vw,36px);line-height:1.5;margin:0 0 10px}h2{font-size:19px;margin:25px 0 7px;color:var(--accent)}p,li{color:#d0dbea}.muted{color:var(--muted);font-size:13px}
+.notice{margin:18px 0;padding:14px 16px;border:1px solid #5ee7f566;border-radius:13px;background:#5ee7f512;color:#c9f8ff;font-size:13px}
+.contact-card{margin-top:12px;padding:15px 17px;border:1px solid var(--line);border-radius:13px;background:#071a2c}.contact-card strong{display:block}.contact-card a{direction:ltr;unicode-bidi:plaintext;display:inline-block;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{display:flex;flex-direction:column;gap:5px}.field.full{grid-column:1/-1}label{font-weight:700;font-size:13px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#071827;color:var(--text);font:inherit}textarea{min-height:130px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 17px;border:0;border-radius:11px;background:var(--accent);color:#07111f;font-weight:800;text-decoration:none;cursor:pointer}.btn.secondary{background:#17314d;color:var(--text);border:1px solid var(--line)}.btn:disabled{opacity:.55;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.status{margin-top:12px;color:#8ef0ba}.status.error{color:#ff9da8}.hidden{display:none!important}
 footer{padding:18px 0 30px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
-@media(max-width:520px){.nav{min-height:66px;flex-wrap:wrap;padding:10px 0}.nav>a:last-child{font-size:12px}main{padding-top:25px}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.nav{min-height:66px;flex-wrap:wrap;padding:10px 0}main{padding-top:22px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
-<meta name="description" content="راه‌های ارتباط با Veblixa (وبلیکسا)، ایمیل پشتیبانی، ثبت درخواست پشتیبانی و پیگیری سفارش.">
-<meta name="robots" content="index,follow">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="fa_IR">
-<meta property="og:site_name" content="Veblixa (وبلیکسا)">
-<meta property="og:title" content="تماس با Veblixa (وبلیکسا) | پشتیبانی و ارتباط">
-<meta property="og:description" content="راه‌های ارتباط با Veblixa (وبلیکسا)، ایمیل پشتیبانی، ثبت درخواست پشتیبانی و پیگیری سفارش.">
-<meta property="og:url" content="https://veblixa.ir/contact.html">
-<link rel="canonical" href="https://veblixa.ir/contact.html">
-<link rel="stylesheet" href="profile-menu.css">
-<script src="profile-menu.js" defer></script>
-<link rel="stylesheet" href="marketplace-upgrade.css?v=20261206e">
-<link rel="stylesheet" href="veblixa-ux.css?v=20261206a">
-<meta property="og:image" content="https://veblixa.ir/logo.svg">
-<meta property="og:image:alt" content="لوگوی Veblixa (وبلیکسا)">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="تماس با Veblixa (وبلیکسا) | پشتیبانی و ارتباط">
-<meta name="twitter:description" content="راه‌های ارتباط با Veblixa (وبلیکسا)، ایمیل پشتیبانی، ثبت درخواست پشتیبانی و پیگیری سفارش.">
-<meta name="twitter:image" content="https://veblixa.ir/logo.svg">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebPage","name":"تماس با Veblixa (وبلیکسا) | پشتیبانی و ارتباط","description":"راه‌های ارتباط با Veblixa (وبلیکسا)، ایمیل پشتیبانی، ثبت درخواست پشتیبانی و پیگیری سفارش.","url":"https://veblixa.ir/contact.html","inLanguage":"fa-IR","isPartOf":{"@type":"WebSite","name":"Veblixa (وبلیکسا)","url":"https://veblixa.ir/"}}
-</script>
 </head>
-<body><div class="top"></div><header><div class="nav"><span class="market-notifications-slot"></span><a class="brand" href="index.html"><img class="brand-mark" src="logo.svg?v=veblixa2" alt="نشان Veblixa" decoding="async" width="46" height="46">Veblixa (وبلیکسا)<small>WEB DESIGN • AI • AUTOMATION</small></a><a href="index.html">بازگشت به صفحه اصلی ←</a></div></header>
-<main><article class="panel"><h1>تماس با ما</h1><p class="muted">راه‌های ارتباط و پیگیری درخواست‌های Veblixa (وبلیکسا)</p>
-<div class="notice">Veblixa خدمات خود را به‌صورت غیرحضوری ارائه می‌کند. برای ارتباط با ما می‌توانید از ایمیل پشتیبانی یا سامانه تیکت استفاده کنید. در حال حاضر پشتیبانی تلفنی و مراجعه حضوری ارائه نمی‌شود.</div>
-<h2>ایمیل پشتیبانی</h2><div class="contact-card"><strong>پست الکترونیکی</strong><a href="mailto:Veblixa@gmail.com">Veblixa@gmail.com</a><p class="muted">برای پرسش درباره خدمات، هماهنگی سفارش یا ارسال توضیحات، از این نشانی استفاده کنید.</p></div>
-<h2>پشتیبانی و پیگیری سفارش</h2><p>برای ثبت درخواست طراحی سایت، ابتدا از بخش <a href="cart.html">ثبت سفارش</a> استفاده کنید. برای گفت‌وگو درباره سفارش یا پیگیری آن، وارد حساب کاربری خود شوید و از <a href="tickets.html">تیکت‌های پشتیبانی</a> یا گفت‌وگوی پشتیبانی در صفحه اصلی استفاده کنید.</p>
-<div class="actions"><a class="btn" href="mailto:Veblixa@gmail.com">ارسال ایمیل</a><a class="btn secondary" href="tickets.html">رفتن به پشتیبانی</a><a class="btn secondary" href="cart.html">ثبت سفارش</a><a class="btn secondary" href="tracking.html">پیگیری سفارش</a></div>
+<body><div class="top"></div><header><div class="nav"><a class="brand" href="index.html">Veblixa (وبلیکسا)<small>WEB DESIGN • AI • AUTOMATION</small></a><a href="index.html">بازگشت به صفحه اصلی ←</a></div></header>
+<main>
+<section class="panel"><h1>تماس با ما</h1><p class="muted">راه‌های ارتباط و پیگیری درخواست‌های Veblixa (وبلیکسا)</p>
+<div class="notice">Veblixa خدمات خود را به‌صورت غیرحضوری ارائه می‌کند. ارتباط از طریق ایمیل و سامانه آنلاین پشتیبانی انجام می‌شود؛ در حال حاضر مراجعه حضوری و پشتیبانی تلفنی عمومی ارائه نمی‌شود.</div>
+<h2>ایمیل پشتیبانی</h2><div class="contact-card"><strong>پست الکترونیکی</strong><a href="mailto:Veblixa@gmail.com">Veblixa@gmail.com</a><p class="muted">برای پرسش درباره خدمات، هماهنگی سفارش یا ارسال توضیحات می‌توانید ایمیل بفرستید.</p></div>
+<h2>ثبت درخواست از طریق سایت</h2><p>برای ثبت پیام در سامانه پشتیبانی، وارد حساب کاربری شوید. پیام شما به‌صورت تیکت ذخیره می‌شود و پاسخ‌ها از همین سامانه قابل پیگیری هستند.</p>
+<div id="loginNotice" class="notice hidden">برای ارسال فرم ابتدا وارد حساب کاربری شوید. <a id="loginLink" href="auth.html?next=contact.html">ورود / ثبت‌نام</a></div>
+<form id="contactForm" class="grid" novalidate>
+<div class="field"><label for="contactName">نام و نام خانوادگی</label><input id="contactName" maxlength="100" autocomplete="name" required></div>
+<div class="field"><label for="contactPhone">شماره تماس</label><input id="contactPhone" maxlength="30" inputmode="tel" autocomplete="tel" required></div>
+<div class="field full"><label for="contactCategory">موضوع درخواست</label><select id="contactCategory"><option value="general">سؤال عمومی</option><option value="orders">سفارش</option><option value="payments">پرداخت</option><option value="technical">مشکل فنی</option><option value="account">حساب کاربری</option><option value="other">سایر</option></select></div>
+<div class="field full"><label for="contactSubject">عنوان پیام</label><input id="contactSubject" maxlength="80" required></div>
+<div class="field full"><label for="contactMessage">متن پیام</label><textarea id="contactMessage" maxlength="1000" minlength="10" required></textarea></div>
+<div class="field full"><button class="btn" id="contactSubmit" type="submit">ارسال درخواست پشتیبانی</button><div id="contactStatus" class="status" role="status" aria-live="polite"></div></div>
+</form>
+<div class="actions"><a class="btn secondary" href="tickets.html">مشاهده تیکت‌های پشتیبانی</a><a class="btn secondary" href="cart.html">ثبت سفارش</a><a class="btn secondary" href="tracking.html">پیگیری سفارش</a></div>
 <h2>ساعات پاسخ‌گویی</h2><p>درخواست‌های ایمیلی و تیکت‌ها بررسی می‌شوند. زمان پاسخ‌گویی با توجه به حجم درخواست‌ها متفاوت است؛ ثبت درخواست به معنی پاسخ فوری یا پذیرش قطعی سفارش نیست.</p>
-<h2>اطلاعات قانونی کسب‌وکار</h2><p>اطلاعات هویتی متقاضی حقیقی و هرگونه نشانی یا مشخصات دیگری که سامانه اینماد برای احراز هویت مطالبه کند، باید توسط متقاضی و مطابق مدارک واقعی در سامانه رسمی ثبت شود. از درج اطلاعات حدسی یا نادرست در این صفحه خودداری می‌کنیم. در صورت نیاز به نمایش اطلاعات حقوقی عمومی در وب‌سایت، آن بخش پس از تأیید متقاضی تکمیل خواهد شد.</p></article></main>
-<footer>© <span id="year"></span> Veblixa (وبلیکسا) — <a href="contact.html">تماس با ما</a> · <a href="terms.html">قوانین</a> · <a href="privacy.html">حریم خصوصی</a></footer>
-<script>document.getElementById('year').textContent=new Date().getFullYear()</script>
-<script src="marketplace-upgrade.js?v=20261206e" defer></script>
+<h2>اطلاعات قانونی کسب‌وکار</h2><p>اطلاعات هویتی و نشانی قانونی متقاضی برای احراز هویت باید مطابق مدارک واقعی در سامانه رسمی ثبت شود. برای حفظ حریم خصوصی، نشانی منزل و شماره شخصی در این صفحه عمومی نشده‌اند. اطلاعات عمومی کسب‌وکار فقط پس از احراز و تأیید متقاضی منتشر می‌شود.</p>
+</section>
+</main>
+<footer>© <span id="year"></span> Veblixa (وبلیکسا) — <a href="about.html">درباره ما</a> · <a href="contact.html">تماس با ما</a> · <a href="terms.html">قوانین</a> · <a href="privacy.html">حریم خصوصی</a></footer>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+$('year').textContent=new Date().getFullYear();
+const SUPABASE_URL='https://oczpjbwwogsydzkouxtj.supabase.co';
+const SUPABASE_KEY='sb_publishable_MS-mpTamnXY57k8pIllgVA_rRpQAE0';
+const form=$('contactForm'),status=$('contactStatus'),submit=$('contactSubmit');
+function showStatus(message,error=false){status.textContent=message;status.className='status'+(error?' error':'')}
+async function init(){
+ if(!window.supabase){showStatus('اتصال سامانه موقتاً در دسترس نیست. لطفاً از ایمیل پشتیبانی استفاده کنید.',true);submit.disabled=true;return}
+ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ const {data,error}=await db.auth.getUser();
+ const user=!error?data.user:null;
+ if(!user){form.classList.add('hidden');$('loginNotice').classList.remove('hidden');return}
+ const meta=user.user_metadata||{};
+ $('contactName').value=meta.full_name||meta.name||'';
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(!form.reportValidity())return;
+  const payload={user_id:user.id,customer_name:$('contactName').value.trim(),phone:$('contactPhone').value.trim(),subject:$('contactSubject').value.trim(),message:$('contactMessage').value.trim(),category:$('contactCategory').value,escalation_requested:false};
+  if(payload.customer_name.length<2||payload.phone.length<5||payload.subject.length<3||payload.message.length<10){showStatus('لطفاً اطلاعات را کامل و معتبر وارد کنید.',true);return}
+  submit.disabled=true;showStatus('در حال ارسال درخواست...');
+  try{const {error}=await db.from('support_tickets').insert(payload);if(error)throw error;form.reset();showStatus('درخواست شما با موفقیت ثبت شد. برای مشاهده پاسخ‌ها به بخش تیکت‌ها بروید.');}
+  catch(err){console.error(err);showStatus('ثبت درخواست انجام نشد. لطفاً دوباره تلاش کنید یا از ایمیل پشتیبانی استفاده کنید.',true)}
+  finally{submit.disabled=false}
+ });
+}
+init().catch(error=>{console.error(error);showStatus('اتصال به سامانه پشتیبانی برقرار نشد. لطفاً از ایمیل پشتیبانی استفاده کنید.',true);submit.disabled=true});
+})();
+</script>
+<script src="marketplace-upgrade.js?v=20261207a" defer></script>
 </body></html>
