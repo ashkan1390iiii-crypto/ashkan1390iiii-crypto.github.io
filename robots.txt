@@ -1,8 +1,25 @@
 User-agent: *
 Allow: /
+
+# Private account, administration and transactional workspaces
 Disallow: /admin
+Disallow: /admin.html
+Disallow: /admin-suite.html
+Disallow: /admin-tools.html
 Disallow: /account.html
 Disallow: /auth.html
 Disallow: /tickets.html
+Disallow: /order.html
+Disallow: /order-details.html
+Disallow: /cart.html
+Disallow: /payment.html
+Disallow: /payment-return.html
+Disallow: /invoice.html
+Disallow: /refund-request.html
+Disallow: /tracking.html
+Disallow: /builder.html
+Disallow: /site-builder.html
+Disallow: /preview.html
+Disallow: /offline.html
 
 Sitemap: https://ashkan1390iiii-crypto.github.io/sitemap.xml
