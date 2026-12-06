@@ -24,6 +24,9 @@ for page in PUBLIC_PAGES:
         "canonical": r"""<link\s+rel=["']canonical["']""",
         "Open Graph title": r"""<meta\s+property=["']og:title["']""",
         "Open Graph URL": r"""<meta\s+property=["']og:url["']""",
+        "Open Graph image": r"""<meta\s+property=["']og:image["']""",
+        "Twitter card": r"""<meta\s+name=["']twitter:card["']""",
+        "Twitter image": r"""<meta\s+name=["']twitter:image["']""",
     }
     for label, pattern in checks.items():
         if not re.search(pattern, head, re.I):
@@ -33,6 +36,13 @@ for page in PUBLIC_PAGES:
     expected = BASE + ("/" if page == "index.html" else "/" + page)
     if canonical and canonical.group(1).rstrip("/") != expected.rstrip("/"):
         errors.append(f"{page}: canonical should be {expected}")
+
+    if not re.search(r'application/ld\+json', head, re.I):
+        errors.append(f"{page}: missing structured data (JSON-LD)")
+
+    for tag in re.findall(r"<img\b[^>]*>", source, re.I | re.S):
+        if not re.search(r"\balt\s*=", tag, re.I):
+            errors.append(f"{page}: image missing alt text")
 
 try:
     root = ET.parse("sitemap.xml").getroot()
@@ -58,4 +68,4 @@ if errors:
     print("\n".join("ERROR: " + item for item in errors))
     raise SystemExit(1)
 
-print(f"SEO checks passed: {len(PUBLIC_PAGES)} public pages and sitemap.xml")
+print(f"SEO checks passed: {len(PUBLIC_PAGES)} public pages, social metadata, JSON-LD, image alt text and sitemap.xml")
