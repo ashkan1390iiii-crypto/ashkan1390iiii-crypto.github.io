@@ -360,7 +360,7 @@ async function publishCurrentProject(){
   say('publishStatus','اتصال برقرار است؛ در حال انتشار '+files.length+' صفحه...');
   const result=await callGithubPublisher('publish',files);
   const slug=transliterateSlug(current.name)+'-'+String(current.id).replace(/-/g,'').slice(0,8);
-  const siteUrl='https://ashkan1390iiii-crypto.github.io/published/'+slug+'/';
+  const siteUrl='https://ashkan1390iiii-crypto.github.io/published/'+slug+'/index.html';
   say('publishStatus','انتشار موفق بود؛ '+result.files.length+' فایل در پوشه مستقل ثبت شد.');
   const link=document.createElement('a');link.href=siteUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent='مشاهده سایت منتشرشده';
   $('publishStatus').append(document.createTextNode(' '),link);
