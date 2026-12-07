@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111f"><title>اتصال تلگرام به حساب | Veblixa</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#07111f;--panel:#10233a;--line:rgba(148,190,225,.2);--text:#f4f8ff;--muted:#a7b8cc;--accent:#5ee7f5;--good:#63e6a6;--bad:#ff8795}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#173653 0,var(--bg) 50%);color:var(--text);font-family:Vazirmatn,Tahoma,sans-serif}
+.wrap{width:min(680px,92%);margin:30px auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+a,.btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 15px;border:1px solid transparent;border-radius:11px;background:var(--accent);color:#07111f;text-decoration:none;font:inherit;font-weight:800;cursor:pointer}
+.ghost{background:transparent;color:var(--text);border-color:var(--line)}
+.card{background:rgba(16,35,58,.95);border:1px solid var(--line);border-radius:18px;padding:22px;margin:14px 0}
+h1{font-size:23px;margin:0 0 8px}h2{font-size:17px;margin:0 0 10px}.muted{color:var(--muted);font-size:13px;line-height:2}
+.steps{padding-right:22px;line-height:2.1;font-size:14px}.code{direction:ltr;text-align:center;font-size:30px;letter-spacing:5px;font-weight:900;color:var(--accent);background:#071827;border:1px dashed var(--accent);border-radius:13px;padding:18px;margin:14px 0;user-select:all}
+.status{font-size:13px;color:var(--good);white-space:pre-wrap;margin-top:12px}.status.error{color:var(--bad)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}button:disabled{opacity:.55;cursor:wait}
+.hidden{display:none!important}
+</style>
+</head>
+<body><main class="wrap">
+<div class="top"><strong>🔗 اتصال تلگرام به Veblixa</strong><a class="ghost" href="account.html">بازگشت به پروفایل</a></div>
+<section class="card">
+<h1>اتصال امن حساب تلگرام</h1>
+<p class="muted">با این اتصال می‌توانی در مراحل بعد سفارش‌ها و تیکت‌های حساب Veblixa را از داخل تلگرام پیگیری کنی. کد فقط یک‌بار قابل استفاده است و پس از ۱۰ دقیقه منقضی می‌شود.</p>
+<ol class="steps"><li>روی «ساخت کد اتصال» بزن.</li><li>ربات <strong>@Veblixabot</strong> را باز کن.</li><li>از منوی ربات گزینه «اتصال حساب سایت» را بزن و کد را ارسال کن.</li></ol>
+<div id="codeArea" class="hidden"><div class="code" id="linkCode"></div><div class="muted" id="expiryText">این کد تا ۱۰ دقیقه معتبر است.</div></div>
+<div class="actions"><button class="btn" id="generateBtn" type="button">ساخت کد اتصال</button><button class="btn ghost hidden" id="copyBtn" type="button">کپی کد</button><a class="ghost hidden" id="botLink" href="https://t.me/Veblixabot" target="_blank" rel="noopener">باز کردن ربات تلگرام</a></div>
+<div id="status" class="status" role="status" aria-live="polite"></div>
+</section>
+<section class="card"><h2>حریم خصوصی</h2><p class="muted">کد اتصال را فقط داخل ربات رسمی @Veblixabot وارد کن. آن را برای دیگران نفرست. هیچ رمز عبور یا کد ورود سایت را در تلگرام ارسال نکن.</p></section>
+</main>
+<script>
+(()=>{'use strict';
+const SUPABASE_URL='https://oczpjbwwogsydzkouxtj.supabase.co';
+const SUPABASE_KEY='sb_publishable_MS-mpTamnXY57k8pIllgVA_rRpqAE0';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+function show(message,error=false){$('status').textContent=message;$('status').className='status'+(error?' error':'')}
+async function init(){const {data,error}=await db.auth.getUser();if(error||!data.user){location.href='auth.html?next=telegram-connect.html';return;}}
+$('generateBtn').addEventListener('click',async()=>{const btn=$('generateBtn');btn.disabled=true;show('در حال ساخت کد امن...');$('codeArea').classList.add('hidden');$('copyBtn').classList.add('hidden');$('botLink').classList.add('hidden');
+try{const {data,error}=await db.functions.invoke('telegram-bridge',{body:{action:'create_code'}});if(error)throw error;if(!data?.code)throw new Error('کد دریافت نشد. دوباره تلاش کن.');$('linkCode').textContent=data.code;$('codeArea').classList.remove('hidden');$('copyBtn').classList.remove('hidden');$('botLink').classList.remove('hidden');show('کد ساخته شد. اکنون آن را در ربات رسمی وارد کن.')}catch(e){show(e.message||'ساخت کد انجام نشد. دوباره وارد حساب شو و تلاش کن.',true)}finally{btn.disabled=false}});
+$('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('linkCode').textContent);show('کد کپی شد.')}catch(_){show('کد را با لمس طولانی انتخاب و کپی کن.')}});
+init();
+})();
+</script></body></html>
