@@ -300,6 +300,32 @@ footer{margin-top:40px;padding:40px 0 18px;border-top:1px solid var(--line)}
  color:#07111f;background:var(--accent);font-size:11px;font-weight:900;
 }
 
+
+/* چهار پلن اختصاصی با چیدمان مرجع */
+.reference-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;max-width:1060px;margin:0 auto}
+.reference-plan{--plan:#6b2acb;position:relative;display:flex;flex-direction:column;gap:15px;min-width:0;padding:28px 25px 24px;border:2px solid var(--plan);border-radius:28px;background:#fff;color:#202633;box-shadow:0 16px 38px rgba(20,25,40,.07);overflow:visible}
+.reference-plan.plan-basic{--plan:#7136ce;background:linear-gradient(160deg,#fbf8ff,#fff 62%)}
+.reference-plan.plan-pro{--plan:#278763;background:linear-gradient(160deg,#f5fff9,#fff 62%)}
+.reference-plan.plan-vip{--plan:#c7a13c;background:linear-gradient(160deg,#fffdf5,#fff 62%)}
+.reference-plan.plan-elite{--plan:#252525;background:linear-gradient(160deg,#fafafa,#fff 62%)}
+.reference-plan-head h3{margin:0;color:var(--plan);font-size:23px;font-weight:900}
+.reference-plan-head p{margin:2px 0 0;color:#84909c;font-size:13px}
+.reference-kicker{display:block;color:#8a95a2;font-size:11px;font-weight:700}
+.reference-price{display:flex;align-items:baseline;flex-wrap:wrap;gap:7px;margin:13px 0 3px;color:#374151}
+.reference-price del{color:#aab1bb;font-size:13px;font-weight:700}
+.reference-price strong{color:#172033;font-size:46px;line-height:1;font-weight:900}
+.reference-price span{font-size:14px;font-weight:800}
+.reference-price small{flex-basis:100%;color:#9aa3ad;font-size:11px}
+.reference-plan ul{list-style:none;padding:0;margin:0;display:grid;gap:0;color:#293342;font-size:13px}
+.reference-plan li{position:relative;padding:11px 29px 11px 0;border-bottom:1px dashed #e8ebef}
+.reference-plan li:last-child{border-bottom:0}
+.reference-plan li:before{content:'✓';position:absolute;right:0;top:10px;width:21px;height:21px;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--plan) 12%,white);color:var(--plan);font-weight:900}
+.reference-includes{color:#24668a;font-size:12px;font-weight:900;padding:4px 0 0}
+.reference-order{display:flex;align-items:center;justify-content:center;min-height:58px;margin-top:auto;border:2px solid var(--plan);border-radius:18px;color:var(--plan);background:rgba(255,255,255,.82);font-weight:900;transition:background .2s,color .2s,transform .2s}
+.reference-order:hover{background:var(--plan);color:#fff;transform:translateY(-2px)}
+.reference-popular{position:absolute;top:-17px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:6px 19px;border-radius:30px;background:#278763;color:#fff;font-size:12px;font-weight:900;box-shadow:0 8px 18px rgba(39,135,99,.2)}
+@media(max-width:680px){.reference-plans{grid-template-columns:1fr;gap:25px;max-width:520px}.reference-plan{padding:26px 21px 22px;border-radius:25px}.reference-plan-head h3{font-size:21px}.reference-price strong{font-size:42px}}
+
 /* بخش تعرفه‌ها */
 .pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .price-card{position:relative;display:flex;flex-direction:column;gap:12px}
@@ -854,10 +880,35 @@ main>section#pricing{display:block!important}
    <h2>خدمات وبلیکسا با قیمت شروع شفاف</h2>
    <p>قیمت‌ها به تومان و برای امکانات پایه هستند؛ پس از بررسی جزئیات پروژه، مبلغ نهایی در پنل سفارش تأیید می‌شود.</p>
   </div>
-  <div class="pricing-grid">
-   <article class="card price-card reveal"><span class="price-type">شروع ساده</span><h3>سایت شخصی</h3><div class="price-value">۴٬۹۰۰٬۰۰۰ تومان<small>قیمت پایه طراحی</small></div><p>برای معرفی فرد، مهارت‌ها و نمونه‌کارها.</p><ul><li>تا ۴ صفحه اصلی</li><li>معرفی و مهارت‌ها</li><li>نمونه‌کار و راه ارتباطی</li><li>نمایش واکنش‌گرا</li></ul><a class="btn ghost" href="cart.html?plan=personal">افزودن به سبد خرید ←</a></article>
-   <article class="card price-card featured reveal"><span class="price-badge">پلن پیشنهادی</span><span class="price-type">معرفی کسب‌وکار</span><h3>سایت شرکتی</h3><div class="price-value">۸٬۹۰۰٬۰۰۰ تومان<small>قیمت پایه طراحی</small></div><p>برای معرفی حرفه‌ای برند و خدمات مجموعه.</p><ul><li>تا ۶ صفحه اصلی</li><li>معرفی خدمات و نمونه‌کار</li><li>فرم ثبت درخواست</li><li>ساختار پایه سئو</li></ul><a class="btn" href="cart.html?plan=company">افزودن به سبد خرید ←</a></article>
-   <article class="card price-card reveal"><span class="price-type">فروش آنلاین</span><h3>فروشگاه اینترنتی</h3><div class="price-value">۱۴٬۹۰۰٬۰۰۰ تومان<small>قیمت پایه طراحی</small></div><p>برای نمایش و فروش محصولات در فضای آنلاین.</p><ul><li>صفحه فروشگاه و محصول</li><li>دسته‌بندی محصولات</li><li>سبد خرید و ثبت سفارش</li><li>پنل مدیریت پایه</li></ul><a class="btn ghost" href="cart.html?plan=shop">افزودن به سبد خرید ←</a></article>
+  <div class="reference-plans">
+   <article class="reference-plan plan-basic">
+    <div class="reference-plan-head"><span class="reference-kicker">شروع اقتصادی سایت اختصاصی</span><h3>طراحی سایت پایه</h3><p>شروع اقتصادی سایت اختصاصی</p></div>
+    <div class="reference-price"><del>۷۵ میلیون</del><strong>۶۵</strong><span>میلیون تومان</span><small>شروع قیمت پروژه</small></div>
+    <ul><li>۱ صفحه اختصاصی + صفحه تماس</li><li>طراحی اختصاصی (بدون قالب آماده)</li><li>تحویل ۷ روز کاری</li><li>پشتیبانی رایگان ۳ ماهه</li></ul>
+    <a class="reference-order" href="cart.html?plan=website-basic">دریافت مشاوره و سفارش</a>
+   </article>
+   <article class="reference-plan plan-pro">
+    <span class="reference-popular">پیشنهاد Veblixa</span>
+    <div class="reference-plan-head"><span class="reference-kicker">انتخاب پرطرفدار کسب‌وکارها</span><h3>طراحی سایت حرفه‌ای</h3><p>برای کسب‌وکارهای در حال رشد</p></div>
+    <div class="reference-price"><del>۱۵۵ میلیون</del><strong>۱۴۰</strong><span>میلیون تومان</span><small>شروع قیمت پروژه</small></div>
+    <div class="reference-includes">تمام امکانات پلن پایه</div>
+    <ul><li>طراحی و کدنویسی اختصاصی + ۵ صفحه</li><li>اسلاید هوم + سئوی پایه</li><li>میزبانی ۵ گیگابایت</li><li>پشتیبانی رایگان ۶ ماهه</li></ul>
+    <a class="reference-order" href="cart.html?plan=website-pro">دریافت مشاوره و سفارش</a>
+   </article>
+   <article class="reference-plan plan-vip">
+    <div class="reference-plan-head"><span class="reference-kicker">امکانات پیشرفته و اختصاصی</span><h3>طراحی سایت VIP</h3><p>سایت اختصاصی کاملاً سفارشی</p></div>
+    <div class="reference-price"><del>۲۴۲ میلیون</del><strong>۲۲۰</strong><span>میلیون تومان</span><small>شروع قیمت پروژه</small></div>
+    <div class="reference-includes">تمام امکانات پلن حرفه‌ای</div>
+    <ul><li>طراحی کاملاً اختصاصی + ۱۰ صفحه</li><li>افزونه سفارشی + زبان دوم + بلاگ</li><li>میزبانی ۱۰ گیگابایت</li><li>پشتیبانی رایگان ۹ ماهه</li></ul>
+    <a class="reference-order" href="cart.html?plan=website-vip">دریافت مشاوره و سفارش</a>
+   </article>
+   <article class="reference-plan plan-elite">
+    <div class="reference-plan-head"><span class="reference-kicker">بالاترین سطح طراحی و کدنویسی</span><h3>طراحی سایت ELITE</h3><p>برای سامانه‌ها و پروژه‌های ویژه</p></div>
+    <div class="reference-price"><del>۳۵۵ میلیون</del><strong>۳۳۰</strong><span>میلیون تومان</span><small>شروع قیمت پروژه</small></div>
+    <div class="reference-includes">تمام امکانات پلن VIP</div>
+    <ul><li>سامانه/پنل اختصاصی + ۱۵ صفحه</li><li>کدنویسی سفارشی + کش اختصاصی</li><li>هاست حرفه‌ای / سرور اختصاصی</li><li>پشتیبانی رایگان ۱۲ ماهه</li></ul>
+    <a class="reference-order" href="cart.html?plan=website-elite">دریافت مشاوره و سفارش</a>
+   </article>
   </div>
   <div class="section-head reveal" style="margin-top:38px"><span class="eyebrow">خدمات تکمیلی</span><h2 style="font-size:1.6rem">امکانات قابل افزودن</h2><p>این خدمات را می‌توانی جداگانه به سبد خرید اضافه کنی.</p></div>
   <div class="pricing-grid">
