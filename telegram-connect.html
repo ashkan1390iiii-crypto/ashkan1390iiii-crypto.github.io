@@ -14,7 +14,7 @@ a,.btn{display:inline-flex;align-items:center;justify-content:center;padding:11p
 .card{background:rgba(16,35,58,.95);border:1px solid var(--line);border-radius:18px;padding:22px;margin:14px 0}
 h1{font-size:23px;margin:0 0 8px}h2{font-size:17px;margin:0 0 10px}.muted{color:var(--muted);font-size:13px;line-height:2}
 .steps{padding-right:22px;line-height:2.1;font-size:14px}.code{direction:ltr;text-align:center;font-size:30px;letter-spacing:5px;font-weight:900;color:var(--accent);background:#071827;border:1px dashed var(--accent);border-radius:13px;padding:18px;margin:14px 0;user-select:all}
-.status{font-size:13px;color:var(--good);white-space:pre-wrap;margin-top:12px}.status.error{color:var(--bad)}
+.status{font-size:13px;color:var(--good);white-space:pre-wrap;margin-top:12px;line-height:1.9}.status.error{color:var(--bad)}
 .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}button:disabled{opacity:.55;cursor:wait}
 .hidden{display:none!important}
 </style>
@@ -25,7 +25,7 @@ h1{font-size:23px;margin:0 0 8px}h2{font-size:17px;margin:0 0 10px}.muted{color:
 <h1>اتصال امن حساب تلگرام</h1>
 <p class="muted">با این اتصال می‌توانی در مراحل بعد سفارش‌ها و تیکت‌های حساب Veblixa را از داخل تلگرام پیگیری کنی. کد فقط یک‌بار قابل استفاده است و پس از ۱۰ دقیقه منقضی می‌شود.</p>
 <ol class="steps"><li>روی «ساخت کد اتصال» بزن.</li><li>ربات <strong>@Veblixabot</strong> را باز کن.</li><li>از منوی ربات گزینه «اتصال حساب سایت» را بزن و کد را ارسال کن.</li></ol>
-<div id="codeArea" class="hidden"><div class="code" id="linkCode"></div><div class="muted" id="expiryText">این کد تا ۱۰ دقیقه معتبر است.</div></div>
+<div id="codeArea" class="hidden"><div class="code" id="linkCode"></div><div class="muted">این کد تا ۱۰ دقیقه معتبر است.</div></div>
 <div class="actions"><button class="btn" id="generateBtn" type="button">ساخت کد اتصال</button><button class="btn ghost hidden" id="copyBtn" type="button">کپی کد</button><a class="ghost hidden" id="botLink" href="https://t.me/Veblixabot" target="_blank" rel="noopener">باز کردن ربات تلگرام</a></div>
 <div id="status" class="status" role="status" aria-live="polite"></div>
 </section>
@@ -34,14 +34,34 @@ h1{font-size:23px;margin:0 0 8px}h2{font-size:17px;margin:0 0 10px}.muted{color:
 <script>
 (()=>{'use strict';
 const SUPABASE_URL='https://oczpjbwwogsydzkouxtj.supabase.co';
-const SUPABASE_KEY='sb_publishable_MS-mpTamnXY57k8pIllgVA_rRpqAE0';
+// Legacy anon key is intentionally public and is used here for Edge Function gateway compatibility.
+const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9jenBqYnd3b2dzeWR6a291eHRqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0MzI1NjAsImV4cCI6MjExMTAwODU2MH0.cImpmc5nZqohOidJhG7-lOizzGfVvAIz8LkCwlBbTF4';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 function show(message,error=false){$('status').textContent=message;$('status').className='status'+(error?' error':'')}
-async function init(){const {data,error}=await db.auth.getUser();if(error||!data.user){location.href='auth.html?next=telegram-connect.html';return;}}
-$('generateBtn').addEventListener('click',async()=>{const btn=$('generateBtn');btn.disabled=true;show('در حال ساخت کد امن...');$('codeArea').classList.add('hidden');$('copyBtn').classList.add('hidden');$('botLink').classList.add('hidden');
-try{const {data,error}=await db.functions.invoke('telegram-bridge',{body:{action:'create_code'}});if(error)throw error;if(!data?.code)throw new Error('کد دریافت نشد. دوباره تلاش کن.');$('linkCode').textContent=data.code;$('codeArea').classList.remove('hidden');$('copyBtn').classList.remove('hidden');$('botLink').classList.remove('hidden');show('کد ساخته شد. اکنون آن را در ربات رسمی وارد کن.')}catch(e){show(e.message||'ساخت کد انجام نشد. دوباره وارد حساب شو و تلاش کن.',true)}finally{btn.disabled=false}});
-$('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('linkCode').textContent);show('کد کپی شد.')}catch(_){show('کد را با لمس طولانی انتخاب و کپی کن.')}});
+async function init(){
+ try{
+  const {data,error}=await db.auth.getUser();
+  if(error||!data.user){location.href='auth.html?next=telegram-connect.html';return false;}
+  return true;
+ }catch(_){show('ارتباط با سرویس حساب برقرار نشد. اینترنت را بررسی و صفحه را دوباره بارگذاری کن.',true);return false;}
+}
+$('generateBtn').addEventListener('click',async()=>{
+ const btn=$('generateBtn');btn.disabled=true;show('در حال ساخت کد امن...');$('codeArea').classList.add('hidden');$('copyBtn').classList.add('hidden');$('botLink').classList.add('hidden');
+ try{
+  const {data,error}=await db.functions.invoke('telegram-bridge',{body:{action:'create_code'}});
+  if(error)throw error;
+  if(!data?.code)throw new Error(data?.message||data?.error||'کد دریافت نشد. دوباره تلاش کن.');
+  $('linkCode').textContent=data.code;$('codeArea').classList.remove('hidden');$('copyBtn').classList.remove('hidden');$('botLink').classList.remove('hidden');show('کد ساخته شد. اکنون آن را در ربات رسمی وارد کن.');
+ }catch(e){
+  const msg=e?.context?.error||e?.message||'ساخت کد انجام نشد. دوباره وارد حساب شو و تلاش کن.';
+  show(msg==='Invalid API key'?'ارتباط با سرویس اتصال برقرار نشد. صفحه را تازه‌سازی کن و دوباره تلاش کن.':msg,true);
+ }finally{btn.disabled=false}
+});
+$('copyBtn').addEventListener('click',async()=>{
+ try{await navigator.clipboard.writeText($('linkCode').textContent);show('کد کپی شد.')}
+ catch(_){show('کد را با لمس طولانی انتخاب و کپی کن.')}
+});
 init();
 })();
 </script></body></html>
