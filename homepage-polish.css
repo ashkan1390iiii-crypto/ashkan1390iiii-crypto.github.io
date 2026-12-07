@@ -1,0 +1,78 @@
+/* Veblixa homepage control system — scoped to the home page */
+body.home-page{
+  --home-control-radius:14px;
+  --home-control-shadow:0 8px 22px rgba(27,139,207,.16);
+}
+body.home-page .btn{
+  position:relative;isolation:isolate;min-height:48px;padding:11px 20px;
+  border:1px solid color-mix(in srgb,var(--accent) 42%,transparent);
+  border-radius:var(--home-control-radius);
+  background:linear-gradient(112deg,var(--accent),var(--accent2));
+  color:#061522;font-size:13px;font-weight:900;letter-spacing:-.1px;
+  box-shadow:var(--home-control-shadow);
+  transition:transform .18s ease,box-shadow .18s ease,filter .18s ease,border-color .18s ease;
+}
+body.home-page .btn:hover{
+  transform:translateY(-2px);filter:saturate(1.08) brightness(1.04);
+  box-shadow:0 13px 28px color-mix(in srgb,var(--accent2) 25%,transparent);
+}
+body.home-page .btn:active{transform:translateY(0) scale(.985);box-shadow:none}
+body.home-page .btn.ghost{
+  border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));
+  background:linear-gradient(145deg,var(--surface2),var(--surface));
+  color:var(--text);box-shadow:inset 0 1px rgba(255,255,255,.04);
+}
+body.home-page .btn.ghost:hover{
+  border-color:var(--accent);color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 8%,var(--surface));
+  box-shadow:0 9px 22px rgba(0,0,0,.13);
+}
+body.home-page .btn.small{min-height:42px;padding:8px 14px;border-radius:12px;font-size:12px}
+body.home-page .icon-btn{
+  width:46px;height:46px;min-width:46px;display:inline-grid;place-items:center;
+  border:1px solid var(--line);border-radius:14px;
+  background:linear-gradient(145deg,var(--surface2),var(--surface));
+  color:var(--text);font-size:18px;
+  box-shadow:0 4px 12px rgba(0,0,0,.08);
+  transition:transform .18s ease,border-color .18s ease,color .18s ease,background .18s ease;
+}
+body.home-page .icon-btn:hover{
+  transform:translateY(-2px);border-color:var(--accent);color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 9%,var(--surface));
+}
+body.home-page .icon-btn:active{transform:scale(.96)}
+body.home-page .hero-buttons{gap:12px}
+body.home-page .hero-buttons .btn:first-child{min-width:190px}
+body.home-page .card-link{
+  display:inline-flex;align-items:center;gap:7px;min-height:40px;
+  padding:7px 12px;border:1px solid color-mix(in srgb,var(--accent) 25%,var(--line));
+  border-radius:11px;background:color-mix(in srgb,var(--accent) 7%,var(--surface));
+  transition:background .18s,border-color .18s,transform .18s;
+}
+body.home-page .card-link:hover{
+  transform:translateY(-1px);border-color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 13%,var(--surface));
+}
+body.home-page .faq-q{
+  min-height:54px;padding:15px 18px;border-radius:12px;
+  transition:color .18s,background .18s;
+}
+body.home-page .faq-q:hover{color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
+body.home-page .chat-form button{
+  min-height:44px;padding:9px 16px;border:1px solid transparent;
+  border-radius:12px;background:linear-gradient(112deg,var(--accent),var(--accent2));
+  color:#061522;font-weight:900;transition:filter .18s,transform .18s;
+}
+body.home-page .chat-form button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+body.home-page a:focus-visible,body.home-page button:focus-visible{
+  outline:3px solid color-mix(in srgb,var(--accent) 78%,transparent);outline-offset:3px;
+}
+@media(max-width:680px){
+  body.home-page .btn{min-height:48px;padding:11px 16px}
+  body.home-page .icon-btn{width:44px;height:44px;min-width:44px}
+  body.home-page .hero-buttons{gap:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  body.home-page .btn,body.home-page .icon-btn,body.home-page .card-link,
+  body.home-page .faq-q,body.home-page .chat-form button{transition:none}
+}
