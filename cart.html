@@ -18,10 +18,10 @@ main{padding:42px 0}.eyebrow{color:var(--accent);font-size:12px;font-weight:800}
 </head>
 <body><div class="wrap">
 <header class="top"><a class="brand" href="index.html">Veblixa</a><nav class="links"><a href="index.html">خانه</a><a href="tracking.html">پیگیری سفارش</a><a href="account.html">پروفایل</a></nav></header>
-<main><span class="eyebrow">مرحله ۱ از ۲ · انتخاب خدمات</span><h1 class="title">سبد خرید</h1><p class="muted">قیمت هر خدمت، قیمت نهایی آن است و مبلغ سفارش پیش از پرداخت به‌صورت شفاف محاسبه می‌شود.</p>
+<main><span class="eyebrow">مرحله ۱ از ۲ · انتخاب خدمات</span><h1 class="title">سبد خرید</h1><p class="muted">قیمت‌های نمایش‌داده‌شده، قیمت پایه خدمات انتخابی هستند. هزینه موارد خارج از پلن، در صورت نیاز، پیش از انجام کار جداگانه اعلام و فقط با تأیید شما اضافه می‌شود.</p>
 <section class="card" id="cartItems" aria-live="polite"></section>
 <section class="card"><h2 style="font-size:18px;margin-top:0">کد تخفیف</h2><p class="muted">کد معتبر، هنگام ثبت سفارش از مبلغ نهایی خدمات کسر می‌شود.</p><form id="couponForm" class="row"><input class="field" style="margin:0;flex:1" id="couponInput" maxlength="30" placeholder="کد تخفیف" autocomplete="off"><button class="btn" id="couponBtn">بررسی کد</button></form><div id="couponMessage" class="message" role="status"></div></section>
-<section class="card"><div class="summary"><span>تعداد خدمات</span><strong id="itemCount">۰</strong></div><div class="summary"><span>جمع خدمات</span><strong id="subtotal">۰ تومان</strong></div><div class="summary"><span>وضعیت قیمت</span><strong>قیمت نهایی و قطعی</strong></div><a class="btn" id="checkoutBtn" href="order.html" style="width:100%;margin-top:12px">ادامه و تکمیل سفارش ←</a></section>
+<section class="card"><div class="summary"><span>تعداد خدمات</span><strong id="itemCount">۰</strong></div><div class="summary"><span>جمع قیمت‌های پایه</span><strong id="subtotal">۰ تومان</strong></div><div class="summary"><span>وضعیت قیمت</span><strong>برآورد اولیه</strong></div><a class="btn" id="checkoutBtn" href="order.html" style="width:100%;margin-top:12px">ادامه و تکمیل سفارش ←</a></section>
 <p class="muted" style="text-align:center;margin-top:20px">با ادامه، به صفحه تکمیل سفارش و ثبت مشخصات پروژه می‌روی.</p></main></div>
 <script>
 (()=>{'use strict';
