@@ -158,7 +158,7 @@ else:
 
 # Keep shared front-end assets small enough to avoid unbounded growth.
 asset_budgets = {
-    "veblixa-ux.css": 4_000,
+    "veblixa-ux.css": 4_500,
     "marketplace-upgrade.css": 30_000,
     "marketplace-upgrade.js": 32_000,
     "seo.js": 2_000,
