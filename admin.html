@@ -1674,6 +1674,7 @@
       .order('created_at',{ascending:false}).limit(200);
     if(error){showError('refundsError','دریافت درخواست‌ها ناموفق بود: '+error.message);return;}
     if(!requests||!requests.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent='درخواستی ثبت نشده است.';tr.append(td);body.append(tr);return;}
+     if(!hasAdminPermission('refunds.manage'))showError('refundsNotice','این حساب فقط دسترسی مشاهده دارد؛ برای تغییر وضعیت به مجوز refunds.manage نیاز است.');
     const ids=[...new Set(requests.map(x=>x.order_id))];
     const {data:orders}=await db.from('orders').select('id,customer_name,tracking_code').in('id',ids);
     const orderMap=new Map((orders||[]).map(x=>[String(x.id),x]));
@@ -1684,11 +1685,11 @@
       add(new Intl.NumberFormat('fa-IR').format(Number(item.amount||0))+' تومان');
       add(item.reason);
       const statusCell=add('');
-      const sel=document.createElement('select');
+      const sel=document.createElement('select');sel.disabled=!hasAdminPermission('refunds.manage');
       [['requested','ثبت‌شده'],['under_review','در حال بررسی'],['approved','تأیید اولیه'],['rejected','ردشده'],['processing','در انتظار انجام درگاه']].forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;sel.append(o);});
       sel.value=item.status==='refunded'?'processing':item.status;statusCell.append(sel);
-      const noteCell=add('');const note=document.createElement('textarea');note.rows=2;note.maxLength=1000;note.value=item.admin_note||'';note.placeholder='یادداشت مدیر';noteCell.append(note);
-      const action=add('');const save=document.createElement('button');save.textContent='ذخیره';save.addEventListener('click',async()=>{
+      const noteCell=add('');const note=document.createElement('textarea');note.rows=2;note.maxLength=1000;note.value=item.admin_note||'';note.placeholder='یادداشت مدیر';note.disabled=!hasAdminPermission('refunds.manage');noteCell.append(note);
+      const action=add('');const save=document.createElement('button');save.textContent='ذخیره';save.disabled=!hasAdminPermission('refunds.manage');save.addEventListener('click',async()=>{
         save.disabled=true;
         const {error}=await db.from('refund_requests').update({status:sel.value,admin_note:note.value.trim(),updated_at:new Date().toISOString()}).eq('id',item.id);
         save.disabled=false;
