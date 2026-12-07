@@ -19,8 +19,12 @@ field($('customerMeta'),'نام مشتری',o.customer_name);field($('customerMe
 $('description').textContent=o.description||'توضیحی ثبت نشده است.';
 if(o.payment_status==='pending'&&o.status!=='cancelled'){const a=document.createElement('a');a.className='btn pay';a.href='payment.html?order='+encodeURIComponent(o.id);a.textContent='مشاهده وضعیت پرداخت';$('orderActions').append(a)}
 if(o.payment_status==='paid'){
- const {data:invoice}=await db.from('invoices').select('id').eq('order_id',o.id).eq('user_id',auth.user.id).maybeSingle();
- if(invoice){const inv=document.createElement('a');inv.className='btn';inv.href='invoice.html?order='+encodeURIComponent(o.id);inv.textContent='مشاهده فاکتور';$('orderActions').append(inv);}
+ const {data:verifiedTx,error:txError}=await db.from('payment_transactions').select('id,amount,currency,verified_at,provider_transaction_id').eq('order_id',o.id).eq('user_id',auth.user.id).eq('status','succeeded').not('verified_at','is',null).not('provider_transaction_id','is',null).maybeSingle();
+ if(txError)throw txError;
+ const transactionMatches=!!verifiedTx&&Number(verifiedTx.amount)===Number(o.amount)&&verifiedTx.currency==='IRT';
+ const {data:invoice}=await db.from('invoices').select('id,amount,currency').eq('order_id',o.id).eq('user_id',auth.user.id).maybeSingle();
+ if(invoice&&transactionMatches&&Number(invoice.amount)===Number(verifiedTx.amount)&&invoice.currency===verifiedTx.currency){const inv=document.createElement('a');inv.className='btn';inv.href='invoice.html?order='+encodeURIComponent(o.id);inv.textContent='مشاهده فاکتور';$('orderActions').append(inv);}
+ else if(!transactionMatches){const warning=document.createElement('span');warning.className='status';warning.textContent='وضعیت پرداخت نیازمند تطبیق تراکنش است؛ فاکتور پس از تأیید پرداخت نمایش داده می‌شود.';$('orderActions').append(warning);}
  const {data:refunds}=await db.from('refund_requests').select('id,status').eq('order_id',o.id).eq('user_id',auth.user.id).in('status',['requested','under_review','approved','processing']).limit(1);
  if(refunds&&refunds.length){const status=document.createElement('span');status.className='status';status.textContent='درخواست بازپرداخت: '+({requested:'ثبت‌شده',under_review:'در حال بررسی',approved:'تأیید اولیه',processing:'در انتظار انجام'}[refunds[0].status]||'در جریان');$('orderActions').append(status);}
  else {const ref=document.createElement('a');ref.className='btn';ref.href='refund-request.html?order='+encodeURIComponent(o.id);ref.textContent='درخواست بازپرداخت';$('orderActions').append(ref);}
