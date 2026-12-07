@@ -415,8 +415,6 @@
             <th>نوع سایت</th>
             <th>توضیحات</th>
             <th>تاریخ ثبت</th>
-            <th>دسته‌بندی</th>
-            <th>اولویت</th>
             <th>وضعیت و پاسخ</th><th>کد تخفیف</th><th>قیمت پایه / مبلغ نهایی</th><th>پرداخت</th><th>مسئول انجام</th><th>موعد تحویل</th><th>یادداشت داخلی</th>
           </tr>
         </thead>
@@ -798,7 +796,7 @@
       $('countText').textContent = 'در حال دریافت سفارش‌ها…';
 
       const { data, error } = await db.from('orders')
-        .select('id, customer_name, phone, site_type, description, status, created_at, amount, base_amount, payment_status, user_id, discount_code, discount_percent, category, priority, escalation_requested')
+        .select('id, customer_name, phone, site_type, description, status, created_at, amount, base_amount, payment_status, user_id, discount_code, discount_percent')
         .order('created_at', { ascending: false });
 
       if (error) {
@@ -854,24 +852,6 @@
           td.textContent = value ?? '—';
           tr.appendChild(td);
         }
-
-        const categoryCell = document.createElement('td');
-        const categorySelect = document.createElement('select');
-        const categoryLabels = {general:'عمومی',orders:'سفارش‌ها',payments:'پرداخت',technical:'فنی',account:'حساب کاربری',other:'سایر'};
-        for (const [value,label] of Object.entries(categoryLabels)) { const option=document.createElement('option'); option.value=value; option.textContent=label; categorySelect.appendChild(option); }
-        categorySelect.value=order.category||'general';
-        categorySelect.addEventListener('change',async()=>{categorySelect.disabled=true;const {error}=await db.from('orders').update({category:categorySelect.value}).eq('id',order.id);categorySelect.disabled=false;if(error){categorySelect.value=order.category||'general';showError('ticketsError','ذخیره دسته‌بندی ناموفق بود: '+error.message);}else{order.category=categorySelect.value;showSuccess('ticketsNotice','دسته‌بندی تیکت ذخیره شد.');}});
-        categoryCell.appendChild(categorySelect); tr.appendChild(categoryCell);
-
-        const priorityCell = document.createElement('td');
-        const prioritySelect = document.createElement('select');
-        const priorityLabels = {low:'کم',normal:'عادی',high:'زیاد',urgent:'فوری'};
-        for (const [value,label] of Object.entries(priorityLabels)) { const option=document.createElement('option'); option.value=value; option.textContent=label; prioritySelect.appendChild(option); }
-        prioritySelect.value=order.priority||'normal';
-        prioritySelect.addEventListener('change',async()=>{prioritySelect.disabled=true;const {error}=await db.from('orders').update({priority:prioritySelect.value}).eq('id',order.id);prioritySelect.disabled=false;if(error){prioritySelect.value=order.priority||'normal';showError('ticketsError','ذخیره اولویت ناموفق بود: '+error.message);}else{order.priority=prioritySelect.value;showSuccess('ticketsNotice','اولویت تیکت ذخیره شد.');}});
-        priorityCell.appendChild(prioritySelect);
-        if(order.escalation_requested){const flag=document.createElement('strong');flag.textContent='ارجاع انسانی';flag.style.cssText='display:block;color:#b42318;font-size:11px;margin-top:6px';priorityCell.appendChild(flag);}
-        tr.appendChild(priorityCell);
 
         const statusCell = document.createElement('td');
         const select = document.createElement('select');
