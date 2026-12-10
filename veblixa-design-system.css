@@ -156,3 +156,67 @@ html[data-theme="dark"] :where(.warning,.alert-warning){background:#44351b;color
 @media(prefers-reduced-motion:reduce){
   :where(.icon-btn,.icon-button,[data-icon-button]){transition:none}
 }
+
+
+/* Site-wide icon-only controls: apply the chosen navy/cyan treatment consistently */
+:where(button,a,[role="button"]):where(.icon-btn,.icon-button,.icon-only,[data-icon-button]),
+:where(button,a,[role="button"])[aria-label]:has(> svg:only-child),
+:where(button,a,[role="button"])[aria-label]:has(> span:only-child > svg:only-child),
+:where(button,a,[role="button"])[title]:has(> svg:only-child),
+:where(button,a,[role="button"])[title]:has(> span:only-child > svg:only-child){
+  width:46px;min-width:46px;height:46px;min-height:46px;
+  display:inline-grid;place-items:center;padding:0;
+  color:#19d4df;background:linear-gradient(145deg,#142b49,#0b1b31);
+  border:1px solid rgba(22,205,219,.24);border-radius:15px;
+  box-shadow:0 6px 16px rgba(8,25,48,.16);
+  line-height:1;cursor:pointer;touch-action:manipulation;
+  text-decoration:none;
+  transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease,color .18s ease;
+}
+:where(button,a,[role="button"]):where(.icon-btn,.icon-button,.icon-only,[data-icon-button]) svg,
+:where(button,a,[role="button"])[aria-label]:has(> svg:only-child) svg,
+:where(button,a,[role="button"])[aria-label]:has(> span:only-child > svg:only-child) svg,
+:where(button,a,[role="button"])[title]:has(> svg:only-child) svg,
+:where(button,a,[role="button"])[title]:has(> span:only-child > svg:only-child) svg{
+  width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+:where(button,a,[role="button"]):where(.icon-btn,.icon-button,.icon-only,[data-icon-button]):hover,
+:where(button,a,[role="button"])[aria-label]:has(> svg:only-child):hover,
+:where(button,a,[role="button"])[aria-label]:has(> span:only-child > svg:only-child):hover,
+:where(button,a,[role="button"])[title]:has(> svg:only-child):hover,
+:where(button,a,[role="button"])[title]:has(> span:only-child > svg:only-child):hover{
+  color:#75f4f3;border-color:#16c8d5;background:linear-gradient(145deg,#1a3c60,#102843);
+  box-shadow:0 8px 22px rgba(8,35,61,.22),0 0 0 3px rgba(22,200,213,.09);
+  transform:translateY(-2px);
+}
+:where(button,a,[role="button"]):where(.icon-btn,.icon-button,.icon-only,[data-icon-button]):active,
+:where(button,a,[role="button"])[aria-label]:has(> svg:only-child):active,
+:where(button,a,[role="button"])[aria-label]:has(> span:only-child > svg:only-child):active,
+:where(button,a,[role="button"])[title]:has(> svg:only-child):active,
+:where(button,a,[role="button"])[title]:has(> span:only-child > svg:only-child):active{transform:scale(.96)}
+:where(button,a,[role="button"]):where(.icon-btn,.icon-button,.icon-only,[data-icon-button]):focus-visible,
+:where(button,a,[role="button"])[aria-label]:has(> svg:only-child):focus-visible,
+:where(button,a,[role="button"])[aria-label]:has(> span:only-child > svg:only-child):focus-visible,
+:where(button,a,[role="button"])[title]:has(> svg:only-child):focus-visible,
+:where(button,a,[role="button"])[title]:has(> span:only-child > svg:only-child):focus-visible{
+  outline:3px solid rgba(22,200,213,.65);outline-offset:3px;
+}
+/* Keep the approved floating support launcher unchanged. */
+#chatLauncher{all:revert;}
+@media(max-width:600px){
+  :where(button,a,[role="button"]):where(.icon-btn,.icon-button,.icon-only,[data-icon-button]),
+  :where(button,a,[role="button"])[aria-label]:has(> svg:only-child),
+  :where(button,a,[role="button"])[aria-label]:has(> span:only-child > svg:only-child),
+  :where(button,a,[role="button"])[title]:has(> svg:only-child),
+  :where(button,a,[role="button"])[title]:has(> span:only-child > svg:only-child){
+    width:44px;min-width:44px;height:44px;min-height:44px;border-radius:14px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  :where(button,a,[role="button"]):where(.icon-btn,.icon-button,.icon-only,[data-icon-button]),
+  :where(button,a,[role="button"])[aria-label]:has(> svg:only-child),
+  :where(button,a,[role="button"])[aria-label]:has(> span:only-child > svg:only-child),
+  :where(button,a,[role="button"])[title]:has(> svg:only-child),
+  :where(button,a,[role="button"])[title]:has(> span:only-child > svg:only-child){transition:none}
+}
