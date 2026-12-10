@@ -132,6 +132,7 @@ async function testAssistant(viewport, label) {
     await page.locator('#features').selectOption('ترکیبی از همه امکانات');
     await page.locator('#notes').fill('<script>unsafe()</script> نیاز آزمایشی');
     await page.locator('#generate').click();
+    await page.waitForFunction(() => document.querySelector('#result')?.textContent.includes('فروشگاهی'));
     const result = await page.locator('#result').innerText();
     check(result.includes('فروشگاهی') && result.includes('فروشگاه') && result.includes('نیاز آزمایشی'), 'Assistant did not generate expected project plan');
     check(await page.locator('#result script').count() === 0, 'Assistant rendered user notes as HTML');
