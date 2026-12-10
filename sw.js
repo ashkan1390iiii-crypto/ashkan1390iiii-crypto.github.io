@@ -1,4 +1,4 @@
-const CACHE='veblixa-performance-v63';
+const CACHE='veblixa-performance-v64';
 const CORE=[
  '/', '/index.html','/manifest.webmanifest','/icon.jpg','/icon-192.png','/logo.svg','/404.html','/offline.html',
  '/site-builder.html','/builder.html','/ai-assistant.html','/services.html','/portfolio.html','/pricing.html','/compare.html','/preview.html','/marketplace-upgrade.css','/marketplace-upgrade.js','/home-core.js','/inner-pages.js','/profile-menu.js','/seo.js',
@@ -6,12 +6,13 @@ const CORE=[
  '/faq.html','/tools.html','/avid.html','/contact.html','/blog.html',
  '/terms.html','/privacy.html'
 ];
-// Never store authenticated, transactional, customer-specific, or administration routes.
-const PRIVATE_PATHS=[
- /^\\/(?:admin(?:-suite|-tools)?|account|auth|order|orders|tickets|tracking|checkout|payment)(?:\\.html)?\\/?$/i,
- /^\\/(?:api|functions|rest)(?:\\/|$)/i
-];
-const isPrivatePath=pathname=>PRIVATE_PATHS.some(pattern=>pattern.test(pathname));
+const PRIVATE_PATHS=new Set([
+ '/admin.html','/admin-suite.html','/admin-tools.html',
+ '/account.html','/auth.html','/order.html','/tracking.html','/tickets.html',
+ '/checkout.html','/payment-return.html'
+]);
+const isPrivatePath=pathname=>PRIVATE_PATHS.has(pathname) ||
+ ['/api/','/functions/','/rest/'].some(prefix=>pathname.startsWith(prefix));
 const isCacheableAsset=req=>['style','script','image','font'].includes(req.destination) ||
  /\\.(?:css|js|mjs|svg|png|jpe?g|webp|avif|ico|woff2?)$/i.test(new URL(req.url).pathname);
 self.addEventListener('install',event=>{
@@ -24,7 +25,6 @@ self.addEventListener('fetch',event=>{
  const req=event.request,url=new URL(req.url);
  if(req.method!=='GET'||url.origin!==self.location.origin)return;
  if(isPrivatePath(url.pathname)){
-  // Always go to the network for private routes; never serve stale/offline copies.
   if(req.mode==='navigate')event.respondWith(fetch(req).catch(()=>new Response('برای مشاهده این صفحه به اتصال اینترنت نیاز دارید.',{
    status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}
   })));
