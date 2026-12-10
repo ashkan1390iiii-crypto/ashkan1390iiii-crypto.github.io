@@ -9,3 +9,6 @@
 
 /* A custom display:grid overrides the browser's closed-details hiding rule. Keep the profile panel out of layout until its menu is opened. */
 details.market-account-menu:not([open]) > .market-account-panel{display:none!important}
+
+/* Keep the compact navigation row inside narrow viewports even when account/notification controls are injected. */
+@media(max-width:680px){.nav{width:92%;min-width:0;gap:8px}.nav>.brand{min-width:0;flex:1 1 auto;overflow:hidden}.nav>.actions{min-width:0;max-width:100%;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-start;gap:5px}.nav>.actions>*{flex:0 0 auto}}
