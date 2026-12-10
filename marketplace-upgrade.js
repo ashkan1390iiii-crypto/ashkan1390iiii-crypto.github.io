@@ -191,7 +191,7 @@ function addBottomNavigationBar(){
  bar.removeAttribute('aria-hidden');bar.setAttribute('role','navigation');bar.setAttribute('aria-label','منوی پایین سایت');
  const mobileDock=window.matchMedia('(max-width: 680px)').matches;
  if(mobileDock){
-  const dockStyles={position:'fixed',left:'auto',right:'16px',top:'auto',bottom:'16px',width:'75vw',height:'56px',display:'flex',alignItems:'center',justifyContent:'space-around',gap:'0',padding:'0 8px',margin:'0',boxSizing:'border-box',background:'#fff',border:'1px solid rgba(20,30,45,.07)',borderRadius:'28px',boxShadow:'0 8px 26px rgba(0,0,0,.14)',direction:'ltr',zIndex:'1040',pointerEvents:'auto',transform:'none'};
+  const dockStyles={position:'fixed',left:'auto',right:'16px',top:'auto',bottom:'16px',width:'75vw',height:'56px',display:'flex',alignItems:'center',justifyContent:'space-around',gap:'0',padding:'0 8px',margin:'0',boxSizing:'border-box',background:'linear-gradient(145deg,#142b49,#0b1b31)',border:'1px solid rgba(25,212,223,.28)',borderRadius:'20px',boxShadow:'0 12px 32px rgba(5,18,36,.28)',direction:'ltr',zIndex:'1040',pointerEvents:'auto',transform:'none'};
   Object.entries(dockStyles).forEach(([key,value])=>bar.style.setProperty(key.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),value,'important'));
   const support=document.querySelector('#chatLauncher');
   if(support){
@@ -225,7 +225,15 @@ function addBottomNavigationBar(){
  });
  if(mobileDock){
   bar.querySelectorAll('.market-bottom-item').forEach(item=>{
-   item.style.setProperty('border-radius','0','important');item.style.setProperty('background','transparent','important');item.style.setProperty('border','0','important');item.style.setProperty('box-shadow','none','important');item.style.setProperty('flex','1 1 0','important');item.style.setProperty('min-width','0','important');item.style.setProperty('height','56px','important');
+   const active=item.classList.contains('is-active');
+   item.style.setProperty('border-radius','13px','important');
+   item.style.setProperty('background',active?'rgba(25,212,223,.13)':'transparent','important');
+   item.style.setProperty('color',active?'#19d4df':'#a8bfd5','important');
+   item.style.setProperty('border','0','important');
+   item.style.setProperty('box-shadow','none','important');
+   item.style.setProperty('flex','1 1 0','important');
+   item.style.setProperty('min-width','0','important');
+   item.style.setProperty('height','50px','important');
   });
  }
 
