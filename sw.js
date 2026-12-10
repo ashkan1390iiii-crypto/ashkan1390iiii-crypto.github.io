@@ -1,7 +1,7 @@
-const CACHE='veblixa-performance-v64';
+const CACHE='veblixa-performance-v65';
 const CORE=[
  '/', '/index.html','/manifest.webmanifest','/icon.jpg','/icon-192.png','/logo.svg','/404.html','/offline.html',
- '/site-builder.html','/builder.html','/ai-assistant.html','/services.html','/portfolio.html','/pricing.html','/compare.html','/preview.html','/marketplace-upgrade.css','/marketplace-upgrade.js','/home-core.js','/inner-pages.js','/profile-menu.js','/seo.js',
+ '/site-builder.html','/builder.html','/ai-assistant.html','/services.html','/portfolio.html','/pricing.html','/compare.html','/preview.html','/marketplace-upgrade.css','/veblixa-design-system.css','/veblixa-base-ux.css','/marketplace-upgrade.js','/home-core.js','/inner-pages.js','/profile-menu.js','/seo.js',
  '/calculator.html','/extras.html','/articles.html','/consultation.html',
  '/faq.html','/tools.html','/avid.html','/contact.html','/blog.html',
  '/terms.html','/privacy.html'
@@ -49,6 +49,8 @@ self.addEventListener('fetch',event=>{
  event.respondWith((async()=>{
   const cache=await caches.open(CACHE),cached=await cache.match(req);
   const network=fetch(req).then(response=>{if(response.ok)cache.put(req,response.clone());return response}).catch(()=>cached);
+  // CSS is network-first so visual-system updates are not trapped behind an old cache entry.
+  if(req.destination==='style'||/\\.css$/i.test(url.pathname))return network;
   return cached||network;
  })());
 });
