@@ -14,7 +14,7 @@ const PRIVATE_PATHS=new Set([
 const isPrivatePath=pathname=>PRIVATE_PATHS.has(pathname) ||
  ['/api/','/functions/','/rest/'].some(prefix=>pathname.startsWith(prefix));
 const isCacheableAsset=req=>['style','script','image','font'].includes(req.destination) ||
- /\\.(?:css|js|mjs|svg|png|jpe?g|webp|avif|ico|woff2?)$/i.test(new URL(req.url).pathname);
+ /\.(?:css|js|mjs|svg|png|jpe?g|webp|avif|ico|woff2?)$/i.test(new URL(req.url).pathname);
 self.addEventListener('install',event=>{
  event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(CORE);await self.skipWaiting()})());
 });
@@ -50,7 +50,7 @@ self.addEventListener('fetch',event=>{
   const cache=await caches.open(CACHE),cached=await cache.match(req);
   const network=fetch(req).then(response=>{if(response.ok)cache.put(req,response.clone());return response}).catch(()=>cached);
   // CSS is network-first so visual-system updates are not trapped behind an old cache entry.
-  if(req.destination==='style'||/\\.css$/i.test(url.pathname))return network;
+  if(req.destination==='style'||/\.css$/i.test(url.pathname))return network;
   return cached||network;
  })());
 });
