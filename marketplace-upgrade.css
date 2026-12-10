@@ -3,3 +3,12 @@
 .market-account-slot{display:inline-flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px;height:42px}.market-account-slot>.market-account-menu{position:relative;display:inline-flex;flex:0 0 auto}
 .market-search-slot{display:flex;align-items:center;flex:1 1 190px;min-width:150px;max-width:340px;min-height:40px}.market-search-slot .market-search{width:100%;min-width:0;max-width:none;flex:1 1 auto}.market-notifications-slot{display:inline-flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px;height:42px}.market-notifications-slot>.market-notifications{position:relative;display:inline-flex;flex:0 0 auto}
 @media(max-width:680px){.market-search-slot{display:none}}
+
+/* Prevent the injected desktop search field from widening the compact mobile header. */
+@media(max-width:680px){.nav>.market-search{display:none!important}.nav{min-width:0}.nav>.brand,.nav>.actions{min-width:0;max-width:100%}}
+
+/* A custom display:grid overrides the browser's closed-details hiding rule. Keep the profile panel out of layout until its menu is opened. */
+details.market-account-menu:not([open]) > .market-account-panel{display:none!important}
+
+/* Keep the compact navigation row inside narrow viewports even when account/notification controls are injected. */
+@media(max-width:680px){.nav{width:92%;min-width:0;gap:8px}.nav>.brand{min-width:0;flex:1 1 auto;overflow:hidden}.nav>.actions{min-width:0;max-width:100%;flex:0 1 auto;flex-wrap:wrap;justify-content:flex-start;gap:5px}.nav>.actions>*{flex:0 0 auto}}
