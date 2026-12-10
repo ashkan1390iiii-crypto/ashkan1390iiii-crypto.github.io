@@ -75,6 +75,8 @@ jobs:
         run: python3 tests/site-integrity.py
       - name: Validate SEO metadata and sitemap
         run: python3 tests/seo-integrity.py
+      - name: Run security integrity checks
+        run: python3 tests/security-integrity.py
       - name: Install Playwright
         run: |
           npm install --no-save --package-lock=false playwright@1.58.2

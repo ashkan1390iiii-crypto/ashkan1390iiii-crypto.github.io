@@ -34,6 +34,7 @@ button.secondary{background:#263b52;color:white}
 .divider{display:flex;align-items:center;gap:10px;margin:18px 0 4px;color:#8ea5bd;font-size:12px}
 .divider::before,.divider::after{content:"";height:1px;flex:1;background:#314961}
 #message{line-height:2;font-size:13px;text-align:center}
+.mfa-panel{margin-top:16px;padding:15px;border:1px solid #36536f;border-radius:12px;background:#0b1c2e}.mfa-panel input{direction:ltr;text-align:center;letter-spacing:5px}.mfa-panel button{margin-top:10px}
 </style>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -56,13 +57,18 @@ button.secondary{background:#263b52;color:white}
 <button id="googleButton" type="button" onclick="loginWithGoogle()">ورود با Google</button>
 
 <button class="secondary" id="forgotButton" type="button">فراموشی رمز عبور</button>
-<div id="recoveryPanel" hidden>
+	<div id="recoveryPanel" hidden>
  <p>برای تنظیم رمز جدید، لینک بازیابی را از ایمیلت باز کرده باش.</p>
  <input id="newPassword" type="password" autocomplete="new-password" minlength="10" placeholder="رمز جدید (حداقل ۱۰ کاراکتر)">
  <input id="confirmNewPassword" type="password" autocomplete="new-password" minlength="10" placeholder="تکرار رمز جدید">
  <button id="saveNewPassword" type="button">ثبت رمز جدید</button>
-</div>
-<div id="message" role="status" aria-live="polite"></div>
+	</div>
+	<div id="mfaPanel" class="mfa-panel" hidden>
+	 <strong>تأیید دومرحله‌ای</strong><p>کد فعلی برنامه Authenticator را وارد کن تا ورود کامل شود.</p>
+	 <input id="mfaCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456">
+	 <button id="mfaVerifyButton" type="button">تأیید کد و ادامه</button>
+	</div>
+	<div id="message" role="status" aria-live="polite"></div>
 </div>
 
 <script>
@@ -84,7 +90,11 @@ const forgotButton = document.getElementById('forgotButton');
 const googleButton = document.getElementById('googleButton');
 const recoveryPanel = document.getElementById('recoveryPanel');
 const saveNewPasswordButton = document.getElementById('saveNewPassword');
+const mfaPanel=document.getElementById('mfaPanel');
+const mfaCode=document.getElementById('mfaCode');
+const mfaVerifyButton=document.getElementById('mfaVerifyButton');
 let authBusy = false;
+let pendingMfaFactorId='',pendingMfaChallengeId='';
 let recoveryMode = new URLSearchParams(location.search).get('mode') === 'recovery';
 
 function showAuthError(error){
@@ -121,6 +131,25 @@ function safeNextPath(raw){
  }catch(_){return 'account.html';}
 }
 const nextDestination=safeNextPath(new URLSearchParams(location.search).get('next'));
+function normalizeMfaCode(value){return String(value||'').replace(/\D/g,'').slice(0,8)}
+async function continueAfterLogin(){
+ const {data,error}=await db.auth.mfa.getAuthenticatorAssuranceLevel();
+ if(error)throw error;
+ if(data?.nextLevel==='aal2'&&data.currentLevel!=='aal2'){
+  const factors=await db.auth.mfa.listFactors();if(factors.error)throw factors.error;
+  const factor=(factors.data?.totp||[]).find(item=>item.status==='verified');
+  if(!factor)throw new Error('عامل MFA معتبر پیدا نشد.');
+  const challenge=await db.auth.mfa.challenge({factorId:factor.id});if(challenge.error)throw challenge.error;
+  pendingMfaFactorId=factor.id;pendingMfaChallengeId=challenge.data.id;mfaPanel.hidden=false;mfaCode.focus();message.textContent='کد برنامه Authenticator را وارد کن.';return false;
+ }
+ return true;
+}
+async function finishMfa(){
+ const code=normalizeMfaCode(mfaCode.value);if(code.length<6){message.textContent='کد شش‌رقمی را وارد کن.';return}
+ mfaVerifyButton.disabled=true;message.textContent='در حال بررسی کد دومرحله‌ای...';
+ try{const {error}=await db.auth.mfa.verify({factorId:pendingMfaFactorId,challengeId:pendingMfaChallengeId,code});if(error)throw error;location.replace(nextDestination)}catch(error){showAuthError(error);mfaVerifyButton.disabled=false}
+}
+mfaCode.addEventListener('input',()=>{mfaCode.value=normalizeMfaCode(mfaCode.value)});mfaVerifyButton.addEventListener('click',finishMfa);
 
 function showRecoveryForm(){
  recoveryMode=true;signupButton.hidden=true;loginButton.hidden=true;forgotButton.hidden=true;
@@ -157,10 +186,10 @@ saveNewPasswordButton.addEventListener('click',async()=>{
 });
 
 
-withAuthTimeout(db.auth.getSession()).then(({data,error})=>{
+withAuthTimeout(db.auth.getSession()).then(async({data,error})=>{
  if(error)throw error;
- if(data?.session && new URLSearchParams(location.search).has('next')){
-  location.replace(nextDestination);
+	 if(data?.session && new URLSearchParams(location.search).has('next')){
+	  if(await continueAfterLogin())location.replace(nextDestination);
  }
 }).catch(showAuthError);
 
@@ -179,7 +208,7 @@ async function signup(){
    options:{emailRedirectTo:location.origin+'/auth.html?next='+encodeURIComponent(nextDestination)}
   }));
   if(error)throw error;
-  if(data?.session){message.textContent='حساب ساخته شد؛ در حال انتقال به پنل...';location.replace(nextDestination);return;}
+  if(data?.session){message.textContent='حساب ساخته شد؛ در حال انتقال به پنل...';if(await continueAfterLogin())location.replace(nextDestination);return;}
   message.textContent='درخواست ثبت‌نام ارسال شد. ایمیلت را برای تأیید حساب بررسی کن.';
  }catch(error){showAuthError(error)}
  finally{setAuthBusy(false,null)}
@@ -196,8 +225,8 @@ async function login(){
  setAuthBusy(true,loginButton);message.textContent='در حال ورود...';
  try{
   const {error}=await withAuthTimeout(db.auth.signInWithPassword({email,password}));
-  if(error)throw error;
-  location.replace(nextDestination);
+	 if(error)throw error;
+	 if(await continueAfterLogin())location.replace(nextDestination);
  }catch(error){showAuthError(error)}
  finally{setAuthBusy(false,null)}
 }

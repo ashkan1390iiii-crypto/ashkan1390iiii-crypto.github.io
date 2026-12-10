@@ -48,6 +48,7 @@ input[type=file]{padding:9px}textarea{min-height:85px;resize:vertical}
 
 @media(max-width:620px){.wrap{margin-top:16px}.hero{align-items:flex-start}.avatar{width:72px;height:72px;flex-basis:72px}.grid{grid-template-columns:1fr}.full{grid-column:auto}h1{font-size:20px}}\n@media(max-width:620px){.profile-menu-list{position:fixed;top:76px;right:12px;left:auto;width:min(260px,calc(100vw - 24px));max-height:min(75vh,560px)}}
 .profile-actions-card{display:grid;gap:8px}.profile-coupon-form{margin-top:6px}.profile-coupon-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.profile-coupon-row input{flex:1;min-width:160px}.profile-coupon-row button{min-width:120px}
+.mfa-qr{display:block;width:min(220px,100%);margin:14px auto;padding:10px;background:#fff;border-radius:12px}.mfa-secret{display:block;direction:ltr;word-break:break-all;padding:10px;margin:8px 0;background:#071827;border:1px solid var(--line);border-radius:9px;color:var(--accent);font-family:monospace;text-align:center}.mfa-code{max-width:220px;direction:ltr;text-align:center;letter-spacing:5px}.mfa-on{background:#164c3d;color:#8ef0ba}.mfa-off{background:#4a3037;color:#ffb3bd}
 </style>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -125,7 +126,23 @@ input[type=file]{padding:9px}textarea{min-height:85px;resize:vertical}
    <div class="actions"><button class="btn" id="savePassword" type="submit">به‌روزرسانی رمز عبور</button></div>
    <div id="passwordMessage" class="status" role="status"></div>
   </form>
-  <div class="settings-note">برای امنیت حساب، رمز عبور را با دیگران به اشتراک نگذار و از رمز منحصربه‌فرد استفاده کن. اگر این تغییر را درخواست نکرده‌ای، رمزت را تغییر بده.</div>
+ <div class="settings-note">برای امنیت حساب، رمز عبور را با دیگران به اشتراک نگذار و از رمز منحصربه‌فرد استفاده کن. اگر این تغییر را درخواست نکرده‌ای، رمزت را تغییر بده.</div>
+ </section>
+ <section class="card" id="mfaSettings">
+  <div class="section-kicker">امنیت پیشرفته</div>
+  <h2>تأیید دومرحله‌ای با Authenticator <span id="mfaEnabledState" class="pill mfa-off">در حال بررسی</span></h2>
+  <p class="muted">با فعال‌سازی TOTP، علاوه بر رمز عبور باید کد یک‌بارمصرف برنامه Authenticator را هم وارد کنی. این قابلیت برای حساب‌های مدیر نیز توصیه می‌شود.</p>
+  <div class="actions"><button class="btn" id="mfaEnable" type="button">فعال‌سازی تأیید دومرحله‌ای</button><button class="btn danger-btn" id="mfaDisable" type="button" hidden>حذف عامل MFA</button><button class="btn ghost" id="mfaChallenge" type="button" hidden>بررسی کد نشست فعلی</button></div>
+  <div id="mfaSetup" class="settings-note" hidden>
+   <strong>اتصال برنامه Authenticator</strong>
+   <p>QR زیر را اسکن کن. اگر اسکن ممکن نیست، کلید دستی را در برنامه وارد کن و کد شش‌رقمی فعلی را بنویس.</p>
+   <img id="mfaQr" class="mfa-qr" alt="QR کد اتصال Authenticator" hidden>
+   <code id="mfaSecret" class="mfa-secret" hidden>—</code>
+   <label for="mfaCode">کد تأیید</label><input id="mfaCode" class="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{6,8}" placeholder="123456">
+   <div class="actions"><button class="btn" id="mfaVerify" type="button">تأیید و فعال‌سازی</button><button class="btn ghost" id="mfaCancel" type="button">انصراف</button></div>
+  </div>
+  <div class="settings-note" id="mfaChallengeBox"><label for="mfaChallengeCode">کد Authenticator برای نشست</label><input id="mfaChallengeCode" class="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456" hidden><button class="btn" id="mfaChallengeVerify" type="button" hidden>تأیید کد نشست</button></div>
+  <div id="mfaStatus" class="status" role="status" aria-live="polite">در حال بررسی وضعیت تأیید دومرحله‌ای...</div>
  </section>
  <section class="card" id="emailSettings">
   <div class="section-kicker">اطلاعات ورود</div>
@@ -426,6 +443,7 @@ async function init(){
 init();
 })();
 </script>
+ <script src="mfa-account.js?v=20261211a"></script>
  <script src="marketplace-upgrade.js?v=20261210navicons1" defer></script>
 </body>
 </html>
