@@ -119,9 +119,9 @@ async function testAssistant(viewport, label) {
   const { context, page, pageErrors } = await openPage(viewport, 'ai-assistant.html');
   try {
     check(await page.locator('html').getAttribute('dir') === 'rtl', 'Assistant must be RTL');
-    await page.locator('#kind').selectOption('store');
-    await page.locator('#goal').selectOption('sales');
-    await page.locator('#features').selectOption('all');
+    await page.locator('#kind').selectOption('فروشگاهی');
+    await page.locator('#goal').selectOption('افزایش فروش و دریافت سفارش');
+    await page.locator('#features').selectOption('ترکیبی از همه امکانات');
     await page.locator('#notes').fill('<script>unsafe()</script> نیاز آزمایشی');
     await page.locator('#generate').click();
     const result = await page.locator('#result').innerText();
