@@ -3,3 +3,6 @@
 .market-account-slot{display:inline-flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px;height:42px}.market-account-slot>.market-account-menu{position:relative;display:inline-flex;flex:0 0 auto}
 .market-search-slot{display:flex;align-items:center;flex:1 1 190px;min-width:150px;max-width:340px;min-height:40px}.market-search-slot .market-search{width:100%;min-width:0;max-width:none;flex:1 1 auto}.market-notifications-slot{display:inline-flex;align-items:center;justify-content:center;flex:0 0 42px;width:42px;height:42px}.market-notifications-slot>.market-notifications{position:relative;display:inline-flex;flex:0 0 auto}
 @media(max-width:680px){.market-search-slot{display:none}}
+
+/* Prevent the injected desktop search field from widening the compact mobile header. */
+@media(max-width:680px){.nav>.market-search{display:none!important}.nav{min-width:0}.nav>.brand,.nav>.actions{min-width:0;max-width:100%}}
