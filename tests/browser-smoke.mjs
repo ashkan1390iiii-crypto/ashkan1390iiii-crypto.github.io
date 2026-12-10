@@ -315,7 +315,36 @@ async function testDedicatedPages(viewport, label) {
         check(await cards.evaluateAll(nodes => nodes.filter(node => !node.hidden).length) === 13, 'All filter did not restore portfolio samples');
       }
       if (path === 'preview.html') check(await page.locator('#livePreview').isVisible(), 'Preview tool is hidden');
-      const dimensions = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, viewport: window.innerWidth }));
+      const dimensions = await page.evaluate(() => {
+        const viewport = window.innerWidth;
+        const offenders = [...document.querySelectorAll('body *')]
+          .filter(node => {
+            const style = getComputedStyle(node);
+            if (style.display === 'none' || style.visibility === 'hidden') return false;
+            const rect = node.getBoundingClientRect();
+            return rect.width > 0 && (rect.right > viewport + 1 || rect.left < -1);
+          })
+          .map(node => {
+            const rect = node.getBoundingClientRect();
+            return {
+              element: node.tagName.toLowerCase(),
+              id: node.id || '',
+              className: typeof node.className === 'string' ? node.className.slice(0, 100) : '',
+              left: Math.round(rect.left * 10) / 10,
+              right: Math.round(rect.right * 10) / 10,
+              width: Math.round(rect.width * 10) / 10,
+              scrollWidth: node.scrollWidth
+            };
+          })
+          .sort((a, b) => b.right - a.right)
+          .slice(0, 12);
+        return {
+          width: document.documentElement.scrollWidth,
+          bodyWidth: document.body.scrollWidth,
+          viewport,
+          offenders
+        };
+      });
       check(dimensions.width <= dimensions.viewport, `Horizontal overflow on ${path} at ${label}: ${JSON.stringify(dimensions)}`);
       check(pageErrors.length === 0, `Browser errors on ${path} at ${label}: ${pageErrors.join('; ')}`);
     } finally {
