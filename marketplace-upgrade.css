@@ -6,3 +6,6 @@
 
 /* Prevent the injected desktop search field from widening the compact mobile header. */
 @media(max-width:680px){.nav>.market-search{display:none!important}.nav{min-width:0}.nav>.brand,.nav>.actions{min-width:0;max-width:100%}}
+
+/* A custom display:grid overrides the browser's closed-details hiding rule. Keep the profile panel out of layout until its menu is opened. */
+details.market-account-menu:not([open]) > .market-account-panel{display:none!important}
