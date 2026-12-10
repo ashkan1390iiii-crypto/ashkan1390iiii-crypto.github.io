@@ -15,7 +15,7 @@ async function openPage(viewport, path) {
     route.fulfill({
       status: 200,
       contentType: 'application/javascript',
-      body: `window.supabase={createClient:()=>({auth:{getUser:async()=>({data:{user:null},error:null}),getSession:async()=>({data:{session:null},error:null}),signUp:async()=>({data:{user:{id:'test-user'},session:null},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe:()=>{}}}}),signInWithPassword:async()=>window.__mockAuthFail?({data:{},error:{message:'Failed to fetch'}}):({data:{user:{id:'test-user'},session:{access_token:'test'}} ,error:null})},from:()=>{const q={select(){return this},eq(){return this},order(){return this},limit(){return this},insert(){return this},update(){return this},delete(){return this},single:async()=>({data:{id:'test-ticket'},error:null}),maybeSingle:async()=>({data:null,error:null}),then(resolve,reject){return Promise.resolve({data:[],error:null}).then(resolve,reject)}};return q},rpc:async(name)=>name==='track_order'?({data:null,error:null}):({data:null,error:null}),storage:{from:()=>({createSignedUrl:async()=>({data:null,error:null}),upload:async()=>({data:{path:'test-file'},error:null})})}})};`
+      body: `window.supabase={createClient:()=>({auth:{getUser:async()=>({data:{user:null},error:null}),getSession:async()=>({data:{session:window.__mockAuthSession?{access_token:'test-token'}:null},error:null}),signUp:async()=>({data:{user:{id:'test-user'},session:null},error:null}),onAuthStateChange:()=>({data:{subscription:{unsubscribe:()=>{}}}}),signInWithPassword:async()=>window.__mockAuthFail?({data:{},error:{message:'Failed to fetch'}}):({data:{user:{id:'test-user'},session:{access_token:'test'}} ,error:null})},from:()=>{const q={select(){return this},eq(){return this},order(){return this},limit(){return this},insert(){return this},update(){return this},delete(){return this},single:async()=>({data:{id:'test-ticket'},error:null}),maybeSingle:async()=>({data:null,error:null}),then(resolve,reject){return Promise.resolve({data:[],error:null}).then(resolve,reject)}};return q},rpc:async(name)=>name==='track_order'?({data:null,error:null}):({data:null,error:null}),storage:{from:()=>({createSignedUrl:async()=>({data:null,error:null}),upload:async()=>({data:{path:'test-file'},error:null})})}})};`
     })
   );
   await page.route('https://fonts.googleapis.com/**', route => route.abort());
@@ -118,6 +118,14 @@ async function testVeblixaBuilder(viewport, label) {
 async function testAssistant(viewport, label) {
   const { context, page, pageErrors } = await openPage(viewport, 'ai-assistant.html');
   try {
+    await page.evaluate(() => { window.__mockAuthSession = true; });
+    await page.route('https://oczpjbwwogsydzkouxtj.supabase.co/functions/v1/veblixa-ai-assistant', route =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ ok: true, text: 'پیشنهاد فروشگاهی برای فروشگاه آنلاین. نیاز آزمایشی ثبت شد.' })
+      })
+    );
     check(await page.locator('html').getAttribute('dir') === 'rtl', 'Assistant must be RTL');
     await page.locator('#kind').selectOption('فروشگاهی');
     await page.locator('#goal').selectOption('افزایش فروش و دریافت سفارش');
