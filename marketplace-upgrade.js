@@ -145,7 +145,9 @@ function addGlobalNotificationsBell(){
    if(!window.supabase||typeof window.supabase.createClient!=='function')throw new Error('سرویس اعلان‌ها در دسترس نیست.');
    if(!db)db=window.supabase.createClient('https://oczpjbwwogsydzkouxtj.supabase.co','sb_publishable_MS-mpTamnXY57k8pIllgVA_rRpqAEQ0');
    const {data:auth,error:authError}=await db.auth.getUser();
-   if(authError)throw authError;
+   // Supabase returns an AuthSessionMissingError for signed-out visitors.
+   // Treat it as the normal guest state instead of exposing a raw error string.
+   if(authError&&!/auth session missing/i.test(authError.message||''))throw authError;
    if(!auth?.user){currentUserId=null;list.replaceChildren();const p=document.createElement('p');p.className='market-notification-empty';p.textContent='برای مشاهده اعلان‌ها وارد حساب کاربری شو.';const a=document.createElement('a');a.href='auth.html';a.textContent='ورود به حساب';list.append(p,a);count.hidden=true;loaded=true;return;}
    currentUserId=auth.user.id;
    const {data,error}=await db.from('notifications').select('id,title,message,is_read,created_at').eq('user_id',currentUserId).order('created_at',{ascending:false}).limit(30);
