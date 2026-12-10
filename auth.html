@@ -29,6 +29,10 @@ button{
  font-weight:bold;cursor:pointer
 }
 button.secondary{background:#263b52;color:white}
+#googleButton{background:#fff;color:#172236;border:1px solid #dbe4ef}
+#googleButton:hover{filter:brightness(.97)}
+.divider{display:flex;align-items:center;gap:10px;margin:18px 0 4px;color:#8ea5bd;font-size:12px}
+.divider::before,.divider::after{content:"";height:1px;flex:1;background:#314961}
 #message{line-height:2;font-size:13px;text-align:center}
 </style>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -48,6 +52,8 @@ button.secondary{background:#263b52;color:white}
 
 <button id="signupButton" type="button" onclick="signup()">ثبت‌نام</button>
 <button class="secondary" id="loginButton" type="button" onclick="login()">ورود به حساب</button>
+<div class="divider">یا</div>
+<button id="googleButton" type="button" onclick="loginWithGoogle()">ورود با Google</button>
 
 <button class="secondary" id="forgotButton" type="button">فراموشی رمز عبور</button>
 <div id="recoveryPanel" hidden>
@@ -75,6 +81,7 @@ const message = document.getElementById('message');
 const signupButton = document.getElementById('signupButton');
 const loginButton = document.getElementById('loginButton');
 const forgotButton = document.getElementById('forgotButton');
+const googleButton = document.getElementById('googleButton');
 const recoveryPanel = document.getElementById('recoveryPanel');
 const saveNewPasswordButton = document.getElementById('saveNewPassword');
 let authBusy = false;
@@ -92,6 +99,7 @@ function setAuthBusy(busy,activeButton){
  authBusy=busy;
  signupButton.disabled=busy;
  loginButton.disabled=busy;
+ googleButton.disabled=busy;
  forgotButton.disabled=busy;
  if(saveNewPasswordButton)saveNewPasswordButton.disabled=busy;
  signupButton.textContent=busy&&activeButton===signupButton?'لطفاً صبر کن...':'ثبت‌نام';
@@ -192,6 +200,22 @@ async function login(){
   location.replace(nextDestination);
  }catch(error){showAuthError(error)}
  finally{setAuthBusy(false,null)}
+}
+
+async function loginWithGoogle(){
+ if(authBusy)return;
+ setAuthBusy(true,googleButton);message.textContent='در حال انتقال به Google...';
+ try{
+  const redirectTo=location.origin+'/auth.html?next='+encodeURIComponent(nextDestination);
+  const {error}=await withAuthTimeout(db.auth.signInWithOAuth({provider:'google',options:{redirectTo}}));
+  if(error)throw error;
+ }catch(error){
+  const raw=String(error?.message||error||'');
+  message.textContent=/provider|not enabled|unsupported/i.test(raw)
+   ? 'ورود با Google هنوز در تنظیمات سامانه فعال نشده است. ابتدا Google Provider را در Supabase فعال کن.'
+   : 'انتقال به Google انجام نشد. دوباره تلاش کن.';
+  setAuthBusy(false,null);
+ }
 }
 </script>
 <script src="marketplace-upgrade.js?v=20261210navicons1"></script>
