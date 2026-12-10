@@ -120,3 +120,39 @@ html[data-theme="dark"] :where(.success,.alert-success){background:#123b31;color
 html[data-theme="dark"] :where(.error,.alert-danger){background:#451e2b;color:#ffd5dc;border-color:#713244}
 html[data-theme="dark"] :where(.warning,.alert-warning){background:#44351b;color:#ffe5ae;border-color:#705522}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+
+/* Veblixa icon buttons — deep navy with cyan icon accents */
+:where(.icon-btn,.icon-button,[data-icon-button]){
+  width:46px;min-width:46px;height:46px;min-height:46px;
+  display:inline-grid;place-items:center;padding:0;
+  color:#19d4df;background:linear-gradient(145deg,#142b49,#0b1b31);
+  border:1px solid rgba(22,205,219,.24);border-radius:15px;
+  box-shadow:0 6px 16px rgba(8,25,48,.16);
+  line-height:1;cursor:pointer;touch-action:manipulation;
+  transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease,color .18s ease;
+}
+:where(.icon-btn,.icon-button,[data-icon-button]) :where(svg){
+  width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+:where(.icon-btn,.icon-button,[data-icon-button]):hover{
+  color:#75f4f3;border-color:#16c8d5;
+  background:linear-gradient(145deg,#1a3c60,#102843);
+  box-shadow:0 8px 22px rgba(8,35,61,.22),0 0 0 3px rgba(22,200,213,.09);
+  transform:translateY(-2px);
+}
+:where(.icon-btn,.icon-button,[data-icon-button]):active{transform:scale(.96)}
+:where(.icon-btn,.icon-button,[data-icon-button]):focus-visible{
+  outline:3px solid rgba(22,200,213,.65);outline-offset:3px;
+}
+:where(.icon-btn,.icon-button,[data-icon-button]):disabled,
+:where(.icon-btn,.icon-button,[data-icon-button])[aria-disabled="true"]{
+  opacity:.48;cursor:not-allowed;transform:none;box-shadow:none;
+}
+@media(max-width:600px){
+  :where(.icon-btn,.icon-button,[data-icon-button]){width:44px;min-width:44px;height:44px;min-height:44px;border-radius:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  :where(.icon-btn,.icon-button,[data-icon-button]){transition:none}
+}
