@@ -48,5 +48,5 @@ document.querySelectorAll('.filter').forEach(button=>button.addEventListener('cl
 document.querySelectorAll('[data-jump-filter]').forEach(link=>link.addEventListener('click',()=>setFilter(link.dataset.jumpFilter)));
 document.querySelectorAll('[data-product]').forEach(button=>button.addEventListener('click',()=>{document.getElementById('productSubject').value=button.dataset.product;document.getElementById('contact').scrollIntoView({behavior:'smooth'});notify('فرم درخواست برای '+button.dataset.product+' آماده شد')}));
 document.getElementById('contactForm').addEventListener('submit',event=>{event.preventDefault();notify('این فرم نمایشی است و هنوز به سامانه ارسال متصل نیست.')});
-</script><script src="marketplace-upgrade.js?v=20261126h"></script> <script src="floating-actions.js?v=20261211a" defer></script>
+</script><script src="marketplace-upgrade.js?v=20261211b"></script> <script src="floating-actions.js?v=20261211a" defer></script>
 </body></html>

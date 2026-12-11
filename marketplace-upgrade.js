@@ -193,29 +193,29 @@ function addBottomNavigationBar(){
  bar.removeAttribute('aria-hidden');bar.setAttribute('role','navigation');bar.setAttribute('aria-label','منوی پایین سایت');
  const mobileDock=window.matchMedia('(max-width: 680px)').matches;
  if(mobileDock){
-  const dockStyles={position:'fixed',left:'auto',right:'16px',top:'auto',bottom:'16px',width:'75vw',height:'56px',display:'flex',alignItems:'center',justifyContent:'space-around',gap:'0',padding:'0 8px',margin:'0',boxSizing:'border-box',background:'linear-gradient(145deg,#142b49,#0b1b31)',border:'1px solid rgba(25,212,223,.28)',borderRadius:'20px',boxShadow:'0 12px 32px rgba(5,18,36,.28)',direction:'ltr',zIndex:'1040',pointerEvents:'auto',transform:'none'};
+  const dockStyles={position:'fixed',left:'84px',right:'12px',top:'auto',bottom:'max(12px, env(safe-area-inset-bottom, 0px))',width:'auto',height:'68px',display:'flex',alignItems:'center',justifyContent:'space-around',gap:'3px',padding:'0 8px',margin:'0',boxSizing:'border-box',background:'linear-gradient(145deg,#142b49,#0b1b31)',border:'1px solid rgba(25,212,223,.28)',borderRadius:'24px',boxShadow:'0 12px 32px rgba(5,18,36,.28)',direction:'ltr',zIndex:'1040',pointerEvents:'auto',transform:'none'};
   Object.entries(dockStyles).forEach(([key,value])=>bar.style.setProperty(key.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),value,'important'));
   const support=document.querySelector('#chatLauncher');
   if(support){
-   const supportStyles={position:'fixed',left:'16px',right:'auto',top:'auto',bottom:'16px',width:'56px',height:'56px',borderRadius:'50%',zIndex:'1100',transform:'none'};
+   const supportStyles={position:'fixed',left:'12px',right:'auto',top:'auto',bottom:'max(12px, env(safe-area-inset-bottom, 0px))',width:'68px',height:'68px',borderRadius:'50%',zIndex:'1100',transform:'none'};
    Object.entries(supportStyles).forEach(([key,value])=>support.style.setProperty(key.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()),value,'important'));
   }
  }else{bar.style.setProperty('display','none','important');}
  bar.innerHTML=`
   <a class="market-bottom-item" href="index.html" aria-label="خانه" title="خانه">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>خانه</span>
   </a>
   <a class="market-bottom-item" href="services.html" aria-label="خدمات" title="خدمات">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>خدمات</span>
   </a>
-  <a class="market-bottom-item" href="portfolio.html" aria-label="نمونه‌کارها" title="نمونه‌کارها">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 9h18M8 4v5m8-5v5M7 14h4m2 0h4m-10 3h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-  </a>
-  <a class="market-bottom-item" href="pricing.html" aria-label="تعرفه‌ها" title="تعرفه‌ها">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M17 6.5c-.8-1.2-2.3-1.8-4.5-1.8-2.5 0-4.2 1.2-4.2 3s1.5 2.7 4.4 3.3 4.5 1.5 4.5 3.5-1.8 3.5-4.7 3.5c-2.2 0-4-.8-5-2.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+  <a class="market-bottom-item" href="tools.html" aria-label="ابزارها" title="ابزارها">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ابزارها</span>
   </a>
   <a class="market-bottom-item" href="cart.html" aria-label="سبد خرید" title="سبد خرید">
-   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 3h2l2.4 12.2a2 2 0 0 0 2 1.6h9.5a2 2 0 0 0 1.9-1.5L22 7H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="20" r="1.3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="20" r="1.3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 3h2l2.4 12.2a2 2 0 0 0 2 1.6h9.5a2 2 0 0 0 1.9-1.5L22 7H6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="20" r="1.3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="20" r="1.3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>سبد خرید</span>
+  </a>
+  <a class="market-bottom-item" href="account.html" aria-label="حساب کاربری" title="حساب کاربری">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 21c.7-4 3.2-6 7.5-6s6.8 2 7.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>حساب</span>
   </a>
  `;
  const currentPath=decodeURIComponent(window.location.pathname).replace(/\/+$/,'').split('/').pop()||'index.html';
@@ -235,7 +235,13 @@ function addBottomNavigationBar(){
    item.style.setProperty('box-shadow','none','important');
    item.style.setProperty('flex','1 1 0','important');
    item.style.setProperty('min-width','0','important');
-   item.style.setProperty('height','50px','important');
+   item.style.setProperty('height','56px','important');
+   item.style.setProperty('flex-direction','column','important');
+   item.style.setProperty('gap','2px','important');
+   item.style.setProperty('font-size','10px','important');
+   item.style.setProperty('font-weight','800','important');
+   item.style.setProperty('line-height','1.2','important');
+   item.querySelector('span')?.style.setProperty('display','block','important');
   });
  }
 
