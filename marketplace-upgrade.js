@@ -193,6 +193,12 @@ function addPlanComparison(){
 
 
 function addBottomNavigationBar(){
+ const currentPath=decodeURIComponent(window.location.pathname).replace(/\/+$/,'').split('/').pop()||'index.html';
+ const eligiblePages=new Set(['index.html','services.html','pricing.html','compare.html','calculator.html','cart.html','tracking.html','account.html','tickets.html','tools.html','articles.html','contact.html','consultation.html','faq.html','extras.html','preview.html']);
+ if(!eligiblePages.has(currentPath)){
+  document.querySelector('.market-empty-bottom-bar')?.remove();
+  return;
+ }
  let bar=document.querySelector('.market-empty-bottom-bar');
  if(!bar){bar=document.createElement('nav');bar.className='market-empty-bottom-bar';document.body.append(bar);}
  bar.removeAttribute('aria-hidden');bar.setAttribute('role','navigation');bar.setAttribute('aria-label','منوی پایین سایت');
@@ -223,7 +229,6 @@ function addBottomNavigationBar(){
    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4.5 21c.7-4 3.2-6 7.5-6s6.8 2 7.5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>حساب</span>
   </a>
  `;
- const currentPath=decodeURIComponent(window.location.pathname).replace(/\/+$/,'').split('/').pop()||'index.html';
  bar.querySelectorAll('a.market-bottom-item').forEach(link=>{
   const target=new URL(link.getAttribute('href'),window.location.href).pathname.replace(/\/+$/,'').split('/').pop()||'index.html';
   const active=target===currentPath;
