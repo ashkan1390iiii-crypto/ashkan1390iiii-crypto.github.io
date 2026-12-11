@@ -76,7 +76,7 @@ function addCategoryBar(){
  const anchor=document.createElement('div');anchor.className='market-square-menu-anchor';
  menuButton.parentNode.insertBefore(anchor,menuButton);anchor.append(menuButton);
  menuButton.setAttribute('aria-label','باز کردن فهرست کامل سایت');menuButton.setAttribute('aria-expanded','false');
- const panel=document.createElement('div');panel.className='market-mega-menu market-square-menu-panel';panel.hidden=true;
+ const panel=document.createElement('div');panel.className='market-mega-menu market-square-menu-panel';panel.id='mobileMenuPanel';panel.hidden=true;
  const rail=document.createElement('div');rail.className='market-mega-rail';rail.setAttribute('role','tablist');rail.setAttribute('aria-label','دسته‌بندی خدمات');
  const content=document.createElement('div');content.className='market-mega-content';
  const quickNav=document.createElement('div');quickNav.className='market-square-quick-links';quickNav.setAttribute('aria-label','دسترسی سریع');
@@ -92,10 +92,15 @@ function addCategoryBar(){
  groups.forEach((group,i)=>{const b=document.createElement('button');b.type='button';b.textContent=group.icon+'  '+group.title;b.setAttribute('role','tab');b.setAttribute('aria-selected',String(i===0));b.addEventListener('mouseenter',()=>showGroup(i));b.addEventListener('focus',()=>showGroup(i));b.addEventListener('click',()=>showGroup(i));rail.append(b)});
  const body=document.createElement('div');body.className='market-square-menu-body';body.append(rail,content);
  panel.append(quickNav,body);showGroup(0);anchor.append(panel);
- const close=()=>{panel.hidden=true;menuButton.setAttribute('aria-expanded','false');};
- menuButton.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();const open=panel.hidden;panel.hidden=!open;menuButton.setAttribute('aria-expanded',String(open));if(open&&navLinks)navLinks.classList.remove('open');},{capture:true});
- document.addEventListener('click',e=>{if(!anchor.contains(e.target))close();});
+ const backdrop=document.createElement('div');backdrop.className='market-menu-backdrop';backdrop.hidden=true;backdrop.setAttribute('aria-hidden','true');document.body.append(backdrop);
+ menuButton.setAttribute('aria-controls','mobileMenuPanel');
+ const close=()=>{panel.hidden=true;backdrop.hidden=true;document.body.classList.remove('mobile-menu-open');menuButton.setAttribute('aria-expanded','false');};
+ const openMenu=()=>{panel.hidden=false;backdrop.hidden=false;document.body.classList.add('mobile-menu-open');menuButton.setAttribute('aria-expanded','true');if(navLinks)navLinks.classList.remove('open');};
+ menuButton.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();if(panel.hidden)openMenu();else close();},{capture:true});
+ backdrop.addEventListener('click',close);
+ document.addEventListener('click',e=>{if(!anchor.contains(e.target)&&!panel.contains(e.target))close();});
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+ window.addEventListener('resize',()=>{if(!window.matchMedia('(max-width: 680px)').matches)close();},{passive:true});
  panel.addEventListener('click',e=>{if(e.target.closest('a'))close();});
  const oldBar=document.createElement('nav');oldBar.className='market-category-bar';oldBar.setAttribute('aria-hidden','true');oldBar.hidden=true;header.after(oldBar);
 }
