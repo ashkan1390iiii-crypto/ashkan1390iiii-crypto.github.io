@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="marketplace-upgrade.css?v=20261211c">
 <link rel="stylesheet" href="veblixa-ux.css?v=20261210b">
 <link rel="stylesheet" href="veblixa-design-system.css?v=20261210a">
-  <link rel="stylesheet" href="veblixa-premium.css?v=20261211a">
+  <link rel="stylesheet" href="veblixa-premium.css?v=20261211b">
 </head><body><main class="wrap"><article class="card"><a href="index.html">بازگشت به سایت</a><h1 id="title">در حال بارگذاری…</h1><p id="meta" class="muted"></p><div id="content" class="content"></div><p id="error" class="muted"></p></article></main><script>(async()=>{const db=supabase.createClient("https://oczpjbwwogsydzkouxtj.supabase.co","sb_publishable_MS-mpTamnXY57k8pIllgVA_rRpqAEQ0"),slug=new URLSearchParams(location.search).get("slug"),err=document.getElementById("error");if(!slug){err.textContent="نشانی صفحه مشخص نیست.";return}const {data,error}=await db.from("site_pages").select("title,content,meta_description").eq("slug",slug).eq("is_published",true).maybeSingle();if(error||!data){document.getElementById("title").textContent="صفحه پیدا نشد";err.textContent="این صفحه وجود ندارد یا منتشر نشده است.";return}document.title=data.title+" | وب‌ساز مرادی";document.querySelector('meta[name="description"]').content=data.meta_description||"";document.getElementById("title").textContent=data.title;document.getElementById("meta").textContent=data.meta_description||"";document.getElementById("content").textContent=data.content})();</script><script src="marketplace-upgrade.js?v=20261211c"></script>
  <script src="floating-actions.js?v=20261211a" defer></script>
 </body></html>
