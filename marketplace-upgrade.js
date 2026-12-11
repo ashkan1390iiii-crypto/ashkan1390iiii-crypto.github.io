@@ -192,9 +192,27 @@ function addPlanComparison(){
 }
 
 
-function addBottomNavigationBar(){
+ function ensureEligibleSupportButton(eligiblePages,currentPath){
+  const existing=document.querySelector('#chatLauncher');
+  let launcher=document.querySelector('.market-support-launcher');
+  if(!eligiblePages.has(currentPath)){
+   launcher?.remove();
+   return;
+  }
+  if(existing||launcher)return;
+  launcher=document.createElement('a');
+  launcher.className='market-support-launcher';
+  launcher.href='tickets.html';
+  launcher.setAttribute('aria-label','پشتیبانی و ثبت تیکت');
+  launcher.title='پشتیبانی و ثبت تیکت';
+  launcher.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13v-1a8 8 0 0 1 16 0v1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M4 13h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a1 1 0 0 1 1-1Zm16 0h-2a2 2 0 0 0-2 2v2a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a1 1 0 0 0-1-1Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 21h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  document.body.appendChild(launcher);
+ }
+
+ function addBottomNavigationBar(){
  const currentPath=decodeURIComponent(window.location.pathname).replace(/\/+$/,'').split('/').pop()||'index.html';
  const eligiblePages=new Set(['index.html','services.html','pricing.html','compare.html','calculator.html','cart.html','tracking.html','account.html','tickets.html','tools.html','articles.html','contact.html','consultation.html','faq.html','extras.html','preview.html']);
+ ensureEligibleSupportButton(eligiblePages,currentPath);
  if(!eligiblePages.has(currentPath)){
   document.querySelector('.market-empty-bottom-bar')?.remove();
   return;
