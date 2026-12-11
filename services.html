@@ -653,7 +653,7 @@ main>section#services{display:block!important}
    <a class="btn small ghost" href="auth.html" id="authLink">ورود / ثبت‌نام</a>
    <a class="btn small" href="account.html" id="accountLink">پنل مشتری</a>
    <button class="icon-btn" id="themeButton" type="button" title="تغییر تم" aria-label="تغییر تم">◐</button>
-   <button class="icon-btn" id="menuToggle" type="button" aria-label="باز کردن منو" aria-expanded="false">☰</button>
+   <button class="icon-btn" id="menuToggle" type="button" aria-label="باز کردن منو" aria-expanded="false"><span class="menu-icon" aria-hidden="true"><i></i><i></i><i></i></span></button>
   </div>
  </div>
 </header>
@@ -1839,5 +1839,6 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
  <script src="marketplace-upgrade.js?v=20261210navicons1" defer></script>
 <script>
 (async()=>{const priceCards=document.querySelectorAll('.price-card[data-service-id]');try{const db=window.supabase.createClient('https://oczpjbwwogsydzkouxtj.supabase.co','sb_publishable_MS-mpTamnXY57k8pIllgVA_rRpqAEQ0');const {data,error}=await db.from('service_catalog').select('id,name,description,price,is_active').order('sort_order');if(error)throw error;if(!data||!data.length)throw new Error('empty service catalog');const fmt=n=>new Intl.NumberFormat('fa-IR').format(Number(n))+' تومان';data.forEach(s=>{document.querySelectorAll('a[href="cart.html?plan='+s.id+'"]').forEach(link=>{const card=link.closest('article');if(card&&!s.is_active){card.hidden=true;card.style.display='none';return}if(card&&s.is_active){const title=card.querySelector('h3');if(title)title.textContent=s.name;const desc=card.querySelector('p');if(desc&&s.description)desc.textContent=s.description}});document.querySelectorAll('[data-service-id="'+s.id+'"]').forEach(card=>{if(!s.is_active){card.hidden=true;card.style.display='none';return}const title=card.querySelector('h3');if(title)title.textContent=s.name;const value=card.querySelector('.price-value');if(value){const small=value.querySelector('small');value.textContent=fmt(s.price);if(small)value.append(small)}})})}catch(e){priceCards.forEach(card=>{const value=card.querySelector('.price-value');if(value)value.textContent='قیمت به‌روز در دسترس نیست'});console.warn('Service catalog unavailable',e)}})();
-</script></body>
+</script> <script src="floating-actions.js?v=20261211a" defer></script>
+</body>
 </html>

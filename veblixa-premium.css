@@ -76,3 +76,64 @@ body:has(.builder-intro) h1,body:has(.builder-intro) h2,body:has(.builder-intro)
   body.home-page .hero-buttons{justify-content:center}.top{padding-inline:12px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Floating actions and mobile navigation — unified site-wide layer */
+#menuToggle {
+  position:relative;
+  display:none;
+  width:48px;
+  min-width:48px;
+  height:48px;
+  padding:0;
+  border:1px solid rgba(19,184,196,.28);
+  border-radius:14px;
+  color:var(--vx-primary-deep);
+  background:#fff;
+  box-shadow:0 7px 18px rgba(16,42,67,.08);
+}
+#menuToggle:hover{border-color:var(--vx-primary);background:#f2fbfc;transform:translateY(-1px)}
+#menuToggle .menu-icon{display:grid;gap:5px;width:22px}
+#menuToggle .menu-icon i{display:block;height:2px;border-radius:3px;background:currentColor;transition:transform .2s ease,opacity .2s ease}
+#menuToggle[aria-expanded="true"] .menu-icon i:nth-child(1){transform:translateY(7px) rotate(45deg)}
+#menuToggle[aria-expanded="true"] .menu-icon i:nth-child(2){opacity:0}
+#menuToggle[aria-expanded="true"] .menu-icon i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+#navLinks.open{z-index:100;box-shadow:0 20px 45px rgba(16,42,67,.16)}
+#navLinks.open a{min-height:46px;display:flex;align-items:center;border-radius:10px}
+
+#chatLauncher,
+#installAppButton,
+.floating-action{
+  position:fixed!important;
+  z-index:90!important;
+  width:56px;
+  min-width:56px;
+  height:56px;
+  min-height:56px;
+  padding:0!important;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:18px!important;
+  box-shadow:0 12px 30px rgba(16,42,67,.18),0 0 0 4px rgba(255,255,255,.75)!important;
+  transition:transform .2s ease,opacity .2s ease,visibility .2s ease,box-shadow .2s ease!important;
+}
+#chatLauncher{left:18px!important;right:auto!important;bottom:calc(18px + env(safe-area-inset-bottom))!important;background:linear-gradient(145deg,#16c8d5,#087d91)!important;border:0!important}
+#chatLauncher:hover{transform:translateY(-3px) scale(1.03)!important}
+#chatLauncher .market-headset-center{display:grid;place-items:center;width:29px;height:29px}
+#chatLauncher svg{width:29px;height:29px}
+#installAppButton{right:18px!important;left:auto!important;bottom:calc(88px + env(safe-area-inset-bottom))!important;width:auto;min-width:0;padding-inline:16px!important;border:1px solid #a9dce1!important;color:#087d91!important;background:#fff!important;white-space:nowrap;box-shadow:0 10px 25px rgba(16,42,67,.14),0 0 0 4px rgba(255,255,255,.72)!important}
+#installAppButton:hover{transform:translateY(-3px)!important;background:#f2fbfc!important}
+.floating-action-top{right:18px;left:auto;bottom:calc(18px + env(safe-area-inset-bottom));color:#fff;background:linear-gradient(145deg,#102a43,#087d91);border:0;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(8px)}
+.floating-action-top.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+.floating-action-top:hover{transform:translateY(-3px)!important}
+#chatPanel{z-index:95!important;bottom:calc(86px + env(safe-area-inset-bottom))!important}
+@media(max-width:680px){
+  #menuToggle{display:grid;place-items:center}
+  #navLinks.open{position:fixed;top:76px;right:12px;left:12px;max-height:calc(100dvh - 92px);overflow:auto;padding:12px;background:rgba(255,255,255,.97);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--vx-line);border-radius:18px}
+  #navLinks.open a{padding:10px 12px}
+  #installAppButton{right:12px!important;bottom:calc(86px + env(safe-area-inset-bottom))!important;max-width:calc(100vw - 86px);overflow:hidden;text-overflow:ellipsis}
+  #chatLauncher{left:12px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important}
+  .floating-action-top{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
+  #chatPanel{left:12px!important;bottom:calc(80px + env(safe-area-inset-bottom))!important;width:calc(100vw - 24px);max-height:72dvh}
+}
+@media(prefers-reduced-motion:reduce){#menuToggle .menu-icon i,#chatLauncher,#installAppButton,.floating-action{transition:none!important}}

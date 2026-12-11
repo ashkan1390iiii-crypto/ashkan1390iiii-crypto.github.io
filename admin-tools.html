@@ -39,4 +39,5 @@ async function loadStaff(){const {data,error}=await db.from('admin_staff_roles')
 $('staffForm').onsubmit=async e=>{e.preventDefault();const {error}=await db.from('admin_staff_roles').upsert({user_id:$('staffId').value.trim(),display_name:$('staffName').value.trim(),role:$('staffRole').value,permissions:{},is_active:$('staffActive').value==='true',notes:$('staffNotes').value.trim(),updated_at:new Date().toISOString()},{onConflict:'user_id'});if(error)return msg('staffMsg',error.message);msg('staffMsg','نقش و مجوزهای پیش‌فرض آن ذخیره شد.',true);$('staffForm').reset();loadStaff()};
 db.auth.onAuthStateChange(()=>authorize());authorize();
 </script><script src="marketplace-upgrade.js?v=20261204d"></script>
+ <script src="floating-actions.js?v=20261211a" defer></script>
 </body></html>
