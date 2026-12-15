@@ -56,8 +56,13 @@ Deno.serve(async (req: Request) => {
       if (!/^\d+$/.test(orderId)) return json({ error: "invalid_order_id" }, 400, origin);
       const { data: order, error } = await admin.from("orders")
         .select("id,user_id,amount,payment_status,status,tracking_code")
-        .eq("id", orderId).eq("user_id", authData.user.id).single();
-      if (error || !order) return json({ error: "order_not_found" }, 404, origin);
+        .eq("id", orderId).maybeSingle();
+      if (error) {
+        console.error("payment order lookup failed", error.code ?? "db_error");
+        return json({ error: "order_lookup_failed" }, 500, origin);
+      }
+      if (!order) return json({ error: "order_not_found" }, 404, origin);
+      if (order.user_id !== authData.user.id) return json({ error: "order_access_denied" }, 403, origin);
       if (order.payment_status !== "pending" || order.status === "cancelled") {
         return json({ error: "order_not_payable" }, 409, origin);
       }
@@ -105,6 +110,20 @@ Deno.serve(async (req: Request) => {
         .eq("user_id", authData.user.id).single();
       if (error || !tx) return json({ error: "transaction_not_found" }, 404, origin);
       if (tx.status === "succeeded") {
+        // A prior verification may have committed the transaction but failed in an order trigger.
+        // Reconcile the order idempotently; the transaction is already verified by Zibal.
+        const { data: repairedOrder, error: repairError } = await admin.from("orders")
+          .update({ payment_status: "paid", updated_at: new Date().toISOString() })
+          .eq("id", tx.order_id).eq("user_id", authData.user.id)
+          .in("payment_status", ["pending", "paid"])
+          .select("id,payment_status").maybeSingle();
+        if (repairError) {
+          console.error("payment order reconciliation failed", repairError.code ?? "db_error");
+          return json({ error: "order_update_failed" }, 503, origin);
+        }
+        if (!repairedOrder || repairedOrder.payment_status !== "paid") {
+          return json({ error: "order_reconciliation_incomplete" }, 409, origin);
+        }
         return json({ verified: true, orderId: tx.order_id, duplicate: true }, 200, origin);
       }
       if (tx.status !== "pending" || tx.currency !== "IRT") {
