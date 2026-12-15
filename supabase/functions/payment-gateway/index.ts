@@ -8,7 +8,7 @@ const ORIGINS = new Set([
 ]);
 const cors = (origin: string | null) => ({
   "Access-Control-Allow-Origin": origin && ORIGINS.has(origin) ? origin : "https://veblixa.ir",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-provider-signature",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Vary": "Origin",
 });
@@ -33,41 +33,9 @@ Deno.serve(async (req: Request) => {
     try { body = JSON.parse(rawBody); } catch { return json({ error: "invalid_json" }, 400, origin); }
     if (!body || typeof body.action !== "string") return json({ error: "invalid_request" }, 400, origin);
 
-    const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const provider = createProvider();
-
+    // Zibal's IPG callback is a browser redirect, not a signed webhook.
     if (body.action === "webhook") {
-      // Public endpoint: provider adapter MUST verify signature before any database write.
-      const event = await provider.verifyWebhook(req, rawBody, body);
-      if (!event || !event.providerTransactionId || !["succeeded", "failed", "refunded"].includes(event.status)) {
-        return json({ error: "invalid_provider_event" }, 400, origin);
-      }
-      const { data: tx, error: txError } = await admin.from("payment_transactions")
-        .select("id,order_id,amount,currency,status")
-        .eq("provider", provider.name)
-        .eq("provider_transaction_id", event.providerTransactionId)
-        .maybeSingle();
-      if (txError || !tx) return json({ error: "transaction_not_found" }, 404, origin);
-      if (tx.status === "succeeded" || tx.status === "refunded") return json({ received: true, duplicate: true }, 200, origin);
-      if (event.status === "succeeded") {
-        if (Number(tx.amount) !== Number(event.amount) || tx.currency !== event.currency) {
-          return json({ error: "amount_or_currency_mismatch" }, 409, origin);
-        }
-        const { error: updateTx } = await admin.from("payment_transactions")
-          .update({ status: "succeeded", verified_at: new Date().toISOString(), metadata: event.metadata ?? {} })
-          .eq("id", tx.id);
-        if (updateTx) throw updateTx;
-        const { error: updateOrder } = await admin.from("orders")
-          .update({ payment_status: "paid", updated_at: new Date().toISOString() })
-          .eq("id", tx.order_id);
-        if (updateOrder) throw updateOrder;
-      } else {
-        const { error } = await admin.from("payment_transactions")
-          .update({ status: event.status, verified_at: new Date().toISOString(), metadata: event.metadata ?? {} })
-          .eq("id", tx.id);
-        if (error) throw error;
-      }
-      return json({ received: true }, 200, origin);
+      return json({ error: "webhook_not_supported" }, 410, origin);
     }
 
     const authHeader = req.headers.get("authorization") ?? "";
@@ -79,6 +47,9 @@ Deno.serve(async (req: Request) => {
     });
     const { data: authData, error: authError } = await userClient.auth.getUser(token);
     if (authError || !authData.user) return json({ error: "invalid_session" }, 401, origin);
+
+    const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const provider = createProvider();
 
     if (body.action === "create_checkout") {
       const orderId = String(body.orderId ?? "");
@@ -94,18 +65,26 @@ Deno.serve(async (req: Request) => {
         .select("id").eq("order_id", order.id).eq("provider", provider.name).eq("status", "pending").limit(1).maybeSingle();
       if (attemptError) throw attemptError;
       if (activeAttempt) return json({ error: "payment_attempt_already_pending" }, 409, origin);
+
       const checkout = await provider.createCheckout({
-        orderId: String(order.id), trackingCode: order.tracking_code, idempotencyKey: `veblixa-order-${order.id}`,
-        amount: Number(order.amount), currency: "IRT",
+        orderId: String(order.id),
+        trackingCode: order.tracking_code,
+        idempotencyKey: `veblixa-order-${order.id}`,
+        amount: Number(order.amount),
+        currency: "IRT",
         callbackUrl: "https://veblixa.ir/payment-return.html",
       });
       if (!checkout?.providerTransactionId || !checkout?.redirectUrl) {
         return json({ error: "invalid_provider_response" }, 502, origin);
       }
       const { error: insertError } = await admin.from("payment_transactions").insert({
-        order_id: order.id, user_id: authData.user.id, provider: provider.name,
+        order_id: order.id,
+        user_id: authData.user.id,
+        provider: provider.name,
         provider_transaction_id: checkout.providerTransactionId,
-        amount: order.amount, currency: "IRT", status: "pending",
+        amount: order.amount,
+        currency: "IRT",
+        status: "pending",
         metadata: { tracking_code: order.tracking_code },
       });
       if (insertError) throw insertError;
@@ -113,29 +92,46 @@ Deno.serve(async (req: Request) => {
     }
 
     if (body.action === "verify_return") {
-      const result = await provider.verifyReturn(body);
-      if (!result?.providerTransactionId || result.status !== "succeeded") {
-        return json({ error: "payment_not_verified" }, 409, origin);
-      }
+      const payload = body.payload && typeof body.payload === "object"
+        ? body.payload as Record<string, unknown>
+        : {};
+      const trackId = String(payload.trackId ?? payload.trackid ?? "");
+      if (!/^\d{1,20}$/.test(trackId)) return json({ error: "invalid_track_id" }, 400, origin);
+
       const { data: tx, error } = await admin.from("payment_transactions")
         .select("id,order_id,user_id,amount,currency,status")
         .eq("provider", provider.name)
-        .eq("provider_transaction_id", result.providerTransactionId)
+        .eq("provider_transaction_id", trackId)
         .eq("user_id", authData.user.id).single();
       if (error || !tx) return json({ error: "transaction_not_found" }, 404, origin);
-      if (Number(tx.amount) !== Number(result.amount) || tx.currency !== result.currency) {
+      if (tx.status === "succeeded") {
+        return json({ verified: true, orderId: tx.order_id, duplicate: true }, 200, origin);
+      }
+      if (tx.status !== "pending" || tx.currency !== "IRT") {
+        return json({ error: "transaction_not_payable" }, 409, origin);
+      }
+
+      const result = await provider.verifyReturn({ payload });
+      if (!result?.providerTransactionId || result.providerTransactionId !== trackId || result.status !== "succeeded") {
+        return json({ error: "payment_not_verified" }, 409, origin);
+      }
+      // Zibal returns rial (IRR); Veblixa stores toman (IRT).
+      if (Number(tx.amount) * 10 !== Number(result.amount) || result.currency !== "IRR") {
         return json({ error: "amount_or_currency_mismatch" }, 409, origin);
       }
-      if (tx.status !== "succeeded") {
-        const { error: updateTx } = await admin.from("payment_transactions")
-          .update({ status: "succeeded", verified_at: new Date().toISOString(), metadata: result.metadata ?? {} })
-          .eq("id", tx.id);
-        if (updateTx) throw updateTx;
-        const { error: updateOrder } = await admin.from("orders")
-          .update({ payment_status: "paid", updated_at: new Date().toISOString() })
-          .eq("id", tx.order_id);
-        if (updateOrder) throw updateOrder;
+      const zibalOrderId = String(result.metadata?.zibal_order_id ?? "");
+      if (zibalOrderId !== String(tx.order_id)) {
+        return json({ error: "order_id_mismatch" }, 409, origin);
       }
+
+      const { error: updateTx } = await admin.from("payment_transactions")
+        .update({ status: "succeeded", verified_at: new Date().toISOString(), metadata: result.metadata ?? {} })
+        .eq("id", tx.id).eq("status", "pending");
+      if (updateTx) throw updateTx;
+      const { error: updateOrder } = await admin.from("orders")
+        .update({ payment_status: "paid", updated_at: new Date().toISOString() })
+        .eq("id", tx.order_id).eq("user_id", authData.user.id).eq("payment_status", "pending");
+      if (updateOrder) throw updateOrder;
       return json({ verified: true, orderId: tx.order_id }, 200, origin);
     }
 
