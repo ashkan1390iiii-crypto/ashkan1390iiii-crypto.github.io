@@ -146,3 +146,15 @@ html body .enamad-footer>a>img{display:block!important;width:auto!important;max-
 html body .enamad-footer>#zibal-trust-badge{flex:0 0 112px!important;width:112px!important;min-width:112px!important;height:112px!important;min-height:112px!important;margin:0!important;padding:0!important}
 html body .enamad-footer>#zibal-trust-badge img{display:block!important;width:74px!important;height:auto!important;max-width:74px!important;max-height:100px!important;object-fit:contain!important}
 @media(max-width:560px){html body .enamad-footer{gap:10px!important}html body .enamad-footer>a,html body .enamad-footer>#zibal-trust-badge{flex-basis:96px!important;width:96px!important;min-width:96px!important;height:104px!important;min-height:104px!important}html body .enamad-footer>a>img{max-width:88px!important;max-height:92px!important}html body .enamad-footer>#zibal-trust-badge img{width:66px!important;max-width:66px!important}}
+
+/* Royal navy treatment for dark preview cards. */
+html body :where(.pro-dashboard,.mini-store){color:#fff!important;background:#102a56!important;border-color:#2b63c6!important;box-shadow:0 16px 36px rgba(16,42,86,.22)!important}
+html body :where(.pro-dashboard .pro-windowbar,.mini-store strong){color:#dcebff!important}
+html body :where(.pro-dashboard .pro-dashboard-inner,.mini-store .mini-banner,.mini-store .mini-products i){background:#173b86!important}
+html body :where(.pro-dashboard .pro-dash-grid>div){background:#173b86!important;border-color:#2b63c6!important}
+html body :where(.pro-dashboard .pro-progress){background:#0b2147!important}
+html body :where(.pro-dashboard .pro-progress span){background:linear-gradient(90deg,#00a6a6,#42d6d0)!important}
+html body :where(.pro-dashboard .pro-dash-top b,.pro-dashboard .pro-dash-grid b,.mini-store strong){color:#fff!important}
+html body :where(.pro-dashboard .pro-dash-top span,.mini-store .mini-banner){color:#b9ffff!important}
+html body :where(.pro-dashboard .pro-dash-lines i){background:#2b63c6!important}
+html body :where(.mini-store){border-color:#2b63c6!important}
