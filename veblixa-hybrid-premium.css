@@ -117,6 +117,15 @@ html body :where(.empty,.empty-state,.no-data){color:var(--vx-brand-muted)!impor
 :where(:focus-visible){outline:3px solid rgba(20,86,217,.52)!important;outline-offset:3px}
 @media(max-width:700px){html body{font-size:15px}.market-service-card{box-shadow:0 8px 20px rgba(23,32,51,.06)}}
 
+/* Final typography pass: replace residual black copy with the blue-turquoise palette. */
+html body :where(p,li,label,small,td,th,summary,dt,dd,figcaption,blockquote,caption){color:#405a78!important}
+html body :where(.market-menu-trigger,.market-bottom-item,.market-bottom-item.is-active,.market-account-chevron,.market-mega-content h3,.market-mega-links a,.market-category-bar>a,.inner-page-title,.inner-page-card h2,.inner-page-card p,.inner-page-intro,.inner-page-crumb){color:#173b86!important}
+html body :where(.market-menu-trigger:hover,.market-bottom-item:hover,.market-mega-links a:hover,.market-category-bar>a:hover,.market-category-bar>a[aria-current="page"]){color:#00a6a6!important}
+html body :where(.btn,.button,button.primary,input[type=submit]){color:#fff!important}
+html body :where(.btn.ghost,.btn.secondary,.ghost,.secondary,button.secondary){color:#173b86!important}
+html body :where(.market-account-login,.inner-page-button){color:#fff!important}
+html body :where(.market-account-link,.market-orders-shortcut,.market-notifications>summary){color:#173b86!important}
+
 /* Shared finishing: accessible focus, compact mobile layout, no changes to support/floating or bottom navigation */
 :where(:focus-visible){outline:3px solid rgba(8,124,240,.58);outline-offset:3px}
 @media(max-width:700px){
