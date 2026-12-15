@@ -138,3 +138,11 @@ html body :where(.market-account-link,.market-orders-shortcut,.market-notificati
  :where(.actions,.toolbar,.form-actions){gap:9px;flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Trust and payment badges: keep all providers in one centered, balanced row. */
+html body .enamad-footer{display:flex!important;flex-direction:row!important;justify-content:center!important;align-items:center!important;gap:18px!important;flex-wrap:wrap!important;min-height:132px!important;padding:12px 0!important;margin:24px auto 8px!important}
+html body .enamad-footer>a{display:flex!important;flex:0 0 112px!important;width:112px!important;min-width:112px!important;height:112px!important;min-height:112px!important;align-items:center!important;justify-content:center!important}
+html body .enamad-footer>a>img{display:block!important;width:auto!important;max-width:100px!important;height:auto!important;max-height:100px!important;object-fit:contain!important}
+html body .enamad-footer>#zibal-trust-badge{flex:0 0 112px!important;width:112px!important;min-width:112px!important;height:112px!important;min-height:112px!important;margin:0!important;padding:0!important}
+html body .enamad-footer>#zibal-trust-badge img{display:block!important;width:74px!important;height:auto!important;max-width:74px!important;max-height:100px!important;object-fit:contain!important}
+@media(max-width:560px){html body .enamad-footer{gap:10px!important}html body .enamad-footer>a,html body .enamad-footer>#zibal-trust-badge{flex-basis:96px!important;width:96px!important;min-width:96px!important;height:104px!important;min-height:104px!important}html body .enamad-footer>a>img{max-width:88px!important;max-height:92px!important}html body .enamad-footer>#zibal-trust-badge img{width:66px!important;max-width:66px!important}}
