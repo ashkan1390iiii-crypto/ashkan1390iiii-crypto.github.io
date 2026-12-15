@@ -1,30 +1,33 @@
-# Veblixa payment gateway integration scaffold
+# Veblixa Zibal payment gateway
 
-Status: **prepared, not deployed and not accepting money**.
+Status: **adapter implemented in GitHub; Edge Function not yet deployed; checkout defaults to sandbox mode.**
 
-## Current architecture
-- Customer checkout requests are intended to call the Supabase Edge Function `payment-gateway`.
-- User identity and order ownership are checked server-side.
-- Provider secrets belong only in Supabase Edge Function secrets, never in GitHub Pages/browser code.
-- A payment is marked paid only after the provider adapter independently verifies it and amount/currency match the order.
-- The database trigger issues an invoice only after a verified transaction changes the order to paid.
-- Webhook handling is designed to verify the provider signature before writing to the database.
-- Refund processing remains a separate verified provider operation; an admin approval alone must never mark an order refunded.
+## Security and configuration
+- Zibal merchant key is read only from Supabase Edge Function secret `ZIBAL_MERCHANT`.
+- Never put the merchant key in GitHub or browser code.
+- `ZIBAL_MODE` defaults to `sandbox`; the adapter uses Zibal's documented test merchant `zibal` unless `ZIBAL_MODE=live` is explicitly set.
+- Set `ZIBAL_MODE=live` only after successful sandbox tests and confirmation that the merchant account is ready for live payments.
+- Veblixa stores prices in toman (IRT). Zibal expects integer rial (IRR); the adapter converts toman to rial once when creating a payment and checks the returned rial amount against the stored toman amount.
+
+## Flow
+- Authenticated customer checkout calls the Supabase Edge Function `payment-gateway`.
+- The function checks order ownership and payable status on the server.
+- Zibal request endpoint: `POST https://gateway.zibal.ir/v1/request`.
+- The customer is redirected to `https://gateway.zibal.ir/start/{trackId}`.
+- Browser return is not proof of payment. The function calls Zibal's verify endpoint and, for an already-verified response, uses inquiry to confirm status, amount, and order ID.
+- The function marks the order paid only after those server-side checks pass.
+- Zibal's IPG browser callback is unsigned; the function intentionally does not accept an unsigned webhook as proof of payment.
 
 ## Files
-- `index.ts`: authenticated checkout, return verification, webhook orchestration.
-- `provider.ts`: provider adapter contract. All provider calls deliberately fail closed until a specific gateway is selected and implemented from its official API documentation.
+- `supabase/functions/payment-gateway/index.ts`: authenticated checkout and return orchestration.
+- `supabase/functions/payment-gateway/provider.ts`: Zibal request, verify, inquiry, and sandbox/live mode selection.
+- `payment.html`: authenticated checkout button.
+- `payment-return.html`: authenticated server-side verification result.
 
-## Not yet configured
-No provider was selected/configured in this scaffold. No merchant ID, API key, signing secret, callback secret, or live endpoint is present. The Edge Function is **not deployed**. Do not enable the browser checkout button until the adapter is implemented, secrets are set, and sandbox tests pass.
+## Deploy and test
+1. Confirm `ZIBAL_MERCHANT` exists in Supabase Edge Function secrets.
+2. Deploy `payment-gateway` with JWT verification enabled; checkout and return are authenticated by the function.
+3. Keep default sandbox mode. Test successful payment, failed/cancelled payment, repeated return, wrong amount, wrong order, and invalid track ID.
+4. Only after tests pass, set Supabase secret `ZIBAL_MODE=live` and perform an explicitly approved live-payment readiness check.
 
-## When a gateway is selected
-1. Confirm gateway and account owner/authorized merchant.
-2. Implement `provider.ts` against the gateway's current official API docs: payment request, server-side verification, signed webhook validation, and refund endpoint.
-3. Set secrets in Supabase Edge Function secrets (never commit them): `PAYMENT_PROVIDER`, gateway-specific credentials, and any callback/signature secret.
-4. Use `https://veblixa.ir/payment-return.html` as the browser return page. Deploy `payment-gateway` with gateway JWT verification disabled only because its webhook is public; the function itself MUST authenticate checkout/return users and verify webhook signatures.
-5. Test success, failure, cancel, replay/duplicate webhook, wrong amount, wrong currency, invalid signature, expired request, and refund in the provider sandbox.
-6. Enable checkout in `payment.html` only after all tests pass.
-
-## Important
-The project stores site prices in Iranian toman; ledger currency is `IRT`. Verify the provider's unit convention before converting to rial or toman. Never trust a browser return URL as proof of payment.
+Do not enable live payments before the sandbox tests pass.
