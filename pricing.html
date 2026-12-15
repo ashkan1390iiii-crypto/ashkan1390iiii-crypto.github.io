@@ -326,6 +326,17 @@ footer{margin-top:40px;padding:40px 0 18px;border-top:1px solid var(--line)}
 .reference-popular{position:absolute;top:-17px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:6px 19px;border-radius:30px;background:#278763;color:#fff;font-size:12px;font-weight:900;box-shadow:0 8px 18px rgba(39,135,99,.2)}
 @media(max-width:680px){.reference-plans{grid-template-columns:1fr;gap:25px;max-width:520px}.reference-plan{padding:26px 21px 22px;border-radius:25px}.reference-plan-head h3{font-size:21px}.reference-price strong{font-size:42px}}
 
+/* پلن آزمایشی درگاه پرداخت */
+.payment-test-wrap{max-width:680px;margin:34px auto 0}
+.payment-test-card{padding:22px;border:1px dashed #d5a84c;border-radius:22px;background:linear-gradient(145deg,#fffdf5,#fff);color:#202633}
+.payment-test-card .test-label{display:inline-flex;padding:4px 11px;border-radius:20px;background:#fff0c7;color:#805b12;font-size:11px;font-weight:900}
+.payment-test-card h3{margin:10px 0 4px;color:#202633;font-size:20px}
+.payment-test-card p{color:#697586;font-size:12px}
+.payment-test-card .test-price{margin:10px 0;color:#172033;font-size:30px;font-weight:900}
+.payment-test-card .test-price small{font-size:12px;color:#697586}
+.payment-test-card .reference-order{min-height:48px;margin-top:12px;border-color:#b78a2d;color:#805b12}
+.payment-test-card .reference-order:hover{background:#b78a2d;color:white}
+
 /* بخش تعرفه‌ها */
 .pricing-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .price-card{position:relative;display:flex;flex-direction:column;gap:12px}
@@ -910,6 +921,15 @@ main>section#pricing{display:block!important}
     <div class="reference-includes">تمام امکانات پلن VIP</div>
     <ul><li>سامانه/پنل اختصاصی + ۱۵ صفحه</li><li>کدنویسی سفارشی + کش اختصاصی</li><li>هاست حرفه‌ای / سرور اختصاصی</li><li>پشتیبانی رایگان ۱۲ ماهه</li></ul>
     <a class="reference-order" href="cart.html?plan=website-elite">دریافت مشاوره و سفارش</a>
+   </article>
+  </div>
+  <div class="payment-test-wrap reveal" data-plan="payment-test">
+   <article class="payment-test-card">
+    <span class="test-label">فقط برای آزمایش پرداخت</span>
+    <h3>پلن آزمایشی درگاه</h3>
+    <p>این گزینه صرفاً برای بررسی اتصال و بازگشت از درگاه زیبال است و شامل ارائه هیچ خدمت واقعی نمی‌شود.</p>
+    <div class="test-price">۱٬۰۰۰ <small>تومان</small></div>
+    <a class="reference-order" href="cart.html?plan=payment-test">افزودن پلن آزمایشی به سبد خرید ←</a>
    </article>
   </div>
   <div class="market-pricing-guide reveal">
