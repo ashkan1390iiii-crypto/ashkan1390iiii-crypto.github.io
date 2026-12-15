@@ -62,8 +62,12 @@ function paidAmount(value: unknown): number {
 }
 
 export function createProvider(): PaymentProvider {
-  const merchant = Deno.env.get("ZIBAL_MERCHANT")?.trim();
-  if (!merchant) throw new Error("zibal_secret_missing");
+  const configuredMerchant = Deno.env.get("ZIBAL_MERCHANT")?.trim();
+  const mode = (Deno.env.get("ZIBAL_MODE") ?? "sandbox").trim().toLowerCase();
+  if (mode !== "sandbox" && mode !== "live") throw new Error("zibal_mode_invalid");
+  if (mode === "live" && !configuredMerchant) throw new Error("zibal_secret_missing");
+  // Stay in sandbox by default. The real merchant key is used only after an explicit mode switch.
+  const merchant = mode === "live" ? configuredMerchant! : "zibal";
 
   return {
     name: "zibal",
@@ -74,7 +78,7 @@ export function createProvider(): PaymentProvider {
       }
       // Veblixa stores prices in toman (IRT); Zibal's API requires rial (IRR).
       const amountRial = input.amount * 10;
-      if (!Number.isSafeInteger(amountRial)) throw new Error("invalid_order_amount");
+      if (!Number.isSafeInteger(amountRial) || amountRial < 1000) throw new Error("invalid_order_amount");
 
       const result = await post("/v1/request", {
         merchant,
