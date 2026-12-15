@@ -27,6 +27,7 @@ html[data-vx-surface="dark"] :where(.card,.panel,.ticket,.form-card,.stat,.step,
 }
 html[data-vx-surface="dark"] :where(.muted,.desc,.description,.lead,.help-text,small,.subtitle){color:#a9bad0}
 html[data-vx-surface="dark"] :where(a:not(.btn):not(button)){color:#7edcff}
+html[data-vx-surface="dark"] :where(.bottom-nav a,.mobile-nav a,.market-bottom-nav a,.mobile-bottom-nav a){color:inherit}
 html[data-vx-surface="dark"] :where(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){
  color:#f4f8ff;background:#0a1a2e;border:1px solid rgba(140,180,220,.25);border-radius:12px
 }
@@ -59,6 +60,7 @@ html[data-vx-surface="light"] :where(.card,.panel,.ticket,.form-card,.stat,.step
 }
 html[data-vx-surface="light"] :where(.muted,.desc,.description,.lead,.help-text,small,.subtitle){color:var(--vx-hybrid-muted)}
 html[data-vx-surface="light"] :where(a:not(.btn):not(button)){color:#1268c9}
+html[data-vx-surface="light"] :where(.bottom-nav a,.mobile-nav a,.market-bottom-nav a,.mobile-bottom-nav a){color:inherit}
 html[data-vx-surface="light"] :where(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){
  color:var(--vx-hybrid-ink);background:#fff;border:1px solid #d5e0ed;border-radius:12px
 }
