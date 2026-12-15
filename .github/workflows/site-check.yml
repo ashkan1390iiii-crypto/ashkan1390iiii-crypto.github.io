@@ -1,0 +1,52 @@
+name: Veblixa site checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '17 3 * * 0'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate required public assets
+        run: |
+          test -f index.html
+          test -f manifest.webmanifest
+          test -f sw.js
+          test -f logo.svg
+          test -f icon.svg
+          test -f veblixa-app-icon.png
+          python3 -m json.tool manifest.webmanifest >/dev/null
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          sw=Path('sw.js').read_text()
+          paths=re.findall(r"'(/[^']+)'", sw)
+          missing=[p for p in paths if p not in {'/'} and not Path(p.lstrip('/')).exists()]
+          if missing:
+              raise SystemExit('Missing service-worker assets: '+', '.join(missing))
+          PY
+      - name: Run repository integrity checks
+        run: |
+          python3 tests/site-integrity.py
+          python3 tests/seo-integrity.py
+          python3 tests/security-integrity.py
+      - name: Package weekly static backup
+        if: github.event_name == 'schedule'
+        run: |
+          tar --exclude=.git --exclude=.github -czf "veblixa-static-${GITHUB_SHA}.tar.gz" .
+      - name: Upload weekly static backup
+        if: github.event_name == 'schedule'
+        uses: actions/upload-artifact@v4
+        with:
+          name: veblixa-static-backup-${{ github.sha }}
+          path: veblixa-static-${{ github.sha }}.tar.gz
+          retention-days: 30

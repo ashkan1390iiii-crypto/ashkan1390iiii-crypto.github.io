@@ -1,6 +1,6 @@
-const CACHE='veblixa-performance-v67';
+const CACHE='veblixa-performance-v68';
 const CORE=[
- '/', '/index.html','/manifest.webmanifest','/icon.jpg','/icon-192.png','/icon-512.png','/veblixa-app-icon.png','/logo.svg','/404.html','/offline.html',
+ '/', '/index.html','/manifest.webmanifest','/icon.jpg','/icon-192.png','/icon-512.png','/veblixa-app-icon.png','/site-mobile-fixes.css','/veblixa-horizontal.webp','/veblixa-monochrome-white.webp','/logo.svg','/404.html','/offline.html',
  '/site-builder.html','/builder.html','/ai-assistant.html','/services.html','/portfolio.html','/pricing.html','/compare.html','/preview.html','/marketplace-upgrade.css','/veblixa-design-system.css','/veblixa-base-ux.css','/marketplace-upgrade.js','/home-core.js','/inner-pages.js','/profile-menu.js','/seo.js',
  '/calculator.html','/extras.html','/articles.html','/consultation.html',
  '/faq.html','/tools.html','/avid.html','/contact.html','/blog.html',

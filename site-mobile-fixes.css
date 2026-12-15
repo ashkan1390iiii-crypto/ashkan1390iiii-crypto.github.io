@@ -1,0 +1,20 @@
+/* Veblixa shared mobile and brand safeguards */
+img{max-width:100%;}
+.footer-brand-logo{width:min(280px,100%);height:auto;display:block;object-fit:contain;object-position:left center;}
+@media (max-width:680px){
+  .footer-grid{grid-template-columns:1fr!important;gap:20px!important}
+  .footer-grid>div:first-child{grid-column:auto!important}
+  footer .footer-brand-logo{width:min(250px,100%);margin-inline:0}
+  .footer-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+  .nav{gap:8px!important}
+  .nav>.actions{min-width:0;flex-wrap:nowrap!important}
+  .nav .brand{min-width:0;max-width:48vw;overflow:hidden}
+  .nav .brand span{overflow:hidden;text-overflow:ellipsis}
+  .btn{min-height:42px}
+}
+@media (max-width:380px){
+  .nav .brand small,.nav .account-link{display:none!important}
+  .nav>.actions{gap:4px!important}
+  .footer-links{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
