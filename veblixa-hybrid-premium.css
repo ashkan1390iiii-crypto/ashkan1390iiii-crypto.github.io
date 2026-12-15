@@ -80,7 +80,7 @@ html[data-vx-surface="light"] :where(.empty,.empty-state,.no-data){color:#61748c
 /* VEBLIXA — unified royal-blue light identity across every page */
 :root{
  --vx-brand-bg:#f7fafc;--vx-brand-surface:#ffffff;--vx-brand-blue:#1456d9;--vx-brand-teal:#00a6a6;
- --vx-brand-ink:#172033;--vx-brand-muted:#667085;--vx-brand-line:#dfe6ef;
+ --vx-brand-ink:#173b86;--vx-brand-muted:#405a78;--vx-brand-line:#dfe6ef;
 }
 html,html[data-vx-surface="light"],html[data-vx-surface="dark"]{color-scheme:light!important;background:var(--vx-brand-bg)!important}
 html body,html[data-vx-surface="light"] body,html[data-vx-surface="dark"] body{
@@ -93,10 +93,12 @@ html body :where(.sidebar,.side-nav){color:#eef5ff!important;background:#173b86!
 html body :where(.card,.panel,.ticket,.form-card,.stat,.step,.faq,.item,.widget,.dashboard-card,.inner-page-card,.settings-card,.order-card,.service-card,.extra-card,.feature-card,.tool-card,.article-card,.portfolio-card,.hero,.field,.order-row,.settings-note,.reply,.empty,.profile-menu-list,.orders-tabs button){
  color:var(--vx-brand-ink)!important;background:var(--vx-brand-surface)!important;border:1px solid var(--vx-brand-line)!important;border-radius:18px!important;box-shadow:0 10px 28px rgba(23,32,51,.07)!important
 }
-html body :where(h1,h2,h3,h4,.section-kicker,.eyebrow,.title,.brand){color:var(--vx-brand-ink)!important}
+html body :where(h1,h2,h3,h4,.title){color:#173b86!important}
+html body :where(.brand,.section-kicker,.eyebrow){color:#00a6a6!important}
+html body :where(strong,b){color:#173b86!important}
 html body :where(p,span,li,label,small,strong,b,td,th,.muted,.desc,.description,.lead,.help-text,.subtitle,.field small,.field strong,.order-row-meta,.order-row-arrow){color:var(--vx-brand-muted)!important}
 html body :where(a:not(.btn):not(button)){color:var(--vx-brand-blue)!important}
-html body :where(.eyebrow,.section-kicker){color:var(--vx-brand-blue)!important;background:#eef3ff!important;border-color:#cddcff!important}
+html body :where(.eyebrow,.section-kicker){color:#008787!important;background:#e8f8f7!important;border-color:#b8e9e6!important}
 html body :where(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){color:var(--vx-brand-ink)!important;background:#fff!important;border:1px solid #cfd9e6!important;border-radius:12px!important}
 html body :where(input,select,textarea)::placeholder{color:#667085!important;opacity:.82}
 html body :where(table){background:#fff!important;color:var(--vx-brand-ink)!important;border-color:var(--vx-brand-line)!important}
