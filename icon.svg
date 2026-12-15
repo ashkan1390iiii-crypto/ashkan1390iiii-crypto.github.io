@@ -1,1 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Veblixa icon"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#071a3b"/><stop offset="1" stop-color="#020817"/></linearGradient><linearGradient id="v" x1="80" y1="100" x2="420" y2="440" gradientUnits="userSpaceOnUse"><stop stop-color="#72fff4"/><stop offset=".4" stop-color="#10bfff"/><stop offset=".75" stop-color="#0868f5"/><stop offset="1" stop-color="#073cae"/></linearGradient><linearGradient id="orb" x1="55" y1="390" x2="455" y2="170" gradientUnits="userSpaceOnUse"><stop stop-color="#20f4ee"/><stop offset=".5" stop-color="#087bff"/><stop offset="1" stop-color="#8bffff"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="512" height="512" rx="112" fill="url(#bg)"/><rect x="7" y="7" width="498" height="498" rx="106" fill="none" stroke="#075cff" stroke-opacity=".5" stroke-width="5"/><path d="M72 120H160L256 326L352 120H440L256 444Z" fill="url(#v)" stroke="#1bdcff" stroke-width="3" stroke-linejoin="round" filter="url(#glow)"/><path d="M83 126H153L256 326L359 126H429" fill="none" stroke="#d8ffff" stroke-width="6" stroke-linecap="round" opacity=".8"/><path d="M54 316C111 404 300 396 448 235C472 209 462 174 421 164" fill="none" stroke="#00102d" stroke-width="31" stroke-linecap="round"/><path d="M54 306C111 394 300 386 448 225C472 199 462 164 421 154" fill="none" stroke="url(#orb)" stroke-width="22" stroke-linecap="round" filter="url(#glow)"/><path d="M64 300C135 375 305 367 441 221" fill="none" stroke="#c7ffff" stroke-width="3" stroke-linecap="round" opacity=".8"/><g fill="#32e9f2" filter="url(#glow)"><rect x="382" y="62" width="23" height="23" rx="3"/><rect x="425" y="93" width="15" height="15" rx="2"/><rect x="390" y="118" width="27" height="27" rx="3"/><rect x="445" y="145" width="12" height="12" rx="2"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Veblixa logo">
+  <defs>
+    <linearGradient id="leftRibbon" x1="86" y1="74" x2="284" y2="438" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8B2CF5"/>
+      <stop offset="0.52" stop-color="#4C62F5"/>
+      <stop offset="1" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="rightRibbon" x1="238" y1="438" x2="430" y2="76" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#147DEB"/>
+      <stop offset="0.5" stop-color="#16B6D8"/>
+      <stop offset="1" stop-color="#29CED0"/>
+    </linearGradient>
+  </defs>
+  <path d="M74 84C112 84 142 88 165 98L278 312L235 393C221 418 199 432 176 432L74 84Z" fill="url(#leftRibbon)"/>
+  <path d="M438 84C405 85 373 91 348 104L233 313L278 395C291 418 313 432 336 432L438 84Z" fill="url(#rightRibbon)"/>
+  <path d="M166 98C205 112 237 141 257 177L278 216L233 313L207 267L166 98Z" fill="#3475F0" opacity=".92"/>
+</svg>
