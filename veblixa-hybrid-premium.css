@@ -77,30 +77,43 @@ html[data-vx-surface="light"] :where(.btn,.button,button.primary,input[type=subm
 html[data-vx-surface="light"] :where(.btn.ghost,.btn.secondary,.ghost,.secondary,button.secondary){color:#1d3858;background:#edf3fa;border:1px solid #dbe5f0}
 html[data-vx-surface="light"] :where(.empty,.empty-state,.no-data){color:#61748c;background:#f9fbfe;border-color:#d5e0ed}
 
-/* VEBLIXA — unified deep-navy + blue/turquoise identity across every page */
-html,html[data-vx-surface="light"],html[data-vx-surface="dark"]{color-scheme:dark!important;background:#071426!important}
+/* VEBLIXA — unified royal-blue light identity across every page */
+:root{
+ --vx-brand-bg:#f7fafc;--vx-brand-surface:#ffffff;--vx-brand-blue:#1456d9;--vx-brand-teal:#00a6a6;
+ --vx-brand-ink:#172033;--vx-brand-muted:#667085;--vx-brand-line:#dfe6ef;
+}
+html,html[data-vx-surface="light"],html[data-vx-surface="dark"]{color-scheme:light!important;background:var(--vx-brand-bg)!important}
 html body,html[data-vx-surface="light"] body,html[data-vx-surface="dark"] body{
- color:#b9f3f4!important;background:#071426!important;
- background-image:radial-gradient(ellipse at 82% 0,rgba(8,124,240,.16),transparent 34rem),radial-gradient(ellipse at 0 42%,rgba(0,212,216,.08),transparent 27rem)!important
+ color:var(--vx-brand-ink)!important;background:var(--vx-brand-bg)!important;
+ background-image:radial-gradient(ellipse at 88% 0,rgba(20,86,217,.08),transparent 32rem),linear-gradient(180deg,#fff 0%,#f7fafc 58%,#f7fafc 100%)!important
 }
-html body :where(header,.top,.site-header,.app-header,footer,.footer,.sidebar,.side-nav){color:#b9f3f4!important;background-color:#081a30!important;border-color:rgba(0,212,216,.2)!important}
+html body :where(header,.top,.site-header,.app-header){color:var(--vx-brand-ink)!important;background:rgba(255,255,255,.94)!important;border-color:var(--vx-brand-line)!important;box-shadow:0 6px 24px rgba(23,32,51,.07)!important;backdrop-filter:blur(16px)}
+html body :where(footer,.footer){color:#eef5ff!important;background:#172f67!important;border-color:#244b9c!important}
+html body :where(.sidebar,.side-nav){color:#eef5ff!important;background:#173b86!important;border-color:#2856a6!important}
 html body :where(.card,.panel,.ticket,.form-card,.stat,.step,.faq,.item,.widget,.dashboard-card,.inner-page-card,.settings-card,.order-card,.service-card,.extra-card,.feature-card,.tool-card,.article-card,.portfolio-card,.hero,.field,.order-row,.settings-note,.reply,.empty,.profile-menu-list,.orders-tabs button){
- color:#b9f3f4!important;background:#0b2038!important;border-color:rgba(0,212,216,.22)!important
+ color:var(--vx-brand-ink)!important;background:var(--vx-brand-surface)!important;border:1px solid var(--vx-brand-line)!important;border-radius:18px!important;box-shadow:0 10px 28px rgba(23,32,51,.07)!important
 }
-html body :where(h1,h2,h3,h4,.section-kicker,.eyebrow,.title,.brand){color:#00d4d8!important}
-html body :where(p,span,li,label,small,strong,b,td,th,.muted,.desc,.description,.lead,.help-text,.subtitle,.field small,.field strong,.order-row-meta,.order-row-arrow){color:#8edfe5!important}
-html body :where(a:not(.btn):not(button)){color:#39cfe0!important}
-html body :where(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){
- color:#b9f3f4!important;background:#071a30!important;border:1px solid rgba(0,212,216,.28)!important
-}
-html body :where(table){background:#0b2038!important;color:#b9f3f4!important;border-color:rgba(0,212,216,.2)!important}
-html body :where(.btn,.button,button.primary,input[type=submit]){
- color:#061426!important;background:linear-gradient(110deg,#00d4d8,#168cff)!important;border-color:transparent!important
-}
-html body :where(.btn.ghost,.btn.secondary,.ghost,.secondary,button.secondary){
- color:#8eeff0!important;background:#102b48!important;border:1px solid rgba(0,212,216,.28)!important
-}
-html body :where(.status,.pill,.order-row-amount){color:#00d4d8!important}
+html body :where(h1,h2,h3,h4,.section-kicker,.eyebrow,.title,.brand){color:var(--vx-brand-ink)!important}
+html body :where(p,span,li,label,small,strong,b,td,th,.muted,.desc,.description,.lead,.help-text,.subtitle,.field small,.field strong,.order-row-meta,.order-row-arrow){color:var(--vx-brand-muted)!important}
+html body :where(a:not(.btn):not(button)){color:var(--vx-brand-blue)!important}
+html body :where(.eyebrow,.section-kicker){color:var(--vx-brand-blue)!important;background:#eef3ff!important;border-color:#cddcff!important}
+html body :where(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){color:var(--vx-brand-ink)!important;background:#fff!important;border:1px solid #cfd9e6!important;border-radius:12px!important}
+html body :where(input,select,textarea)::placeholder{color:#667085!important;opacity:.82}
+html body :where(table){background:#fff!important;color:var(--vx-brand-ink)!important;border-color:var(--vx-brand-line)!important}
+html body :where(th){background:#edf3ff!important;color:#173b86!important}
+html body :where(td){border-color:#e6ebf2!important}
+html body :where(.btn,.button,button.primary,input[type=submit]){color:#fff!important;background:linear-gradient(115deg,#1456d9,#0f3fa8)!important;border-color:transparent!important;box-shadow:0 8px 18px rgba(20,86,217,.18)!important}
+html body :where(.btn:hover,.button:hover,button.primary:hover,input[type=submit]:hover){filter:brightness(1.05);box-shadow:0 10px 22px rgba(20,86,217,.24)!important}
+html body :where(.btn.ghost,.btn.secondary,.ghost,.secondary,button.secondary){color:#173b86!important;background:#fff!important;border:1px solid #cfdcf0!important;box-shadow:0 3px 10px rgba(23,32,51,.05)!important}
+html body :where(.btn.ghost:hover,.btn.secondary:hover,.ghost:hover,.secondary:hover,button.secondary:hover){color:var(--vx-brand-blue)!important;background:#eef3ff!important;border-color:#9db7ea!important}
+html body :where(.icon-btn,.icon-button,.icon-only,[data-icon-button]){color:var(--vx-brand-blue)!important;background:#f1f5ff!important;border-color:#cddcff!important}
+html body :where(.status,.pill,.order-row-amount){color:#087878!important;background:#e8f8f7!important}
+html body :where(.success,.alert-success){color:#126443!important;background:#eaf8f1!important;border-color:#bce8d2!important}
+html body :where(.error,.alert-danger){color:#a62d43!important;background:#fff0f2!important;border-color:#f2c4cd!important}
+html body :where(.warning,.alert-warning){color:#8b5b13!important;background:#fff7e8!important;border-color:#f1d9a9!important}
+html body :where(.empty,.empty-state,.no-data){color:var(--vx-brand-muted)!important;background:#fbfcfe!important;border-color:#cbd8e7!important}
+:where(:focus-visible){outline:3px solid rgba(20,86,217,.52)!important;outline-offset:3px}
+@media(max-width:700px){html body{font-size:15px}.market-service-card{box-shadow:0 8px 20px rgba(23,32,51,.06)}}
 
 /* Shared finishing: accessible focus, compact mobile layout, no changes to support/floating or bottom navigation */
 :where(:focus-visible){outline:3px solid rgba(8,124,240,.58);outline-offset:3px}
