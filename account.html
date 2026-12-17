@@ -289,6 +289,7 @@ $('profileForm').addEventListener('submit',async e=>{
  }catch(error){msg('profileMessage',error.message||'ذخیره پروفایل ناموفق بود.',true)}
  finally{button.disabled=false}
 });
+async function cancelErrorMessage(error,fallback){try{const response=error?.context;if(response&&typeof response.clone==='function'){const body=await response.clone().json();if(body?.error)return body.error;}}catch(_){}return error?.message&&error.message!=='Edge Function returned a non-2xx status code'?error.message:fallback;}
 async function loadOrders(){
  const panels={current:$('ordersCurrent'),completed:$('ordersCompleted'),cancelled:$('ordersCancelled')};
  Object.values(panels).forEach(box=>box.replaceChildren());
@@ -333,7 +334,7 @@ async function loadOrders(){
        msg('pageMessage','سفارش با موفقیت لغو شد.');
       }catch(error){
        cancel.disabled=false;cancel.textContent='لغو سفارش';
-       msg('pageMessage',error.message||'لغو سفارش انجام نشد.',true);
+       msg('pageMessage',await cancelErrorMessage(error,'لغو سفارش انجام نشد. اگر پرداخت سفارش در حال پیگیری باشد، ابتدا باید نتیجه پرداخت مشخص شود.'),true);
       }
      });
      actions.append(cancel);card.append(actions);
