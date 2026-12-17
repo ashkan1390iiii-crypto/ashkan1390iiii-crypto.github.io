@@ -298,9 +298,10 @@ async function loadOrders(){
    .select('id,customer_name,phone,site_type,description,status,created_at,updated_at,tracking_code,amount,base_amount,payment_status,discount_code,discount_percent,service_items')
    .eq('user_id',user.id).order('created_at',{ascending:false}).limit(100);
   if(error)throw error;
-  const rows=data||[];
+  const rows=(data||[]).slice().sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+  // دسته‌بندی فقط بر اساس وضعیت سفارش در پنل مدیریت است؛ وضعیت پرداخت ملاک تکمیل نیست.
   const groups={
-   current:rows.filter(o=>!['completed','cancelled'].includes(o.status)),
+   current:rows.filter(o=>o.status!=='completed'&&o.status!=='cancelled'),
    completed:rows.filter(o=>o.status==='completed'),
    cancelled:rows.filter(o=>o.status==='cancelled')
   };
