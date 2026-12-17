@@ -163,7 +163,7 @@ input[type=file]{padding:9px}textarea{min-height:85px;resize:vertical}
 
  <section class="card" id="ordersList">
   <div class="section-kicker">مدیریت سفارش‌ها</div><h2>سفارش‌های من</h2>
-  <div class="orders-tabs" role="tablist" aria-label="دسته‌بندی سفارش‌ها"><button type="button" role="tab" data-order-tab="current" aria-selected="true">جاری</button><button type="button" role="tab" data-order-tab="completed" aria-selected="false">تکمیل‌شده</button><button type="button" role="tab" data-order-tab="cancelled" aria-selected="false">لغوشده</button></div>
+  <p class="muted">امکان لغو برای سفارش جدید و پرداخت‌نشده فعال است. سفارش‌های پرداخت‌شده از مسیر درخواست بازپرداخت پیگیری می‌شوند.</p>\n  <div class="orders-tabs" role="tablist" aria-label="دسته‌بندی سفارش‌ها"><button type="button" role="tab" data-order-tab="current" aria-selected="true">جاری</button><button type="button" role="tab" data-order-tab="completed" aria-selected="false">تکمیل‌شده</button><button type="button" role="tab" data-order-tab="cancelled" aria-selected="false">لغوشده</button></div>
   <div id="ordersCurrent" role="tabpanel"><div class="empty">در حال دریافت سفارش‌ها...</div></div>
   <div id="ordersCompleted" role="tabpanel" hidden></div>
   <div id="ordersCancelled" role="tabpanel" hidden></div>
@@ -316,7 +316,29 @@ async function loadOrders(){
     side.append(el('span','pill',paymentLabels[o.payment_status]||'نامشخص'));
     side.append(el('span','order-row-amount',money(o.amount)));
     side.append(el('span','order-row-arrow','مشاهده جزئیات ←'));
-    link.append(main,side);box.append(link);
+    link.append(main,side);
+    const card=el('article','item');card.append(link);
+    if(key==='current'&&o.status==='new'&&o.payment_status==='pending'){
+     const actions=el('div','actions');
+     const cancel=el('button','btn danger-btn','لغو سفارش');
+     cancel.type='button';
+     cancel.addEventListener('click',async()=>{
+      if(!confirm('از لغو این سفارش مطمئن هستی؟ پس از لغو، سفارش به بخش لغوشده‌ها منتقل می‌شود.'))return;
+      cancel.disabled=true;cancel.textContent='در حال لغو...';
+      try{
+       const {data,error}=await db.functions.invoke('customer-order-cancel',{body:{order_id:o.id}});
+       if(error)throw new Error(data?.error||error.message||'درخواست لغو انجام نشد.');
+       if(data?.error)throw new Error(data.error);
+       await loadOrders();
+       msg('pageMessage','سفارش با موفقیت لغو شد.');
+      }catch(error){
+       cancel.disabled=false;cancel.textContent='لغو سفارش';
+       msg('pageMessage',error.message||'لغو سفارش انجام نشد.',true);
+      }
+     });
+     actions.append(cancel);card.append(actions);
+    }
+    box.append(card);
    });
   }
  }catch(error){
