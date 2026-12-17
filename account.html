@@ -62,84 +62,25 @@ input[type=file]{padding:9px}textarea{min-height:85px;resize:vertical}
 <script src="veblixa-hybrid-theme.js?v=1" defer></script>
 <link rel="stylesheet" href="site-mobile-fixes.css?v=20261215">
 
-<style id="profile-layout-refresh">
-/* Profile layout refresh: visual-only, keeps existing forms and IDs intact */
-body{background:radial-gradient(ellipse at 85% -10%,rgba(31,104,145,.24),transparent 38rem),#07111f!important}
-.wrap{width:min(1040px,calc(100% - 28px))!important;margin:20px auto 90px!important}
-.top{padding:10px 2px 16px!important;margin-bottom:12px!important;border-bottom:1px solid rgba(148,190,225,.14)}
-.brand{letter-spacing:-.3px}
-.hero{padding:18px 22px!important;border-radius:22px!important;background:linear-gradient(120deg,rgba(18,49,76,.98),rgba(12,31,51,.96))!important;box-shadow:0 12px 32px #0002}
-.hero>div{min-width:0}.hero .muted{overflow-wrap:anywhere}
-.avatar{box-shadow:0 0 0 5px rgba(94,231,245,.08)}
-.account-nav{position:sticky;top:8px;z-index:30;display:flex!important;gap:7px!important;padding:9px!important;margin:14px 0 20px!important;border:1px solid rgba(148,190,225,.16);border-radius:16px;background:rgba(7,17,31,.92);backdrop-filter:blur(14px);box-shadow:0 8px 24px #0003}
-.account-nav a{flex:0 0 auto!important;border-radius:999px!important;padding:9px 14px!important;background:#102942!important;border-color:rgba(148,190,225,.12)!important}
-.card{padding:clamp(16px,2.4vw,24px)!important;margin:14px 0!important;border-radius:20px!important;background:linear-gradient(145deg,rgba(17,39,62,.98),rgba(12,29,47,.98))!important;box-shadow:0 10px 26px rgba(0,0,0,.14)}
-.card h2{display:flex;align-items:center;gap:9px;margin-bottom:16px!important;font-size:18px!important}
-.section-kicker{letter-spacing:.2px}
-.grid,.settings-grid{gap:14px!important}
-input,textarea{min-height:46px;border-radius:12px!important;background:#081a2b!important;border-color:rgba(148,190,225,.22)!important}
-input:focus,textarea:focus{outline:2px solid rgba(94,231,245,.28);border-color:#5ee7f5!important}
-.actions{gap:9px!important;align-items:center}
-.actions .btn,.actions a{min-height:42px;border-radius:12px!important}
-.item{border-radius:15px!important;padding:15px!important;background:rgba(6,23,39,.72)!important}
-.orders-tabs{position:sticky;top:68px;z-index:20;padding:7px;border:1px solid rgba(148,190,225,.14);border-radius:15px;background:rgba(7,17,31,.94)}
-.order-row{margin:0!important;border:0!important;background:transparent!important;padding:4px!important}
-.item:has(.order-row){padding:12px!important}
-.empty{border:1px dashed rgba(148,190,225,.2);border-radius:13px;margin:8px 0}
-.profile-menu-list{backdrop-filter:blur(16px)}
-@media(max-width:620px){
- .wrap{width:calc(100% - 20px)!important;margin:10px auto 80px!important}
- .top{align-items:center!important;gap:9px!important}
- .brand{font-size:15px!important}
- .top>.links{gap:6px!important}
- .top>.links>a{padding:9px 11px!important;font-size:11px!important}
- .hero{gap:13px!important;padding:15px!important;align-items:center!important}
- .avatar{width:64px!important;height:64px!important;flex-basis:64px!important}
- .hero h1{font-size:18px!important}
- .account-nav{top:4px;margin:10px -2px 15px!important;padding:7px!important}
- .account-nav a{font-size:11px!important;padding:8px 11px!important}
- .card{padding:15px!important;margin:11px 0!important;border-radius:17px!important}
- .card h2{font-size:16px!important}
- .orders-tabs{top:58px}
- .order-row{align-items:flex-start!important}
- .order-row-side{max-width:42%;white-space:nowrap}
- .profile-coupon-row{align-items:stretch}
- .profile-coupon-row input{min-width:0}
-}
-@media(min-width:900px){.wrap{display:block}.card{scroll-margin-top:85px}.hero{scroll-margin-top:85px}}
-</style>
+
 
 <style id="digikala-profile-menu">
-#profileDashboard{display:grid;gap:14px;margin:18px 0 90px}
-.dash-welcome{padding:18px;border-radius:20px;background:linear-gradient(115deg,#123b5a,#10243a);border:1px solid rgba(94,231,245,.22)}
-.dash-welcome h2{margin:0 0 5px;font-size:18px}.dash-welcome p{margin:0;color:#b8cbdc;font-size:12px}
-.dash-group{padding:15px;border-radius:18px;background:#10233a;border:1px solid rgba(148,190,225,.16)}
-.dash-group-title{font-size:13px;font-weight:900;color:#5ee7f5;margin:0 0 10px}
+#profileDashboard{display:grid;gap:14px;margin:18px 0 90px;color:#222}
+.dash-welcome{padding:18px;border-radius:16px;background:#fff;border:1px solid #e8e8e8;box-shadow:0 2px 8px rgba(0,0,0,.035)}
+.dash-welcome h2{margin:0 0 5px;font-size:18px;color:#222}.dash-welcome p{margin:0;color:#777;font-size:12px}
+.dash-group{padding:15px;border-radius:16px;background:#fff;border:1px solid #e8e8e8;box-shadow:0 2px 8px rgba(0,0,0,.035)}
+.dash-group-title{font-size:13px;font-weight:900;color:#555;margin:0 0 10px}
 .dash-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.dash-link{display:flex;align-items:center;gap:11px;min-height:65px;padding:11px;border:1px solid rgba(148,190,225,.15);border-radius:14px;background:#0a1c2e;color:#f4f8ff;text-decoration:none;font-size:12px;font-weight:700}
-.dash-link:active,.dash-link:hover{border-color:#5ee7f5;background:#12334d}
-.dash-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:#173d50;font-size:20px}
-.dash-arrow{margin-inline-start:auto;color:#8da8bd;font-size:19px}
-.profile-back{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:11px 14px;border:1px solid rgba(94,231,245,.24);border-radius:12px;background:#102942;color:#5ee7f5;font:inherit;font-weight:800;cursor:pointer}
+.dash-link{display:flex;align-items:center;gap:11px;min-height:65px;padding:11px;border:1px solid #ededed;border-radius:12px;background:#fff;color:#292929;text-decoration:none;font-size:12px;font-weight:700}
+.dash-link:active,.dash-link:hover{border-color:#bbb;background:#fafafa}
+.dash-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:11px;background:#f5f5f5;font-size:20px}
+.dash-arrow{margin-inline-start:auto;color:#999;font-size:19px}
+.profile-back{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:11px 14px;border:1px solid #e5e5e5;border-radius:11px;background:#fff;color:#333;font:inherit;font-weight:800;cursor:pointer}
 .profile-page-hidden{display:none!important}
-.account-nav{display:none!important}
-@media(max-width:620px){#profileDashboard{margin:12px 0 100px}.dash-welcome{padding:16px}.dash-group{padding:12px}.dash-grid{gap:8px}.dash-link{min-height:68px;padding:9px;font-size:11px}.dash-icon{width:34px;height:34px;flex-basis:34px;font-size:18px}}
+@media(max-width:620px){#profileDashboard{margin:12px 0 100px}.dash-welcome{padding:15px}.dash-group{padding:12px}.dash-grid{gap:8px}.dash-link{min-height:66px;padding:9px;font-size:11px}.dash-icon{width:34px;height:34px;flex-basis:34px;font-size:18px}}
 </style>
 
-<style id="veblixa-navy-profile-restore">
-html,body{background:#07111f!important;color:#f4f8ff!important;color-scheme:dark!important}
-body{background-image:radial-gradient(ellipse at 85% -10%,rgba(31,104,145,.24),transparent 38rem)!important}
-#profileDashboard .dash-group{background:#10233a!important;color:#f4f8ff!important;border-color:rgba(148,190,225,.2)!important}
-#profileDashboard .dash-welcome{background:linear-gradient(115deg,#123b5a,#10243a)!important;color:#f4f8ff!important}
-#profileDashboard .dash-link{background:#0b1c2e!important;color:#f4f8ff!important;border-color:rgba(148,190,225,.2)!important}
-#profileDashboard .dash-icon{background:#173d50!important;color:#5ee7f5!important}
-#profileDashboard .dash-group-title{color:#5ee7f5!important}
-#profileDashboard .dash-link:hover{background:#17314d!important;border-color:#5ee7f5!important}
-main.wrap>.hero,main.wrap>.card{background:linear-gradient(145deg,#11273e,#0c1d2f)!important;color:#f4f8ff!important;border-color:rgba(148,190,225,.2)!important}
-main.wrap .profile-back{background:#102942!important;color:#5ee7f5!important;border-color:rgba(94,231,245,.3)!important}
-main.wrap input,main.wrap textarea,main.wrap select{background:#081a2b!important;color:#f4f8ff!important;border-color:rgba(148,190,225,.22)!important}
-main.wrap .muted{color:#a7b8cc!important}
-</style>
+
 </head>
 <body>
 <main class="wrap">
