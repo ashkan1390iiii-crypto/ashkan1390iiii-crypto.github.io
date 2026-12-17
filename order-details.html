@@ -33,6 +33,7 @@ body.order-detail-page{background:radial-gradient(ellipse at 85% 0,rgba(24,104,2
 (()=>{'use strict';const db=window.supabase.createClient('https://oczpjbwwogsydzkouxtj.supabase.co','sb_publishable_MS-mpTamnXY57k8pIllgVA_rRpqAEQ0');const $=id=>document.getElementById(id);const params=new URLSearchParams(location.search);const id=params.get('id');const money=v=>new Intl.NumberFormat('fa-IR',{maximumFractionDigits:0}).format(Number(v||0))+' تومان';const date=v=>v?new Date(v).toLocaleString('fa-IR'):'—';const statuses={new:'ثبت‌شده',reviewing:'در حال بررسی',in_progress:'در حال انجام',completed:'تکمیل‌شده',cancelled:'لغوشده'};const payments={pending:'در انتظار پرداخت',paid:'پرداخت تأیید شده',refunded:'بازپرداخت‌شده'};
 function field(host,label,value){const d=document.createElement('div');d.className='field';const s=document.createElement('small');s.textContent=label;const b=document.createElement('strong');b.textContent=value??'—';d.append(s,b);host.append(d)}
 function service(host,name,price){const d=document.createElement('div');d.className='service';const a=document.createElement('span');a.textContent=name;const b=document.createElement('strong');b.textContent=money(price);d.append(a,b);host.append(d)}
+async function cancelErrorMessage(error,fallback){try{const response=error?.context;if(response&&typeof response.clone==='function'){const body=await response.clone().json();if(body?.error)return body.error;}}catch(_){}return error?.message&&error.message!=='Edge Function returned a non-2xx status code'?error.message:fallback;}
 async function init(){try{$('orderActions').replaceChildren();if(!id||!/^\d+$/.test(id))throw new Error('شناسه سفارش معتبر نیست.');const{data:auth,error:authError}=await db.auth.getUser();if(authError||!auth.user){location.href='auth.html?next='+encodeURIComponent('order-details.html?id='+id);return}
 const{data:o,error}=await db.from('orders').select('id,customer_name,phone,site_type,description,status,created_at,updated_at,tracking_code,amount,base_amount,payment_status,discount_code,discount_percent,service_items').eq('id',id).eq('user_id',auth.user.id).single();if(error)throw error;
 $('loadMessage').hidden=true;$('orderContent').hidden=false;
@@ -56,7 +57,7 @@ if(o.status==='new'&&o.payment_status==='pending'){
    location.reload();
   }catch(err){
    cancel.disabled=false;cancel.textContent='لغو سفارش';
-   alert(err.message||'لغو سفارش انجام نشد.');
+   alert(await cancelErrorMessage(err,'لغو سفارش انجام نشد. اگر پرداخت سفارش در حال پیگیری باشد، ابتدا باید نتیجه پرداخت مشخص شود.'));
   }
  });
  $('orderActions').append(cancel);
