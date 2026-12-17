@@ -7,16 +7,34 @@
 <link rel="stylesheet" href="veblixa-hybrid-premium.css?v=1">
 <script src="veblixa-hybrid-theme.js?v=1" defer></script>
 <link rel="stylesheet" href="site-mobile-fixes.css?v=20261215">
-<link rel="stylesheet" href="veblixa-final-polish.css?v=20261218">
-</head>
-<body><main class="wrap"><header class="top"><a class="brand" href="index.html">Veblixa</a><nav class="nav"><a class="ghost" href="account.html#ordersList">پروفایل و سفارش‌ها</a><a class="ghost" href="tracking.html">پیگیری سفارش</a></nav></header>
+<style id="order-details-page-fix">
+body.order-detail-page{background:radial-gradient(ellipse at 85% 0,rgba(24,104,210,.22),transparent 34rem),linear-gradient(180deg,#071426,#091a2e 60%,#071426)!important;color:#f4f8ff!important}
+.order-detail-page .wrap{width:min(850px,calc(100% - 28px));margin:22px auto 48px}
+.order-detail-page .top{background:rgba(9,26,46,.92)!important;border:1px solid rgba(126,185,235,.16);border-radius:16px;padding:13px 15px}
+.order-detail-page .card{background:linear-gradient(145deg,rgba(16,37,65,.98),rgba(10,28,50,.98))!important;border:1px solid rgba(133,174,217,.2)!important;border-radius:20px!important;box-shadow:0 14px 34px rgba(0,0,0,.2)!important;color:#f4f8ff!important}
+.order-detail-page h1,.order-detail-page h2,.order-detail-page .title{color:#f4f8ff!important}
+.order-detail-page .muted,.order-detail-page #description{color:#b6c8dc!important}
+.order-detail-page .field{background:#0b1c31!important;border:1px solid rgba(133,174,217,.22)!important;color:#f4f8ff!important}
+.order-detail-page .field small{color:#9fb5ce!important}
+.order-detail-page .field strong{color:#f4f8ff!important}
+.order-detail-page .service{border-color:rgba(133,174,217,.18)!important;color:#eaf3ff}
+.order-detail-page .status{background:#123b50!important;color:#79e8f1!important;border:1px solid rgba(94,231,245,.2)}
+.order-detail-page .actions{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:20px}
+.order-detail-page .actions .btn{display:flex;justify-content:center;align-items:center;width:100%;min-height:48px;border-radius:13px;background:linear-gradient(110deg,#1762d4,#1247a8)!important;color:#fff!important;border:1px solid rgba(111,169,255,.25)!important;box-shadow:0 8px 18px rgba(13,67,160,.2);font-size:14px}
+.order-detail-page .actions .btn.pay{background:linear-gradient(110deg,#0daebc,#1682d5)!important;color:#041a2b!important}
+.order-detail-page .actions .btn.cancel-order{background:linear-gradient(110deg,#a83249,#7f2338)!important;color:#fff!important;border-color:rgba(255,135,149,.35)!important}
+.order-detail-page .actions .status{display:block;padding:11px 13px;border-radius:12px}
+@media(min-width:560px){.order-detail-page .actions{flex-direction:row;flex-wrap:wrap}.order-detail-page .actions .btn{width:auto;min-width:190px}}
+</style></head>
+<body class="order-detail-page"><main class="wrap"><header class="top"><a class="brand" href="index.html">Veblixa</a><nav class="nav"><a class="ghost" href="account.html#ordersList">پروفایل و سفارش‌ها</a><a class="ghost" href="tracking.html">پیگیری سفارش</a></nav></header>
 <section class="card"><h1 class="title">جزئیات سفارش</h1><p class="muted" id="loadMessage">در حال دریافت اطلاعات سفارش…</p><div id="orderContent" hidden>
 <div class="grid" id="orderMeta"></div><h2>خدمات سفارش</h2><div id="serviceList"></div><h2>اطلاعات سفارش</h2><div class="grid" id="customerMeta"></div><h2>توضیحات</h2><p id="description" style="white-space:pre-wrap;overflow-wrap:anywhere"></p><div class="actions" id="orderActions"></div></div></section></main>
 <script>
 (()=>{'use strict';const db=window.supabase.createClient('https://oczpjbwwogsydzkouxtj.supabase.co','sb_publishable_MS-mpTamnXY57k8pIllgVA_rRpqAEQ0');const $=id=>document.getElementById(id);const params=new URLSearchParams(location.search);const id=params.get('id');const money=v=>new Intl.NumberFormat('fa-IR',{maximumFractionDigits:0}).format(Number(v||0))+' تومان';const date=v=>v?new Date(v).toLocaleString('fa-IR'):'—';const statuses={new:'ثبت‌شده',reviewing:'در حال بررسی',in_progress:'در حال انجام',completed:'تکمیل‌شده',cancelled:'لغوشده'};const payments={pending:'در انتظار پرداخت',paid:'پرداخت تأیید شده',refunded:'بازپرداخت‌شده'};
 function field(host,label,value){const d=document.createElement('div');d.className='field';const s=document.createElement('small');s.textContent=label;const b=document.createElement('strong');b.textContent=value??'—';d.append(s,b);host.append(d)}
 function service(host,name,price){const d=document.createElement('div');d.className='service';const a=document.createElement('span');a.textContent=name;const b=document.createElement('strong');b.textContent=money(price);d.append(a,b);host.append(d)}
-async function init(){try{if(!id||!/^\d+$/.test(id))throw new Error('شناسه سفارش معتبر نیست.');const{data:auth,error:authError}=await db.auth.getUser();if(authError||!auth.user){location.href='auth.html?next='+encodeURIComponent('order-details.html?id='+id);return}
+async function cancelErrorMessage(error,fallback){try{const response=error?.context;if(response&&typeof response.clone==='function'){const body=await response.clone().json();if(body?.error)return body.error;}}catch(_){}return error?.message&&error.message!=='Edge Function returned a non-2xx status code'?error.message:fallback;}
+async function init(){try{$('orderActions').replaceChildren();if(!id||!/^\d+$/.test(id))throw new Error('شناسه سفارش معتبر نیست.');const{data:auth,error:authError}=await db.auth.getUser();if(authError||!auth.user){location.href='auth.html?next='+encodeURIComponent('order-details.html?id='+id);return}
 const{data:o,error}=await db.from('orders').select('id,customer_name,phone,site_type,description,status,created_at,updated_at,tracking_code,amount,base_amount,payment_status,discount_code,discount_percent,service_items').eq('id',id).eq('user_id',auth.user.id).single();if(error)throw error;
 $('loadMessage').hidden=true;$('orderContent').hidden=false;
 field($('orderMeta'),'کد پیگیری',o.tracking_code);field($('orderMeta'),'وضعیت سفارش',statuses[o.status]||o.status);field($('orderMeta'),'وضعیت پرداخت',payments[o.payment_status]||o.payment_status);field($('orderMeta'),'تاریخ ثبت',date(o.created_at));field($('orderMeta'),'آخرین به‌روزرسانی',date(o.updated_at));field($('orderMeta'),'مبلغ ثبت‌شده سفارش',money(o.amount));
@@ -25,6 +43,25 @@ if(Number(o.discount_percent)>0)service(list,'تخفیف کد '+(o.discount_code
 field($('customerMeta'),'نام مشتری',o.customer_name);field($('customerMeta'),'شماره تماس',o.phone);field($('customerMeta'),'نوع سفارش',o.site_type);field($('customerMeta'),'درصد تخفیف',Number(o.discount_percent||0)+'٪');
 $('description').textContent=o.description||'توضیحی ثبت نشده است.';
 if(o.payment_status==='pending'&&o.status!=='cancelled'){const a=document.createElement('a');a.className='btn pay';a.href='payment.html?order='+encodeURIComponent(o.id);a.textContent='مشاهده وضعیت پرداخت';$('orderActions').append(a)}
+if(o.status==='new'&&o.payment_status==='pending'){
+ const cancel=document.createElement('button');
+ cancel.type='button';cancel.className='btn';cancel.textContent='لغو سفارش';
+ cancel.style.background='#ff8795';cancel.style.color='#07111f';
+ cancel.addEventListener('click',async()=>{
+  if(!confirm('از لغو این سفارش مطمئن هستی؟'))return;
+  cancel.disabled=true;cancel.textContent='در حال لغو...';
+  try{
+   const {data,error}=await db.functions.invoke('customer-order-cancel',{body:{order_id:o.id}});
+   if(error)throw new Error(data?.error||error.message||'لغو سفارش انجام نشد.');
+   if(data?.error)throw new Error(data.error);
+   location.reload();
+  }catch(err){
+   cancel.disabled=false;cancel.textContent='لغو سفارش';
+   alert(await cancelErrorMessage(err,'لغو سفارش انجام نشد. اگر پرداخت سفارش در حال پیگیری باشد، ابتدا باید نتیجه پرداخت مشخص شود.'));
+  }
+ });
+ $('orderActions').append(cancel);
+}
 if(o.payment_status==='paid'){
  const {data:verifiedTx,error:txError}=await db.from('payment_transactions').select('id,amount,currency,verified_at,provider_transaction_id').eq('order_id',o.id).eq('user_id',auth.user.id).eq('status','succeeded').not('verified_at','is',null).not('provider_transaction_id','is',null).maybeSingle();
  if(txError)throw txError;
@@ -38,7 +75,7 @@ if(o.payment_status==='paid'){
 }
 const back=document.createElement('a');back.className='btn';back.href='account.html#ordersList';back.textContent='بازگشت به سفارش‌های من';$('orderActions').append(back);
 }catch(e){$('loadMessage').textContent=e.message||'دریافت سفارش ممکن نشد.';$('loadMessage').className='muted error'}}
-db.auth.onAuthStateChange(()=>setTimeout(init,0));init();
+init();
 })();
 </script><script src="marketplace-upgrade.js?v=20261211c" defer></script> <script src="floating-actions.js?v=20261211a" defer></script>
 </body></html>

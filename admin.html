@@ -162,6 +162,12 @@
       .table-wrap{margin-top:14px}
     }
 
+
+    .crm-stats .stat-card{background:linear-gradient(145deg,#fff,#f2f8ff)}
+    #crmPanel .mini-panel{overflow:hidden}
+    #crmPanel .table-wrap{margin-top:12px}
+    #crmPanel .actions input{margin:0}
+    @media(max-width:600px){#crmPanel .actions{align-items:stretch}#crmPanel .actions input{max-width:none;width:100%}}
   </style>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon.svg">
@@ -201,6 +207,7 @@
     <a href="admin.html?page=chat" data-page="chat">چت آنلاین</a>
     <a href="admin.html?page=finance" data-page="finance">امور مالی</a>
     <a href="admin.html?page=customers" data-page="customers">مشتریان</a>
+    <a href="admin.html?page=crm" data-page="crm">CRM مشتریان</a>
     <a href="admin.html?page=portfolio" data-page="portfolio">نمونه‌کارها</a>
     <a href="admin.html?page=bookings" data-page="bookings">رزروها</a>
     <a href="admin.html?page=blog" data-page="blog">وبلاگ</a>
@@ -298,6 +305,30 @@
         <div id="customerManageMessage" class="notice" style="display:none;margin-top:10px"></div>
       </div>
       <h3 style="margin:18px 0 8px">اعلان‌های اخیر</h3><div id="customerNotifications" class="muted">در حال بارگذاری…</div>
+    </div>
+  </section>
+
+
+  <section class="panel hidden" id="crmPanel">
+    <div class="actions" style="justify-content:space-between;align-items:flex-start">
+      <div><h2 style="margin:0 0 5px">CRM مدیریت ارتباط با مشتری</h2><p class="muted">نمای یکپارچه مشتریان، سفارش‌ها، تیکت‌ها و تراکنش‌های زرین‌پال.</p></div>
+      <button type="button" class="secondary" id="crmRefresh">بروزرسانی CRM</button>
+    </div>
+    <div class="dashboard-grid crm-stats">
+      <div class="stat-card"><div class="stat-label">پرونده مشتریان</div><div class="stat-value" id="crmCustomerCount">—</div><div class="stat-foot">حساب‌ها و مشتریان سفارش‌داده</div></div>
+      <div class="stat-card"><div class="stat-label">کل سفارش‌ها</div><div class="stat-value" id="crmOrderCount">—</div><div class="stat-foot">سفارش‌های قابل مشاهده</div></div>
+      <div class="stat-card"><div class="stat-label">تیکت‌های باز</div><div class="stat-value" id="crmOpenTickets">—</div><div class="stat-foot">نیازمند پیگیری</div></div>
+      <div class="stat-card"><div class="stat-label">واریزی موفق زرین‌پال</div><div class="stat-value" id="crmZarinpalRevenue">—</div><div class="stat-foot">تراکنش‌های تأییدشده</div></div>
+    </div>
+    <div class="mini-panel" style="margin-top:16px">
+      <div class="actions"><h3 style="margin:0">فهرست مشتریان</h3><input id="crmSearch" type="search" placeholder="جست‌وجو نام، شماره یا ایمیل" style="max-width:320px"></div>
+      <p class="muted" id="crmStatus" style="margin:10px 0">در حال دریافت اطلاعات…</p>
+      <div class="table-wrap"><table><thead><tr><th>مشتری</th><th>شماره تماس</th><th>ایمیل</th><th>سفارش</th><th>تیکت</th><th>آخرین فعالیت</th><th>پرونده</th></tr></thead><tbody id="crmCustomersBody"></tbody></table></div>
+    </div>
+    <div class="mini-panel" style="margin-top:16px">
+      <h3>آخرین تراکنش‌های زرین‌پال</h3>
+      <p class="muted" id="crmPaymentStatus">فقط تراکنش‌های درگاه زرین‌پال نمایش داده می‌شوند.</p>
+      <div class="table-wrap"><table><thead><tr><th>سفارش</th><th>مشتری</th><th>مبلغ</th><th>وضعیت</th><th>شناسه تراکنش</th><th>زمان</th></tr></thead><tbody id="crmPaymentsBody"></tbody></table></div>
     </div>
   </section>
 
@@ -714,6 +745,7 @@
     $('ordersPanel').classList.add('hidden');
     $('financePanel').classList.add('hidden');
     $('customersPanel').classList.add('hidden');
+    $('crmPanel').classList.add('hidden');
     $('portfolioPanel').classList.add('hidden');
     $('bookingsPanel').classList.add('hidden');
     $('blogPanel').classList.add('hidden');
@@ -1442,14 +1474,14 @@
   let editingPortfolioId = null;
   const adminRoutes = {
     home: 'dashboardPanel', orders: 'ordersPanel', tickets: 'ticketsPanel', chat: 'chatPanel',
-    finance: 'financePanel', customers: 'customersPanel', portfolio: 'portfolioPanel',
+    finance: 'financePanel', customers: 'customersPanel', crm: 'crmPanel', portfolio: 'portfolioPanel',
     bookings: 'bookingsPanel', blog: 'blogPanel', reviews: 'reviewsPanel', analytics: 'analyticsPanel',
     audit: 'auditPanel', payments: 'paymentPanel', refunds: 'refundsPanel', discounts: 'discountPanel',
     tools: 'toolsPanel', suite: 'suitePanel'
   };
   const adminRouteTitles = {
     home:'داشبورد',orders:'سفارش‌ها',tickets:'تیکت‌های پشتیبانی',chat:'چت آنلاین',
-    finance:'گزارش مالی',customers:'مشتریان',portfolio:'نمونه‌کارها',bookings:'رزرو مشاوره',
+    finance:'گزارش مالی',customers:'مشتریان',crm:'CRM مشتریان',portfolio:'نمونه‌کارها',bookings:'رزرو مشاوره',
     blog:'مدیریت وبلاگ',reviews:'نظرات مشتریان',analytics:'آمار بازدید',audit:'تاریخچه مدیر',payments:'پرداخت آنلاین',
     refunds:'درخواست‌های بازپرداخت', discounts:'کدهای تخفیف',tools:'خدمات، موجودی و دسترسی‌ها',suite:'امکانات پیشرفته'
   };
@@ -1461,9 +1493,10 @@
     finance:['payments.read'],customers:['customers.read'],portfolio:['portfolio.manage'],
     bookings:['bookings.manage'],blog:['blog.manage'],reviews:['reviews.manage'],
     analytics:['analytics.read'],audit:['audit.read'],payments:['payments.read'],
-    refunds:['refunds.read'],discounts:['discounts.manage']
+    refunds:['refunds.read'],discounts:['discounts.manage'],crm:['customers.read','payments.read']
   };
   function canOpenAdminRoute(page) {
+    if (page === 'crm') return hasAdminPermission('customers.read') && hasAdminPermission('payments.read');
     if (page === 'tools') return ['inventory.manage','services.manage','seo.manage'].some(hasAdminPermission);
     if (page === 'suite') return hasAdminPermission('audit.read') || hasAdminPermission('payments.read');
     return (routePermissions[page] || []).some(hasAdminPermission);
@@ -1486,6 +1519,7 @@
     if(page==='tickets') loadTickets();
     if(page==='chat') loadChatInbox();
     if(page==='customers') renderCustomers();
+    if(page==='crm') loadCrmOverview();
     if(page==='portfolio') loadPortfolio();
     if(page==='bookings') loadBookings();
     if(page==='blog') loadBlogPosts();
@@ -1562,6 +1596,77 @@
   }
   $('reloadCustomers').addEventListener('click',()=>{cachedAuthCustomers=null;renderCustomers();});
   $('customerSearch').addEventListener('input',()=>applyTableSearch('customerSearch','customersBody'));
+
+  async function loadCrmOverview(){
+    if(!hasAdminPermission('customers.read')||!hasAdminPermission('payments.read'))return;
+    $('crmStatus').textContent='در حال دریافت اطلاعات مشتریان و سفارش‌ها…';
+    $('crmPaymentStatus').textContent='در حال دریافت تراکنش‌های زرین‌پال…';
+    const tasks=[];
+    if(hasAdminPermission('orders.read'))tasks.push(loadOrders());
+    if(hasAdminPermission('tickets.read'))tasks.push(loadTickets());
+    await Promise.all(tasks);
+    if(cachedAuthCustomers===null){
+      const result=await db.functions.invoke('admin-customer-manager',{body:{action:'list_customers'}});
+      if(result.error||!result.data?.customers){
+        $('crmStatus').textContent='دریافت فهرست حساب‌ها انجام نشد؛ پرونده‌های دارای سفارش یا تیکت همچنان نمایش داده می‌شوند.';
+        cachedAuthCustomers=[];
+      }else cachedAuthCustomers=result.data.customers;
+    }
+    const result=await db.from('payment_transactions')
+      .select('id,order_id,user_id,provider_transaction_id,amount,currency,status,verified_at,created_at')
+      .eq('provider','zarinpal').order('created_at',{ascending:false}).limit(100);
+    const payments=result.data||[];
+    const orders=Array.isArray(cachedOrders)?cachedOrders:[];
+    const tickets=Array.isArray(cachedTickets)?cachedTickets:[];
+    const records=new Map();
+    const ensure=(userId,name,phone,email,last)=>{
+      const key=userId?'user:'+userId:'contact:'+((phone||name||'نامشخص').toLocaleLowerCase());
+      if(!records.has(key))records.set(key,{key,user_id:userId||'',name:name||'—',phone:phone||'—',email:email||'—',orders:[],tickets:[],last:last||''});
+      const item=records.get(key);
+      if((!item.name||item.name==='—')&&name)item.name=name;
+      if((!item.phone||item.phone==='—')&&phone)item.phone=phone;
+      if((!item.email||item.email==='—')&&email)item.email=email;
+      if(last&&(!item.last||new Date(last)>new Date(item.last)))item.last=last;
+      return item;
+    };
+    (cachedAuthCustomers||[]).forEach(c=>ensure(c.user_id,c.display_name,c.contact_phone,c.email,c.last_sign_in_at||c.created_at));
+    orders.forEach(o=>ensure(o.user_id,o.customer_name,o.phone,'—',o.created_at).orders.push(o));
+    tickets.forEach(t=>ensure(t.user_id,t.customer_name,t.phone,'—',t.created_at).tickets.push(t));
+    const list=[...records.values()].sort((a,b)=>b.orders.length-a.orders.length||b.tickets.length-a.tickets.length);
+    $('crmCustomerCount').textContent=list.length.toLocaleString('fa-IR');
+    $('crmOrderCount').textContent=orders.length.toLocaleString('fa-IR');
+    $('crmOpenTickets').textContent=tickets.filter(t=>!['closed','answered'].includes(t.status)).length.toLocaleString('fa-IR');
+    const revenue=payments.filter(p=>p.status==='succeeded').reduce((sum,p)=>sum+Number(p.amount||0),0);
+    $('crmZarinpalRevenue').textContent=revenue.toLocaleString('fa-IR')+' تومان';
+    const customerBody=$('crmCustomersBody');customerBody.replaceChildren();
+    list.forEach(item=>{
+      const tr=document.createElement('tr');
+      [item.name,item.phone,item.email,item.orders.length,item.tickets.length,customerDate(item.last)].forEach(value=>{
+        const td=document.createElement('td');td.textContent=String(value??'—');tr.append(td);
+      });
+      const action=document.createElement('td'),button=document.createElement('button');
+      button.type='button';button.className='secondary';button.textContent='مشاهده پرونده';
+      button.addEventListener('click',()=>openCustomerRecord(item));action.append(button);tr.append(action);customerBody.append(tr);
+    });
+    if(!list.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.className='empty';td.textContent='مشتری قابل نمایشی پیدا نشد.';tr.append(td);customerBody.append(tr);}
+    $('crmStatus').textContent='تعداد پرونده‌های قابل مشاهده: '+list.length.toLocaleString('fa-IR');
+    applyTableSearch('crmSearch','crmCustomersBody');
+    const paymentBody=$('crmPaymentsBody');paymentBody.replaceChildren();
+    if(result.error){
+      $('crmPaymentStatus').textContent='دریافت تراکنش‌های زرین‌پال ناموفق بود: '+result.error.message;
+    }else{
+      $('crmPaymentStatus').textContent='تعداد تراکنش‌های زرین‌پال: '+payments.length.toLocaleString('fa-IR')+' | فقط داده‌های ذخیره‌شده در سرور';
+      payments.forEach(p=>{
+        const order=orders.find(o=>String(o.id)===String(p.order_id));
+        const values=[p.order_id,order?.customer_name||'—',Number(p.amount||0).toLocaleString('fa-IR')+' تومان',customerStatusLabel(p.status),p.provider_transaction_id||'—',customerDate(p.verified_at||p.created_at)];
+        const tr=document.createElement('tr');values.forEach(value=>{const td=document.createElement('td');td.textContent=String(value??'—');tr.append(td);});paymentBody.append(tr);
+      });
+      if(!payments.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.className='empty';td.textContent='تراکنشی از زرین‌پال ثبت نشده است.';tr.append(td);paymentBody.append(tr);}
+    }
+  }
+  $('crmRefresh').addEventListener('click',()=>loadCrmOverview());
+  $('crmSearch').addEventListener('input',()=>applyTableSearch('crmSearch','crmCustomersBody'));
+
   async function openCustomerRecord(item){
     selectedCustomerRecord=item;
     $('customerDetailPanel').classList.remove('hidden');

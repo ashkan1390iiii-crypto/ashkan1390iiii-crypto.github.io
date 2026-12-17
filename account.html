@@ -61,7 +61,26 @@ input[type=file]{padding:9px}textarea{min-height:85px;resize:vertical}
 <link rel="stylesheet" href="veblixa-hybrid-premium.css?v=1">
 <script src="veblixa-hybrid-theme.js?v=1" defer></script>
 <link rel="stylesheet" href="site-mobile-fixes.css?v=20261215">
-<link rel="stylesheet" href="veblixa-final-polish.css?v=20261218">
+
+
+
+<style id="digikala-profile-menu">
+#profileDashboard{display:grid;gap:14px;margin:18px 0 90px;color:#222}
+.dash-welcome{padding:18px;border-radius:16px;background:#fff;border:1px solid #e8e8e8;box-shadow:0 2px 8px rgba(0,0,0,.035)}
+.dash-welcome h2{margin:0 0 5px;font-size:18px;color:#222}.dash-welcome p{margin:0;color:#777;font-size:12px}
+.dash-group{padding:15px;border-radius:16px;background:#fff;border:1px solid #e8e8e8;box-shadow:0 2px 8px rgba(0,0,0,.035)}
+.dash-group-title{font-size:13px;font-weight:900;color:#555;margin:0 0 10px}
+.dash-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.dash-link{display:flex;align-items:center;gap:11px;min-height:65px;padding:11px;border:1px solid #ededed;border-radius:12px;background:#fff;color:#292929;text-decoration:none;font-size:12px;font-weight:700}
+.dash-link:active,.dash-link:hover{border-color:#bbb;background:#fafafa}
+.dash-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:11px;background:#f5f5f5;font-size:20px}
+.dash-arrow{margin-inline-start:auto;color:#999;font-size:19px}
+.profile-back{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:11px 14px;border:1px solid #e5e5e5;border-radius:11px;background:#fff;color:#333;font:inherit;font-weight:800;cursor:pointer}
+.profile-page-hidden{display:none!important}
+@media(max-width:620px){#profileDashboard{margin:12px 0 100px}.dash-welcome{padding:15px}.dash-group{padding:12px}.dash-grid{gap:8px}.dash-link{min-height:66px;padding:9px;font-size:11px}.dash-icon{width:34px;height:34px;flex-basis:34px;font-size:18px}}
+</style>
+
+
 </head>
 <body>
 <main class="wrap">
@@ -82,6 +101,29 @@ input[type=file]{padding:9px}textarea{min-height:85px;resize:vertical}
   <img id="avatarPreview" class="avatar" alt="عکس پروفایل" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='50' fill='%2317314d'/%3E%3Ctext x='50' y='62' text-anchor='middle' font-size='42' fill='%235ee7f5'%3E؟%3C/text%3E%3C/svg%3E">
   <div><h1 id="welcome">پروفایل شما</h1><div class="muted" id="email">در حال بررسی حساب...</div><div class="muted" id="loginStatus">لطفاً صبر کنید.</div></div>
  </section>
+
+<section id="profileDashboard" aria-label="منوی پروفایل">
+ <div class="dash-welcome"><h2>حساب کاربری من</h2><p>برای ورود به هر قسمت، گزینه موردنظر را انتخاب کن.</p></div>
+ <div class="dash-group"><div class="dash-group-title">سفارش‌ها و خدمات</div><div class="dash-grid">
+  <a class="dash-link" href="#ordersList"><span class="dash-icon">📦</span><span>سفارش‌های من</span><span class="dash-arrow">‹</span></a>
+  <a class="dash-link" href="#profileDiscount"><span class="dash-icon">🛍️</span><span>ثبت سفارش و کد تخفیف</span><span class="dash-arrow">‹</span></a>
+  <a class="dash-link" href="#billingList"><span class="dash-icon">💳</span><span>فاکتورها و پرداخت‌ها</span><span class="dash-arrow">‹</span></a>
+  <a class="dash-link" href="#myBookings"><span class="dash-icon">📅</span><span>رزروهای مشاوره</span><span class="dash-arrow">‹</span></a>
+ </div></div>
+ <div class="dash-group"><div class="dash-group-title">ارتباط و پشتیبانی</div><div class="dash-grid">
+  <a class="dash-link" href="#ticketsList"><span class="dash-icon">🎧</span><span>تیکت‌ها و پشتیبانی</span><span class="dash-arrow">‹</span></a>
+  <a class="dash-link" href="#notificationsList"><span class="dash-icon">🔔</span><span>اعلان‌های من</span><span class="dash-arrow">‹</span></a>
+  <a class="dash-link" href="telegram-connect.html"><span class="dash-icon">✈️</span><span>اتصال تلگرام</span><span class="dash-arrow">‹</span></a>
+  <a class="dash-link" href="reviews.html"><span class="dash-icon">⭐</span><span>ثبت نظر و مشاهده نظرات</span><span class="dash-arrow">‹</span></a>
+ </div></div>
+ <div class="dash-group"><div class="dash-group-title">تنظیمات حساب</div><div class="dash-grid">
+  <a class="dash-link" href="#profileSettings"><span class="dash-icon">👤</span><span>اطلاعات شخصی</span><span class="dash-arrow">‹</span></a>
+  <a class="dash-link" href="#securitySettings"><span class="dash-icon">🔐</span><span>تغییر رمز عبور</span><span class="dash-arrow">‹</span></a>
+  <a class="dash-link" href="#mfaSettings"><span class="dash-icon">🛡️</span><span>تأیید دومرحله‌ای</span><span class="dash-arrow">‹</span></a>
+  <a class="dash-link" href="#emailSettings"><span class="dash-icon">✉️</span><span>تغییر ایمیل</span><span class="dash-arrow">‹</span></a>
+  <a class="dash-link" href="#accountActions"><span class="dash-icon">⚙️</span><span>مدیریت نشست و خروج</span><span class="dash-arrow">‹</span></a>
+ </div></div>
+</section>
  <nav class="account-nav" aria-label="بخش‌های پروفایل مشتری">
   <a href="#profileDiscount">سفارش و کد تخفیف</a><a href="telegram-connect.html">اتصال تلگرام</a><a href="#profileSettings">اطلاعات شخصی</a><a href="#securitySettings">امنیت</a><a href="#emailSettings">ایمیل</a><a href="#ordersList">سفارش‌ها</a><a href="#billingList">فاکتورها و پرداخت‌ها</a><a href="#notificationsList">اعلان‌ها</a><a href="#ticketsList">پشتیبانی</a><a href="#accountActions">مدیریت حساب</a><a href="reviews.html">ثبت نظر</a>
  </nav>
@@ -164,7 +206,7 @@ input[type=file]{padding:9px}textarea{min-height:85px;resize:vertical}
 
  <section class="card" id="ordersList">
   <div class="section-kicker">مدیریت سفارش‌ها</div><h2>سفارش‌های من</h2>
-  <div class="orders-tabs" role="tablist" aria-label="دسته‌بندی سفارش‌ها"><button type="button" role="tab" data-order-tab="current" aria-selected="true">جاری</button><button type="button" role="tab" data-order-tab="completed" aria-selected="false">تکمیل‌شده</button><button type="button" role="tab" data-order-tab="cancelled" aria-selected="false">لغوشده</button></div>
+  <p class="muted">امکان لغو برای سفارش جدید و پرداخت‌نشده فعال است. سفارش‌های پرداخت‌شده از مسیر درخواست بازپرداخت پیگیری می‌شوند.</p>\n  <div class="orders-tabs" role="tablist" aria-label="دسته‌بندی سفارش‌ها"><button type="button" role="tab" data-order-tab="current" aria-selected="true">جاری</button><button type="button" role="tab" data-order-tab="completed" aria-selected="false">تکمیل‌شده</button><button type="button" role="tab" data-order-tab="cancelled" aria-selected="false">لغوشده</button></div>
   <div id="ordersCurrent" role="tabpanel"><div class="empty">در حال دریافت سفارش‌ها...</div></div>
   <div id="ordersCompleted" role="tabpanel" hidden></div>
   <div id="ordersCancelled" role="tabpanel" hidden></div>
@@ -290,6 +332,7 @@ $('profileForm').addEventListener('submit',async e=>{
  }catch(error){msg('profileMessage',error.message||'ذخیره پروفایل ناموفق بود.',true)}
  finally{button.disabled=false}
 });
+async function cancelErrorMessage(error,fallback){try{const response=error?.context;if(response&&typeof response.clone==='function'){const body=await response.clone().json();if(body?.error)return body.error;}}catch(_){}return error?.message&&error.message!=='Edge Function returned a non-2xx status code'?error.message:fallback;}
 async function loadOrders(){
  const panels={current:$('ordersCurrent'),completed:$('ordersCompleted'),cancelled:$('ordersCancelled')};
  Object.values(panels).forEach(box=>box.replaceChildren());
@@ -298,9 +341,10 @@ async function loadOrders(){
    .select('id,customer_name,phone,site_type,description,status,created_at,updated_at,tracking_code,amount,base_amount,payment_status,discount_code,discount_percent,service_items')
    .eq('user_id',user.id).order('created_at',{ascending:false}).limit(100);
   if(error)throw error;
-  const rows=data||[];
+  const rows=(data||[]).slice().sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+  // دسته‌بندی فقط بر اساس وضعیت سفارش در پنل مدیریت است؛ وضعیت پرداخت ملاک تکمیل نیست.
   const groups={
-   current:rows.filter(o=>!['completed','cancelled'].includes(o.status)),
+   current:rows.filter(o=>o.status!=='completed'&&o.status!=='cancelled'),
    completed:rows.filter(o=>o.status==='completed'),
    cancelled:rows.filter(o=>o.status==='cancelled')
   };
@@ -317,7 +361,29 @@ async function loadOrders(){
     side.append(el('span','pill',paymentLabels[o.payment_status]||'نامشخص'));
     side.append(el('span','order-row-amount',money(o.amount)));
     side.append(el('span','order-row-arrow','مشاهده جزئیات ←'));
-    link.append(main,side);box.append(link);
+    link.append(main,side);
+    const card=el('article','item');card.append(link);
+    if(key==='current'&&o.status==='new'&&o.payment_status==='pending'){
+     const actions=el('div','actions');
+     const cancel=el('button','btn danger-btn','لغو سفارش');
+     cancel.type='button';
+     cancel.addEventListener('click',async()=>{
+      if(!confirm('از لغو این سفارش مطمئن هستی؟ پس از لغو، سفارش به بخش لغوشده‌ها منتقل می‌شود.'))return;
+      cancel.disabled=true;cancel.textContent='در حال لغو...';
+      try{
+       const {data,error}=await db.functions.invoke('customer-order-cancel',{body:{order_id:o.id}});
+       if(error)throw new Error(data?.error||error.message||'درخواست لغو انجام نشد.');
+       if(data?.error)throw new Error(data.error);
+       await loadOrders();
+       msg('pageMessage','سفارش با موفقیت لغو شد.');
+      }catch(error){
+       cancel.disabled=false;cancel.textContent='لغو سفارش';
+       msg('pageMessage',await cancelErrorMessage(error,'لغو سفارش انجام نشد. اگر پرداخت سفارش در حال پیگیری باشد، ابتدا باید نتیجه پرداخت مشخص شود.'),true);
+      }
+     });
+     actions.append(cancel);card.append(actions);
+    }
+    box.append(card);
    });
   }
  }catch(error){
@@ -452,5 +518,45 @@ init();
  <script src="mfa-account.js?v=20261211a"></script>
  <script src="marketplace-upgrade.js?v=20261211c" defer></script>
  <script src="floating-actions.js?v=20261211a" defer></script>
+
+<script id="profile-section-navigation">
+(()=>{
+ const dashboard=document.getElementById('profileDashboard');
+ if(!dashboard)return;
+ const allSections=[...document.querySelectorAll('main.wrap > section.card[id]')];
+ const nav=document.querySelector('.account-nav');
+ if(nav)nav.hidden=true;
+ const topMenu=document.querySelector('.profile-menu-list');
+ function showDashboard(){
+  allSections.forEach(s=>s.classList.add('profile-page-hidden'));
+  dashboard.classList.remove('profile-page-hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+  history.replaceState(null,'',location.pathname);
+ }
+ function showSection(id){
+  const target=document.getElementById(id);
+  if(!target)return false;
+  const section=target.matches('section.card')?target:target.closest('section.card');
+  if(!section)return false;
+  dashboard.classList.add('profile-page-hidden');
+  allSections.forEach(s=>s.classList.toggle('profile-page-hidden',s!==section));
+  let back=section.querySelector(':scope > .profile-back');
+  if(!back){back=document.createElement('button');back.type='button';back.className='profile-back';back.textContent='→ بازگشت به منوی پروفایل';back.addEventListener('click',showDashboard);section.prepend(back);}
+  history.replaceState(null,'','#'+id);
+  window.scrollTo({top:0,behavior:'smooth'});
+  return true;
+ }
+ allSections.forEach(s=>s.classList.add('profile-page-hidden'));
+ dashboard.classList.remove('profile-page-hidden');
+ document.addEventListener('click',e=>{
+  const link=e.target.closest('a[href^="#"]');
+  if(!link)return;
+  const id=decodeURIComponent(link.getAttribute('href').slice(1));
+  if(showSection(id))e.preventDefault();
+ });
+ window.addEventListener('hashchange',()=>{const id=decodeURIComponent(location.hash.slice(1));if(id)showSection(id);else showDashboard();});
+ if(location.hash)showSection(decodeURIComponent(location.hash.slice(1)));
+})();
+</script>
 </body>
 </html>
