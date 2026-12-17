@@ -24,6 +24,25 @@ if(Number(o.discount_percent)>0)service(list,'تخفیف کد '+(o.discount_code
 field($('customerMeta'),'نام مشتری',o.customer_name);field($('customerMeta'),'شماره تماس',o.phone);field($('customerMeta'),'نوع سفارش',o.site_type);field($('customerMeta'),'درصد تخفیف',Number(o.discount_percent||0)+'٪');
 $('description').textContent=o.description||'توضیحی ثبت نشده است.';
 if(o.payment_status==='pending'&&o.status!=='cancelled'){const a=document.createElement('a');a.className='btn pay';a.href='payment.html?order='+encodeURIComponent(o.id);a.textContent='مشاهده وضعیت پرداخت';$('orderActions').append(a)}
+if(o.status==='new'&&o.payment_status==='pending'){
+ const cancel=document.createElement('button');
+ cancel.type='button';cancel.className='btn';cancel.textContent='لغو سفارش';
+ cancel.style.background='#ff8795';cancel.style.color='#07111f';
+ cancel.addEventListener('click',async()=>{
+  if(!confirm('از لغو این سفارش مطمئن هستی؟'))return;
+  cancel.disabled=true;cancel.textContent='در حال لغو...';
+  try{
+   const {data,error}=await db.functions.invoke('customer-order-cancel',{body:{order_id:o.id}});
+   if(error)throw new Error(data?.error||error.message||'لغو سفارش انجام نشد.');
+   if(data?.error)throw new Error(data.error);
+   location.reload();
+  }catch(err){
+   cancel.disabled=false;cancel.textContent='لغو سفارش';
+   alert(err.message||'لغو سفارش انجام نشد.');
+  }
+ });
+ $('orderActions').append(cancel);
+}
 if(o.payment_status==='paid'){
  const {data:verifiedTx,error:txError}=await db.from('payment_transactions').select('id,amount,currency,verified_at,provider_transaction_id').eq('order_id',o.id).eq('user_id',auth.user.id).eq('status','succeeded').not('verified_at','is',null).not('provider_transaction_id','is',null).maybeSingle();
  if(txError)throw txError;
@@ -37,7 +56,7 @@ if(o.payment_status==='paid'){
 }
 const back=document.createElement('a');back.className='btn';back.href='account.html#ordersList';back.textContent='بازگشت به سفارش‌های من';$('orderActions').append(back);
 }catch(e){$('loadMessage').textContent=e.message||'دریافت سفارش ممکن نشد.';$('loadMessage').className='muted error'}}
-db.auth.onAuthStateChange(()=>setTimeout(init,0));init();
+init();
 })();
 </script><script src="marketplace-upgrade.js?v=20261211c" defer></script> <script src="floating-actions.js?v=20261211a" defer></script>
 </body></html>
