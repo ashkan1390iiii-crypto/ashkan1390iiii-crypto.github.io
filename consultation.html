@@ -1934,5 +1934,9 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
 <script src="marketplace-upgrade.js?v=20261211c" defer></script>
 <script src="analytics.js?v=20261211a" defer></script>
  <script src="floating-actions.js?v=20261211a" defer></script>
+
+<script>
+(()=>{const params=new URLSearchParams(location.search);const key=params.get('topic');const labels={seo:'قرارداد اشتراکی سئو و بهینه‌سازی سایت',support:'قرارداد اشتراکی پشتیبانی و توسعه سایت','subscription-personal':'اشتراک طراحی سایت شخصی؛ هزینه شروع ۱۰ میلیون تومان و ماهانه ۴٫۹ میلیون تومان','subscription-company':'اشتراک طراحی سایت شرکتی؛ هزینه شروع ۲۰ میلیون تومان و ماهانه ۸٫۹ میلیون تومان','subscription-shop':'اشتراک طراحی سایت فروشگاهی؛ هزینه شروع ۳۵ میلیون تومان و ماهانه ۱۴٫۹ میلیون تومان'};const field=document.getElementById('consultTopic');if(field&&labels[key])field.value=labels[key]})();
+</script>
 </body>
 </html>
